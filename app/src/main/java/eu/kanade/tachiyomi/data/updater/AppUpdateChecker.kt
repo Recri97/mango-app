@@ -97,7 +97,7 @@ val GITHUB_REPO: String by lazy { getGithubRepo() }
 
 // Mango: stable and beta both read releases from the same repository.
 @Suppress("UNUSED_PARAMETER")
-fun getGithubRepo(peekIntoPreview: Boolean = false): String = "Recri97/mango"
+fun getGithubRepo(peekIntoPreview: Boolean = false): String = "Recri97/mango-app"
 
 val RELEASE_TAG: String by lazy { getReleaseTag() }
 

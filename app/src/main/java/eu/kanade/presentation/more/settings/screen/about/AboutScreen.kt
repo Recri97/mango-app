@@ -181,7 +181,7 @@ class AboutScreen : Screen() {
                         LinkIcon(
                             label = "GitHub",
                             icon = CustomIcons.Github,
-                            url = "https://github.com/Recri97/mango",
+                            url = "https://github.com/Recri97/mango-app",
                         )
                     }
                 }
