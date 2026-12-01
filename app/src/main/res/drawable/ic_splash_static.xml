@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Final frame of the splash icon (only the glyph, no background): used where the animated version is not available (Android 10 and below) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:scaleX="1.45"
+        android:scaleY="1.45"
+        android:translateX="-169.8"
+        android:translateY="-169.2">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M211 239.2 211.2 244C211.2 250.6 207.2 252.3 201.2 252.3C193.5 252.3 189.4 249.7 189.4 245.4C189.4 241.6 193.8 238.4 201.8 238.4C205 238.4 208.1 238.8 211 239.2ZM177.4 201.9 177.5 215.2C184.9 216.1 197.8 216.7 204.3 216.7H210.1L210.6 227.2C208.3 226.9 206 226.8 203.6 226.8C186.3 226.8 175.8 234.8 175.8 246.2C175.8 258.1 185.2 265 203.3 265C218.1 265 225.5 257.6 225.5 248L225.3 243.8C234.4 247.9 242 253.8 248.1 259.5L256.2 246.9C249.7 241.5 238.9 233.9 224.7 229.9L223.9 216.5C234.7 216.1 243.5 215.3 253.6 214.2V200.9C244.5 202.1 235 203 223.7 203.6V192C234.6 191.4 244.8 190.4 252.3 189.5L252.4 176.6C242.5 178.3 233.1 179.2 223.9 179.6L224 175C224.1 172.1 224.3 169.3 224.7 167H209.5C209.9 169.1 210.1 172.6 210.1 174.8V180.1H205.7C198.9 180.1 186 178.9 177.9 177.6L178.3 190.4C185.7 191.4 198.8 192.5 205.9 192.5H210L209.9 204.1H204.5C198.5 204.1 184.7 203.3 177.4 201.9Z" />
+    </group>
+</vector>

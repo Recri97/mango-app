@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ThemeOverlay.Mango.PopupMenu" parent="">
+        <item name="actionOverflowMenuStyle">@style/Widget.Mango.PopupMenu</item>
+    </style>
+
+    <style name="Widget.Mango.PopupMenu" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/mango_popup_bg</item>
+        <item name="android:popupElevation">6dp</item>
+        <item name="android:popupAnimationStyle">@style/Animation.Mango.Popup</item>
+        <item name="overlapAnchor">true</item>
+    </style>
+
+    <style name="Animation.Mango.Popup" parent="">
+        <item name="android:windowEnterAnimation">@anim/mango_popup_enter</item>
+        <item name="android:windowExitAnimation">@anim/mango_popup_exit</item>
+    </style>
+</resources>

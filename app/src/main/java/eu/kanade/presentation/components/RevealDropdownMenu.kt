@@ -1,0 +1,633 @@
+package eu.kanade.presentation.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FlipToBack
+import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.surfaceColorAtElevation
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.stringResource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.rememberCompositionContext
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalView
+import android.view.ViewGroup
+import kotlin.math.roundToInt
+
+private const val RevealMillis = 380
+private const val ExitMillis = 160
+private const val WidthShare = 0.55f
+private const val FadeShare = 0.30f
+
+// Same curves as DropSauce's PopupMenuRevealTransition.
+private val WidthEasing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
+private val HeightEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private val ExitEasing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+
+private val MenuCorner = 24.dp
+// Room around the card so its (hardware) shadow is not clipped by the popup window.
+private val ShadowPadding = 12.dp
+
+private class MenuOrigin {
+    var fromRight by mutableStateOf(true)
+    var fromTop by mutableStateOf(true)
+}
+
+private class OverlapPositionProvider(
+    private val padPx: Int,
+    private val origin: MenuOrigin,
+) : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ): IntOffset {
+        val surfaceW = popupContentSize.width - padPx * 2
+        val surfaceH = popupContentSize.height - padPx * 2
+        val margin = padPx
+        // The menu's corner sits on the anchor button and covers it, like DropSauce.
+        val left = (anchorBounds.right - surfaceW)
+            .coerceAtMost(windowSize.width - surfaceW - margin)
+            .coerceAtLeast(margin)
+        var top = anchorBounds.top
+        if (top + surfaceH > windowSize.height - margin) top = anchorBounds.bottom - surfaceH
+        top = top
+            .coerceAtMost(windowSize.height - surfaceH - margin)
+            .coerceAtLeast(margin)
+        origin.fromRight = anchorBounds.center.x > left + surfaceW / 2
+        origin.fromTop = anchorBounds.center.y <= top + surfaceH / 2
+        return IntOffset(left - padPx, top - padPx)
+    }
+}
+
+private class RevealShape(
+    private val widthProgress: Float,
+    private val heightProgress: Float,
+    private val fromRight: Boolean,
+    private val fromTop: Boolean,
+    private val radius: Dp,
+) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val r = with(density) { radius.toPx() }
+        val diameter = minOf(r * 2f, size.width, size.height)
+        val w = diameter + (size.width - diameter) * widthProgress
+        val h = diameter + (size.height - diameter) * heightProgress
+        val left = if (fromRight) size.width - w else 0f
+        val top = if (fromTop) 0f else size.height - h
+        return Outline.Rounded(
+            RoundRect(Rect(left, top, left + w, top + h), CornerRadius(r, r)),
+        )
+    }
+}
+
+/**
+ * Dropdown menu that unfolds from its anchor corner like DropSauce's popup menu: it covers the
+ * anchor button, the width opens quickly, the height eases after it and the items fade in.
+ * Place it inside a Box that wraps the button it belongs to.
+ *
+ * Like DropSauce it is drawn as an overlay inside the app window (no extra Popup window): creating
+ * a window per menu and resizing it every frame (inline sub menus) was the main source of lag.
+ */
+@Composable
+fun RevealDropdownMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val reveal = remember { Animatable(0f) }
+    val exit = remember { Animatable(0f) }
+    var visible by remember { mutableStateOf(false) }
+    val anchor = remember { mutableStateOf(IntRect.Zero) }
+
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            exit.snapTo(0f)
+            reveal.snapTo(0f)
+            visible = true
+            // The reveal itself starts from inside the overlay, once it has drawn a first frame.
+        } else if (visible) {
+            exit.animateTo(1f, tween(durationMillis = ExitMillis, easing = LinearEasing))
+            visible = false
+        }
+    }
+
+    // Zero sized marker: its parent is the box around the anchor button.
+    Spacer(
+        Modifier.onGloballyPositioned { coordinates ->
+            coordinates.parentLayoutCoordinates?.let { parent ->
+                val r = parent.boundsInWindow()
+                anchor.value = IntRect(
+                    r.left.roundToInt(),
+                    r.top.roundToInt(),
+                    r.right.roundToInt(),
+                    r.bottom.roundToInt(),
+                )
+            }
+        },
+    )
+
+    val view = LocalView.current
+    val parentContext = rememberCompositionContext()
+    val currentContent = rememberUpdatedState(content)
+    val currentDismiss = rememberUpdatedState(onDismissRequest)
+    val currentModifier = rememberUpdatedState(modifier)
+
+    DisposableEffect(visible) {
+        val root = view.rootView as? ViewGroup
+        if (!visible || root == null) return@DisposableEffect onDispose { }
+        val overlay = ComposeView(view.context).apply {
+            setParentCompositionContext(parentContext)
+            setContent {
+                RevealMenuLayer(
+                    reveal = reveal,
+                    exit = exit,
+                    anchor = anchor,
+                    onDismiss = currentDismiss,
+                    modifier = currentModifier,
+                    content = currentContent,
+                )
+            }
+        }
+        root.addView(
+            overlay,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+        )
+        onDispose {
+            root.removeView(overlay)
+            overlay.disposeComposition()
+        }
+    }
+}
+
+@Composable
+private fun RevealMenuLayer(
+    reveal: Animatable<Float, AnimationVector1D>,
+    exit: Animatable<Float, AnimationVector1D>,
+    anchor: State<IntRect>,
+    onDismiss: State<() -> Unit>,
+    modifier: State<Modifier>,
+    content: State<@Composable ColumnScope.() -> Unit>,
+) {
+    val density = LocalDensity.current
+    val padPx = with(density) { ShadowPadding.roundToPx() }
+    val origin = remember { MenuOrigin() }
+    val provider = remember(padPx) { OverlapPositionProvider(padPx, origin) }
+
+    BackHandler { onDismiss.value() }
+
+    // Creating the overlay and composing the items takes a few frames. If the animation clock
+    // already ran during that, the first visible frames would jump ahead (looks like lag), so wait
+    // until the menu has been laid out and drawn once, then start.
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        withFrameNanos { }
+        if (exit.value == 0f) {
+            reveal.animateTo(1f, tween(durationMillis = RevealMillis, easing = LinearEasing))
+        }
+    }
+
+    Layout(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures { onDismiss.value() } },
+        content = {
+            // All animation happens in ONE graphicsLayer. The animated values are only read inside
+            // its lambda (draw phase), so the menu items are composed once, not once per frame.
+            Box(
+                modifier = Modifier
+                    .padding(ShadowPadding)
+                    .graphicsLayer {
+                        val t = reveal.value
+                        val e = ExitEasing.transform(exit.value)
+                        val widthP = WidthEasing.transform((t / WidthShare).coerceAtMost(1f))
+                        val heightP = HeightEasing.transform(t)
+                        clip = true
+                        // Same trick as DropSauce: the shadow is part of the one layer (drawn by the
+                        // GPU from the clip outline), not a separate Modifier.shadow layer.
+                        shadowElevation = 3.dp.toPx()
+                        shape = RevealShape(
+                            widthProgress = widthP,
+                            heightProgress = heightP,
+                            fromRight = origin.fromRight,
+                            fromTop = origin.fromTop,
+                            radius = MenuCorner,
+                        )
+                        // Fade each draw call instead of rendering the menu into an offscreen buffer.
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                        alpha = (t / FadeShare).coerceIn(0f, 1f) * (1f - e)
+                        scaleX = 1f - 0.1f * e
+                        scaleY = 1f - 0.1f * e
+                        transformOrigin = TransformOrigin(
+                            if (origin.fromRight) 1f else 0f,
+                            if (origin.fromTop) 0f else 1f,
+                        )
+                    }
+                    // Taps on the card itself must not dismiss the menu.
+                    .pointerInput(Unit) { detectTapGestures { } },
+            ) {
+                Column(
+                    modifier = modifier.value
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .widthIn(min = 112.dp, max = 280.dp)
+                        .padding(vertical = 8.dp)
+                        .width(IntrinsicSize.Max)
+                        .verticalScroll(rememberScrollState()),
+                    content = content.value,
+                )
+            }
+        },
+    ) { measurables, constraints ->
+        val placeable = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val position = provider.calculatePosition(
+            anchorBounds = anchor.value,
+            windowSize = IntSize(constraints.maxWidth, constraints.maxHeight),
+            layoutDirection = layoutDirection,
+            popupContentSize = IntSize(placeable.width, placeable.height),
+        )
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeable.place(position)
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Shared pieces for the DropSauce-style bars (selection toolbars, reader, bottom action menus).
+// ---------------------------------------------------------------------------------------------
+
+val ToolbarButtonSize = 44.dp
+private val ToolbarIconSize = 22.dp
+val ToolbarStartShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+val ToolbarMiddleShape = RoundedCornerShape(6.dp)
+val ToolbarEndShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 22.dp, bottomEnd = 22.dp)
+
+private const val GradientSteps = 6
+
+private fun smooth(t: Float) = t * t * (3f - 2f * t)
+
+/** Soft top gradient (solid at the top, fading out downwards) instead of a solid bar. */
+fun Modifier.topBarGradient(
+    color: Color,
+    maxAlpha: Float = 1f,
+    extend: Dp = 28.dp,
+    hold: Boolean = false,
+    steps: Int = GradientSteps,
+    smoother: Boolean = false,
+    alpha: () -> Float = { 1f },
+): Modifier =
+    drawBehind {
+        val a = alpha() * maxAlpha
+        if (a <= 0.001f) return@drawBehind
+        val total = size.height + extend.toPx()
+        // With hold the gradient stays solid across the whole bar and only fades below it.
+        val holdAt = if (hold) size.height / total else 0f
+        val brush = Brush.verticalGradient(
+            colorStops = Array(steps + 1) { i ->
+                val t = i / steps.toFloat()
+                val f = ((t - holdAt) / (1f - holdAt)).coerceIn(0f, 1f)
+                val e = if (smoother) f * f * f * (f * (f * 6f - 15f) + 10f) else smooth(f)
+                t to color.copy(alpha = a * (1f - e))
+            },
+            startY = 0f,
+            endY = total,
+        )
+        drawRect(brush = brush, size = androidx.compose.ui.geometry.Size(size.width, total))
+    }
+
+/** Soft bottom gradient (transparent at the top, solid at the very bottom). */
+fun Modifier.bottomBarGradient(color: Color, maxAlpha: Float = 0.8f): Modifier =
+    drawBehind {
+        val extra = 0f
+        val brush = Brush.verticalGradient(
+            colorStops = Array(GradientSteps + 2) { i ->
+                if (i <= GradientSteps) {
+                    val t = i / GradientSteps.toFloat()
+                    (t * 0.7f) to color.copy(alpha = smooth(t) * maxAlpha)
+                } else {
+                    1f to color.copy(alpha = maxAlpha)
+                }
+            },
+            startY = -extra,
+            endY = size.height,
+        )
+        drawRect(
+            brush = brush,
+            topLeft = Offset(0f, -extra),
+            size = androidx.compose.ui.geometry.Size(size.width, size.height + extra),
+        )
+    }
+
+@Composable
+fun ToolbarIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = toolbarButtonContentColor(),
+    enabled: Boolean = true,
+) {
+    Box(
+        modifier = modifier
+            .size(ToolbarButtonSize)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = if (enabled) tint else tint.copy(alpha = 0.38f),
+            modifier = Modifier.size(ToolbarIconSize),
+        )
+    }
+}
+
+/**
+ * Colours of every toolbar button, taken from the reader's floating tool: the background is the
+ * surface at 3dp elevation and the icons use the accent (primary) colour.
+ */
+@Composable
+fun toolbarButtonColor(): Color = MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
+
+@Composable
+fun toolbarButtonContentColor(): Color = MaterialTheme.colorScheme.primary
+
+/**
+ * Background of cards and preference groups. The surface container tokens of many themes are almost the
+ * same as the page colour, so the card is nudged 7% towards the content colour: a bit darker on light
+ * themes and a bit lighter on dark ones, which keeps it visible in every theme.
+ */
+@Composable
+fun cardContainerColor(): Color =
+    lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, 0.07f)
+
+@Composable
+fun ToolbarCircle(content: @Composable () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = toolbarButtonColor(),
+        contentColor = toolbarButtonContentColor(),
+        content = content,
+    )
+}
+
+@Composable
+fun ToolbarSegment(shape: androidx.compose.ui.graphics.Shape, content: @Composable () -> Unit) {
+    Surface(
+        shape = shape,
+        color = toolbarButtonColor(),
+        contentColor = toolbarButtonContentColor(),
+        content = content,
+    )
+}
+
+/** Top bar shown while selecting items: close, count, select all / invert. */
+@Composable
+fun SelectionTopBar(
+    count: Int,
+    onCancel: () -> Unit,
+    onSelectAll: () -> Unit,
+    onInvertSelection: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .topBarGradient(toolbarFadeColor())
+            .statusBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ToolbarCircle {
+            ToolbarIconButton(
+                icon = Icons.Outlined.Close,
+                contentDescription = stringResource(MR.strings.action_cancel),
+                onClick = onCancel,
+            )
+        }
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 16.dp),
+        )
+        ToolbarSegment(ToolbarStartShape) {
+            ToolbarIconButton(
+                icon = Icons.Outlined.SelectAll,
+                contentDescription = stringResource(MR.strings.action_select_all),
+                onClick = onSelectAll,
+            )
+        }
+        Spacer(Modifier.size(2.dp))
+        ToolbarSegment(ToolbarEndShape) {
+            ToolbarIconButton(
+                icon = Icons.Outlined.FlipToBack,
+                contentDescription = stringResource(MR.strings.action_select_inverse),
+                onClick = onInvertSelection,
+            )
+        }
+    }
+}
+
+/** Floating pill (no stroke, no selection animation) over a soft bottom gradient. */
+@Composable
+fun FloatingToolbarPill(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .bottomBarGradient(toolbarFadeColor())
+            .navigationBarsPadding()
+            .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(50),
+            color = toolbarButtonColor(),
+            content = content,
+        )
+    }
+}
+
+
+/**
+ * Screens that draw one shared gradient over their toolbar and tab row (Library, Browse) turn the
+ * toolbar's own gradient off with this, so the two do not stack.
+ */
+val LocalToolbarGradient = compositionLocalOf { true }
+
+/**
+ * One DropSauce style gradient over a toolbar plus the tab row below it. Content can scroll under
+ * it, because only the top part is strong and the rest fades out.
+ *
+ * @param height height of the toolbar plus the tab row
+ */
+@Composable
+fun TopBarsScrim(height: Dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .topBarScrim(toolbarFadeColor()),
+    )
+}
+
+/** One place that decides the colour of every toolbar gradient, so they all follow the theme. */
+@Composable
+fun toolbarFadeColor(): Color = MaterialTheme.colorScheme.background
+
+/**
+ * Lays its children out as DropSauce-style segmented buttons: every child gets its own rounded
+ * background (big radius on the outer corners, small between neighbours) and clips its ripple to it.
+ */
+@Composable
+fun ToolbarActionGroup(
+    modifier: Modifier = Modifier,
+    joinStart: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val color = toolbarButtonColor()
+    val rects = remember { mutableListOf<Rect>() }
+    Layout(
+        // Icons that use the default content colour get the accent colour too
+        content = { CompositionLocalProvider(LocalContentColor provides toolbarButtonContentColor(), content = content) },
+        modifier = modifier.drawBehind {
+            val outer = 22.dp.toPx()
+            val inner = 6.dp.toPx()
+            val last = rects.lastIndex
+            rects.forEachIndexed { i, r ->
+                val startR = if (i == 0 && !joinStart) outer else inner
+                val endR = if (i == last) outer else inner
+                val path = Path().apply {
+                    addRoundRect(
+                        RoundRect(
+                            rect = r,
+                            topLeft = CornerRadius(startR),
+                            topRight = CornerRadius(endR),
+                            bottomRight = CornerRadius(endR),
+                            bottomLeft = CornerRadius(startR),
+                        ),
+                    )
+                }
+                drawPath(path, color)
+            }
+        },
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val placeables = measurables.map { it.measure(loose) }
+        val gap = 2.dp.roundToPx()
+        // Zero-size children (e.g. a dropdown menu host) must not count as segments.
+        val shown = placeables.filter { it.width > 0 }
+        val width = shown.sumOf { it.width } + gap * (shown.size - 1).coerceAtLeast(0)
+        val height = placeables.maxOfOrNull { it.height } ?: 0
+        layout(width, height) {
+            rects.clear()
+            var x = 0
+            val last = shown.lastIndex
+            var idx = 0
+            placeables.forEach { p ->
+                val y = (height - p.height) / 2
+                if (p.width <= 0) {
+                    p.place(x, y)
+                    return@forEach
+                }
+                val startR = if (idx == 0 && !joinStart) 22.dp else 6.dp
+                val endR = if (idx == last) 22.dp else 6.dp
+                val shape = RoundedCornerShape(
+                    topStart = startR,
+                    bottomStart = startR,
+                    topEnd = endR,
+                    bottomEnd = endR,
+                )
+                p.placeWithLayer(x, y) {
+                    clip = true
+                    this.shape = shape
+                }
+                rects.add(Rect(x.toFloat(), y.toFloat(), (x + p.width).toFloat(), (y + p.height).toFloat()))
+                idx++
+                x += p.width + gap
+            }
+        }
+    }
+}

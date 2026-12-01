@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Doom theme
+  ~
+  ~ Key colors:
+  ~ Primary #FF5722
+  ~ Secondary #FF5722
+  ~ Tertiary #FFECE4
+  ~ Neutral #FFFFFF
+-->
+<resources>
+    <color name="matrix_primary">#007A00</color>
+    <color name="matrix_onPrimary">#FFFFFF</color>
+    <color name="matrix_primaryContainer">#00FF00</color>
+    <color name="matrix_onPrimaryContainer">#000000</color>
+    <color name="matrix_secondary">#007A00</color>
+    <color name="matrix_onSecondary">#FFFFFF</color>
+    <color name="matrix_secondaryContainer">#00FF00</color>
+    <color name="matrix_onSecondaryContainer">#000000</color>
+    <color name="matrix_tertiary">#111111</color>
+    <color name="matrix_onTertiary">#00FF00</color>
+    <color name="matrix_tertiaryContainer">#111111</color>
+    <color name="matrix_onTertiaryContainer">#00FF00</color>
+    <color name="matrix_background">#F4FBF4</color>
+    <color name="matrix_onBackground">#0A140A</color>
+    <color name="matrix_surface">#F4FBF4</color>
+    <color name="matrix_onSurface">#0A140A</color>
+    <color name="matrix_surfaceVariant">#DDEBDD</color>
+    <color name="matrix_onSurfaceVariant">#3B4A3B</color>
+    <color name="matrix_outline">#007A00</color>
+    <color name="matrix_inverseOnSurface">#F4FBF4</color>
+    <color name="matrix_inverseSurface">#111111</color>
+    <color name="matrix_primaryInverse">#00FF00</color>
+    <color name="matrix_elevationOverlay">@color/matrix_primary</color>
+</resources>

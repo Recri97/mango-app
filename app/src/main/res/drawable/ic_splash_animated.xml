@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Splash icon that writes the glyph in its original order: 1 tail, 2 loop (one continuous stroke),
+    3 stem rising (the two bars grow out from the stem as it passes them). Every stroke is a thick line
+    trimmed along its path and clipped by the glyph outline, then the filled glyph fades in at the end so
+    the edges are smooth. About 920 ms in total.
+
+    - The tail+loop stroke is clipped only above the junction. The clip's lower edge is a slanted line
+      (209.8,227.2)-(224.8,229.9) that follows the glyph's own top edge where the stem joins the loop and
+      tail, so the stroke keeps a clean edge there and the stem column above it stays hidden until the
+      stem rises through it.
+    - patch_left / patch_right are tiny solid fills that pop in right after the loop passes, covering
+      pinholes the thick curved stroke leaves at the left end and the lower right of the loop.
+
+    Motion notes:
+    - Tail, loop and stem are ONE pen movement. The loop only eases in (it no longer brakes to a stop
+      at its end) and the stem starts exactly when the loop reaches the stem's start point, at the same
+      speed. The pen then cruises up the stem and eases out at the top.
+    - Each bar starts so that it emerges from the stem just as the stem tip passes the bar's top edge,
+      so no bar corner ever appears ahead of the stem tip.
+    - Both bars use the same duration (equal speed). The fill fades in only once the stem is practically
+      finished.
+
+    Timeline (ms):  tail+loop 0-518 | stem 501-822 | bar2 593-703 | bar1 680-790 | fill 800-920
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="288"
+            android:viewportHeight="288">
+            <group
+                android:scaleX="1.45"
+                android:scaleY="1.45"
+                android:translateX="-169.8"
+                android:translateY="-169.2">
+                <group>
+                    <clip-path android:pathData="M211 239.2 211.2 244C211.2 250.6 207.2 252.3 201.2 252.3C193.5 252.3 189.4 249.7 189.4 245.4C189.4 241.6 193.8 238.4 201.8 238.4C205 238.4 208.1 238.8 211 239.2ZM177.4 201.9 177.5 215.2C184.9 216.1 197.8 216.7 204.3 216.7H210.1L210.6 227.2C208.3 226.9 206 226.8 203.6 226.8C186.3 226.8 175.8 234.8 175.8 246.2C175.8 258.1 185.2 265 203.3 265C218.1 265 225.5 257.6 225.5 248L225.3 243.8C234.4 247.9 242 253.8 248.1 259.5L256.2 246.9C249.7 241.5 238.9 233.9 224.7 229.9L223.9 216.5C234.7 216.1 243.5 215.3 253.6 214.2V200.9C244.5 202.1 235 203 223.7 203.6V192C234.6 191.4 244.8 190.4 252.3 189.5L252.4 176.6C242.5 178.3 233.1 179.2 223.9 179.6L224 175C224.1 172.1 224.3 169.3 224.7 167H209.5C209.9 169.1 210.1 172.6 210.1 174.8V180.1H205.7C198.9 180.1 186 178.9 177.9 177.6L178.3 190.4C185.7 191.4 198.8 192.5 205.9 192.5H210L209.9 204.1H204.5C198.5 204.1 184.7 203.3 177.4 201.9Z" />
+                    <!-- tail + loop: everything except the stem column above the junction (the stem reveals that) -->
+                    <group>
+                        <clip-path android:pathData="M150,150 H209.8 V227.1 C214.8,227.7 219.8,228.45 224.8,229.95 V150 H300 V300 H150 Z" />
+                        <path
+                            android:name="stroke_tail_loop"
+                            android:strokeColor="#FFFFFFFF"
+                            android:strokeWidth="15"
+                            android:strokeLineCap="butt"
+                            android:trimPathEnd="0"
+                            android:pathData="M258,258.3 L252.5,253.5 C245,247 237,241 222,233.71 C214.16,229.89 203.26,232.46 200.31,233.03 C189.17,235.19 182.6,239.93 182.6,245.6 C182.6,254.6 192.5,258.6 203.3,258.6 C212.6,258.6 218.4,254.4 218.4,247.5 L218.4,236" />
+                    </group>
+                    <!-- solid patches over the spots where the thick curved stroke leaves pinholes; they pop in just after
+                         the loop has passed (left end of the loop at ~376 ms, lower right of the loop at ~501 ms) -->
+                    <path
+                        android:name="patch_left"
+                        android:fillAlpha="0"
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M176,241 H188 V250 H176 Z" />
+                    <path
+                        android:name="patch_right"
+                        android:fillAlpha="0"
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M216,246 H222 V254 H216 Z" />
+                    <!-- 3: stem rising from the top of the loop's right side -->
+                    <path
+                        android:name="stroke_stem"
+                        android:strokeColor="#FFFFFFFF"
+                        android:strokeWidth="16.5"
+                        android:strokeLineCap="butt"
+                        android:trimPathEnd="0"
+                        android:pathData="M217.2,241.5 L217.2,165" />
+                    <!-- bars grow out from the stem and follow the slight arch of the glyph -->
+                    <path
+                        android:name="bar2_left"
+                        android:strokeColor="#FFFFFFFF"
+                        android:strokeWidth="14.5"
+                        android:strokeLineCap="butt"
+                        android:trimPathEnd="0"
+                        android:pathData="M217.2,210.23 Q194.6,210.69 172,207.9" />
+                    <path
+                        android:name="bar2_right"
+                        android:strokeColor="#FFFFFFFF"
+                        android:strokeWidth="14.5"
+                        android:strokeLineCap="butt"
+                        android:trimPathEnd="0"
+                        android:pathData="M217.2,210.23 Q237.6,209.84 258,206.8" />
+                    <path
+                        android:name="bar1_left"
+                        android:strokeColor="#FFFFFFFF"
+                        android:strokeWidth="14.5"
+                        android:strokeLineCap="butt"
+                        android:trimPathEnd="0"
+                        android:pathData="M217.2,186.25 Q194.6,186.78 172,183.1" />
+                    <path
+                        android:name="bar1_right"
+                        android:strokeColor="#FFFFFFFF"
+                        android:strokeWidth="14.5"
+                        android:strokeLineCap="butt"
+                        android:trimPathEnd="0"
+                        android:pathData="M217.2,186.25 Q237.6,185.79 258,181.9" />
+                </group>
+                <path
+                    android:name="glyph_fill"
+                    android:fillAlpha="0"
+                    android:fillColor="#FFFFFFFF"
+                    android:pathData="M211 239.2 211.2 244C211.2 250.6 207.2 252.3 201.2 252.3C193.5 252.3 189.4 249.7 189.4 245.4C189.4 241.6 193.8 238.4 201.8 238.4C205 238.4 208.1 238.8 211 239.2ZM177.4 201.9 177.5 215.2C184.9 216.1 197.8 216.7 204.3 216.7H210.1L210.6 227.2C208.3 226.9 206 226.8 203.6 226.8C186.3 226.8 175.8 234.8 175.8 246.2C175.8 258.1 185.2 265 203.3 265C218.1 265 225.5 257.6 225.5 248L225.3 243.8C234.4 247.9 242 253.8 248.1 259.5L256.2 246.9C249.7 241.5 238.9 233.9 224.7 229.9L223.9 216.5C234.7 216.1 243.5 215.3 253.6 214.2V200.9C244.5 202.1 235 203 223.7 203.6V192C234.6 191.4 244.8 190.4 252.3 189.5L252.4 176.6C242.5 178.3 233.1 179.2 223.9 179.6L224 175C224.1 172.1 224.3 169.3 224.7 167H209.5C209.9 169.1 210.1 172.6 210.1 174.8V180.1H205.7C198.9 180.1 186 178.9 177.9 177.6L178.3 190.4C185.7 191.4 198.8 192.5 205.9 192.5H210L209.9 204.1H204.5C198.5 204.1 184.7 203.3 177.4 201.9Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <!-- 1+2: tail then loop in one stroke: eases in from rest, then keeps its speed up to the stem
+         (no braking at the end, so the stem can take over at the same speed) -->
+    <target android:name="stroke_tail_loop">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="518"
+                android:propertyName="trimPathEnd"
+                android:startOffset="0"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType">
+                <aapt:attr name="android:interpolator">
+                    <pathInterpolator
+                        android:controlX1="0.2"
+                        android:controlY1="0"
+                        android:controlX2="0.5"
+                        android:controlY2="0.43" />
+                </aapt:attr>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+
+    <target android:name="patch_left">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="20"
+                android:propertyName="fillAlpha"
+                android:startOffset="376"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="patch_right">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="20"
+                android:propertyName="fillAlpha"
+                android:startOffset="501"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <!-- 3: stem rising; it starts at the loop's exit speed, cruises, and eases out at the top.
+         The bars join in while it passes them -->
+    <target android:name="stroke_stem">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="321"
+                android:propertyName="trimPathEnd"
+                android:startOffset="501"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType">
+                <aapt:attr name="android:interpolator">
+                    <pathInterpolator
+                        android:controlX1="0.4"
+                        android:controlY1="0.55"
+                        android:controlX2="0.7"
+                        android:controlY2="1" />
+                </aapt:attr>
+            </objectAnimator>
+        </aapt:attr>
+    </target>
+    <target android:name="bar2_left">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="110"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="593"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="bar2_right">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="110"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="593"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="bar1_left">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="110"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="680"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="bar1_right">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="110"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:startOffset="680"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <!-- anti-aliased edges: the strokes are clipped by the outline, which is not smooth -->
+    <target android:name="glyph_fill">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="120"
+                android:propertyName="fillAlpha"
+                android:startOffset="800"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

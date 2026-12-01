@@ -1,0 +1,109 @@
+name: Release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: "Mark as pre-release?"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version-file: .github/.java-version
+          distribution: temurin
+
+      - name: Read version
+        id: ver
+        run: |
+          V=$(grep -m1 'versionName = ' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          if git rev-parse "v$V" >/dev/null 2>&1; then
+            echo "Tag v$V sudah ada. Naikkan versionName dulu."
+            exit 1
+          fi
+
+      - name: Restore signing key
+        run: echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > mango.jks
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease -Penable-updater
+
+      - name: Rename APKs
+        run: |
+          T="${{ steps.ver.outputs.tag }}"
+          D=app/build/outputs/apk/release
+          mkdir out
+          cp $D/app-universal-release.apk    out/Mango-$T.apk
+          cp $D/app-arm64-v8a-release.apk    out/Mango-arm64-v8a-$T.apk
+          cp $D/app-armeabi-v7a-release.apk  out/Mango-armeabi-v7a-$T.apk
+          cp $D/app-x86-release.apk          out/Mango-x86-$T.apk
+          cp $D/app-x86_64-release.apk       out/Mango-x86_64-$T.apk
+          ls -l out
+
+      - name: Write release notes
+        run: |
+          T="${{ steps.ver.outputs.tag }}"
+          PREV=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -n "$PREV" ]; then
+            LOGS=$(git log --pretty=format:'- %s (%h)' "$PREV"..HEAD)
+          else
+            LOGS=$(git log -n 30 --pretty=format:'- %s (%h)')
+          fi
+          {
+            echo "#### What's Changed"
+            echo
+            echo "$LOGS"
+            echo
+            if [ -n "$PREV" ]; then
+              echo "**Full Changelog**: [$PREV...$T](https://github.com/${{ github.repository }}/compare/$PREV...$T)"
+              echo
+            fi
+            echo "<!-->"
+            echo "> [!TIP]"
+            echo ">"
+            echo "> ### If you are unsure which version to download then go with \`Mango-$T.apk\`"
+            echo ">"
+            echo "> Modern smartphone (mostly) : \`Mango-arm64-v8a-$T.apk\` (smaller)"
+          } > notes.md
+          cat notes.md
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          T="${{ steps.ver.outputs.tag }}"
+          FLAGS=""
+          if [ "${{ inputs.prerelease }}" = "true" ]; then FLAGS="--prerelease"; fi
+          gh release create "$T" out/*.apk \
+            --target "${{ github.sha }}" \
+            --title "Mango $T" \
+            --notes-file notes.md $FLAGS
+
+      - name: Upload mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: mapping-${{ github.sha }}
+          path: app/build/outputs/mapping/release
+          if-no-files-found: ignore

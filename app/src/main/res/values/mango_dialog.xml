@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Animation.Mango.Dialog" parent="">
+        <item name="android:windowEnterAnimation">@anim/mango_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/mango_dialog_exit</item>
+    </style>
+
+    <!-- Window theme of dialogs created by Compose (AlertDialog, Dialog) -->
+    <style name="Theme.Mango.Dialog" parent="@android:style/Theme.Material.Light.Dialog">
+        <item name="android:windowAnimationStyle">@style/Animation.Mango.Dialog</item>
+        <item name="android:backgroundDimAmount">0.32</item>
+    </style>
+</resources>
