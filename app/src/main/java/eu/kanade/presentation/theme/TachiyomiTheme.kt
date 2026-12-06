@@ -1,15 +1,23 @@
 package eu.kanade.presentation.theme
 
+import android.app.WallpaperManager
 import android.content.Context
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.materialkolor.DynamicMaterialExpressiveTheme
@@ -101,8 +109,10 @@ private fun BaseTachiyomiTheme(
 ) {
     val context = LocalContext.current
     val isDark = isSystemInDarkTheme()
+    // The dynamic (Monet) theme follows the wallpaper: rebuild the scheme when it changes
+    val wallpaperVersion = if (appTheme == AppTheme.MONET) rememberWallpaperVersion(context) else 0
     MaterialExpressiveTheme(
-        colorScheme = remember(appTheme, isDark, isAmoled) {
+        colorScheme = remember(appTheme, isDark, isAmoled, wallpaperVersion) {
             getThemeColorScheme(
                 context = context,
                 appTheme = appTheme,
@@ -115,6 +125,21 @@ private fun BaseTachiyomiTheme(
             content()
         },
     )
+}
+
+/** Bumps every time the system wallpaper colours change (API 27+). */
+@Composable
+private fun rememberWallpaperVersion(context: Context): Int {
+    var version by remember { mutableIntStateOf(0) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+        DisposableEffect(context) {
+            val manager = WallpaperManager.getInstance(context)
+            val listener = WallpaperManager.OnColorsChangedListener { _, _ -> version++ }
+            manager.addOnColorsChangedListener(listener, Handler(Looper.getMainLooper()))
+            onDispose { manager.removeOnColorsChangedListener(listener) }
+        }
+    }
+    return version
 }
 
 /** Keeps View based popups/dialogs in the Compose colours (see [applyActivityViewColors]). */
