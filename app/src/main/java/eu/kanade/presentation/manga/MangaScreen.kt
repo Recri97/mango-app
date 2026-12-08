@@ -628,6 +628,10 @@ private fun MangaScreenSmallImpl(
                             // KMK <--
                             onCoverClick = onCoverClicked,
                             doSearch = onSearch,
+                            favorite = state.manga.favorite,
+                            categoryNames = state.categoryNames,
+                            onAddToLibraryClicked = onAddToLibraryClicked,
+                            onEditCategory = onEditCategoryClicked,
                             // KMK -->
                             librarySearch = librarySearch,
                             onSourceClick = onSourceClick,
@@ -642,17 +646,13 @@ private fun MangaScreenSmallImpl(
                         contentType = MangaScreenItem.ACTION_ROW,
                     ) {
                         MangaActionRow(
-                            favorite = state.manga.favorite,
-                            categoryNames = state.categoryNames,
                             trackingCount = state.trackingCount,
                             nextUpdate = nextUpdate,
                             isUserIntervalMode = state.manga.fetchInterval < 0,
-                            onAddToLibraryClicked = onAddToLibraryClicked,
                             onWebViewClicked = onWebViewClicked,
                             onWebViewLongClicked = onWebViewLongClicked,
                             onTrackingClicked = onTrackingClicked,
                             onEditIntervalClicked = onEditIntervalClicked,
-                            onEditCategory = onEditCategoryClicked,
                             // KMK -->
                             status = state.manga.status,
                             interval = state.manga.fetchInterval,
@@ -1082,6 +1082,10 @@ private fun MangaScreenLargeImpl(
                             // KMK <--
                             onCoverClick = onCoverClicked,
                             doSearch = onSearch,
+                            favorite = state.manga.favorite,
+                            categoryNames = state.categoryNames,
+                            onAddToLibraryClicked = onAddToLibraryClicked,
+                            onEditCategory = onEditCategoryClicked,
                             // KMK -->
                             librarySearch = librarySearch,
                             onSourceClick = onSourceClick,
@@ -1090,17 +1094,13 @@ private fun MangaScreenLargeImpl(
                             // KMK <--
                         )
                         MangaActionRow(
-                            favorite = state.manga.favorite,
-                            categoryNames = state.categoryNames,
                             trackingCount = state.trackingCount,
                             nextUpdate = nextUpdate,
                             isUserIntervalMode = state.manga.fetchInterval < 0,
-                            onAddToLibraryClicked = onAddToLibraryClicked,
                             onWebViewClicked = onWebViewClicked,
                             onWebViewLongClicked = onWebViewLongClicked,
                             onTrackingClicked = onTrackingClicked,
                             onEditIntervalClicked = onEditIntervalClicked,
-                            onEditCategory = onEditCategoryClicked,
                             // KMK -->
                             status = state.manga.status,
                             interval = state.manga.fetchInterval,

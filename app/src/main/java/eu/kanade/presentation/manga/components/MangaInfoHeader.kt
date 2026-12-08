@@ -8,6 +8,8 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CircleShape
@@ -146,6 +148,10 @@ fun MangaInfoBox(
     // KMK <--
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
+    favorite: Boolean,
+    categoryNames: List<String>,
+    onAddToLibraryClicked: () -> Unit,
+    onEditCategory: (() -> Unit)?,
     modifier: Modifier = Modifier,
     // KMK -->
     librarySearch: (query: String) -> Unit,
@@ -219,6 +225,10 @@ fun MangaInfoBox(
                     usePanoramaCover = usePanoramaCover,
                     topAlignCover = topAlignCover,
                     // KMK <--
+                    favorite = favorite,
+                    categoryNames = categoryNames,
+                    onAddToLibraryClicked = onAddToLibraryClicked,
+                    onEditCategory = onEditCategory,
                 )
             } else {
                 MangaAndSourceTitlesLarge(
@@ -238,6 +248,10 @@ fun MangaInfoBox(
                     coverRatio = coverRatio,
                     usePanoramaCover = usePanoramaCover,
                     // KMK <--
+                    favorite = favorite,
+                    categoryNames = categoryNames,
+                    onAddToLibraryClicked = onAddToLibraryClicked,
+                    onEditCategory = onEditCategory,
                 )
             }
         }
@@ -246,17 +260,13 @@ fun MangaInfoBox(
 
 @Composable
 fun MangaActionRow(
-    favorite: Boolean,
-    categoryNames: List<String>,
     trackingCount: Int,
     nextUpdate: Instant?,
     isUserIntervalMode: Boolean,
-    onAddToLibraryClicked: () -> Unit,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
     onTrackingClicked: () -> Unit,
     onEditIntervalClicked: (() -> Unit)?,
-    onEditCategory: (() -> Unit)?,
     // KMK -->
     status: Long,
     interval: Int,
@@ -292,30 +302,9 @@ fun MangaActionRow(
     }
 
     Column(
-        modifier = modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+        modifier = modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Wide "In library" pill, shows the category name(s) when the manga is in a category
-        MangaPill(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            text = if (favorite) {
-                categoryNames.takeIf { it.isNotEmpty() }?.joinToString(", ")
-                    ?: stringResource(MR.strings.in_library)
-            } else {
-                stringResource(MR.strings.add_to_library)
-            },
-            icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            containerColor = if (favorite) MaterialTheme.colorScheme.primaryContainer else pillColor,
-            contentColor = if (favorite) {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            } else {
-                defaultColor
-            },
-            onClick = onAddToLibraryClicked,
-            onLongClick = onEditCategory,
-        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MangaPill(
                 modifier = Modifier
@@ -596,6 +585,10 @@ private fun MangaAndSourceTitlesLarge(
     coverRatio: MutableFloatState,
     usePanoramaCover: Boolean = false,
     // KMK <--
+    favorite: Boolean,
+    categoryNames: List<String>,
+    onAddToLibraryClicked: () -> Unit,
+    onEditCategory: (() -> Unit)?,
 ) {
     Column(
         modifier = Modifier
@@ -662,6 +655,14 @@ private fun MangaAndSourceTitlesLarge(
             onSourceClick = onSourceClick,
             // KMK <--
         )
+        Spacer(modifier = Modifier.height(16.dp))
+        LibraryButton(
+            favorite = favorite,
+            categoryNames = categoryNames,
+            onClick = onAddToLibraryClicked,
+            onLongClick = onEditCategory,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -684,106 +685,307 @@ private fun MangaAndSourceTitlesSmall(
     usePanoramaCover: Boolean = false,
     topAlignCover: Boolean = false,
     // KMK <--
+    favorite: Boolean,
+    categoryNames: List<String>,
+    onAddToLibraryClicked: () -> Unit,
+    onEditCategory: (() -> Unit)?,
 ) {
+    val isPanorama = usePanoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama
     CoverBesideInfo(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
+            .padding(start = 20.dp, top = appBarPadding + 16.dp, end = 20.dp),
         spacing = 16.dp,
+        panoramaRatio = if (isPanorama) coverRatio.floatValue.coerceAtLeast(0.3f) else null,
     ) {
-        // KMK -->
-        if (usePanoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama) {
+        val cover = ImageRequest.Builder(LocalContext.current)
+            .data(manga)
+            .crossfade(true)
+            .build()
+        val onLoaded: (DomainMangaCover, coil3.compose.AsyncImagePainter.State.Success) -> Unit =
+            { mangaCover, result ->
+                val image = result.result.image
+                coverRatio.floatValue = image.height.toFloat() / image.width
+                onCoverLoaded(mangaCover)
+            }
+        if (isPanorama) {
             MangaCover.Panorama(
-                modifier = Modifier.sizeIn(maxHeight = 100.dp),
-                data = ImageRequest.Builder(LocalContext.current)
-                    .data(manga)
-                    .crossfade(true)
-                    .build(),
+                modifier = Modifier,
+                data = cover,
                 contentDescription = stringResource(MR.strings.manga_cover),
-                // Same corner radius as the covers in the library
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(20.dp),
                 onClick = onCoverClick,
-                // KMK -->
-                onCoverLoaded = { mangaCover, result ->
-                    val image = result.result.image
-                    coverRatio.floatValue = image.height.toFloat() / image.width
-                    onCoverLoaded(mangaCover)
-                },
-                // KMK <--
+                onCoverLoaded = onLoaded,
             )
         } else {
-            // KMK <--
             MangaCover.Book(
-                modifier = Modifier.sizeIn(maxWidth = 100.dp),
-                data = ImageRequest.Builder(LocalContext.current)
-                    .data(manga)
-                    .crossfade(true)
-                    .build(),
+                modifier = Modifier,
+                data = cover,
                 contentDescription = stringResource(MR.strings.manga_cover),
-                // Same corner radius as the covers in the library
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(20.dp),
                 onClick = onCoverClick,
-                // KMK -->
-                onCoverLoaded = { mangaCover, result ->
-                    val image = result.result.image
-                    coverRatio.floatValue = image.height.toFloat() / image.width
-                    onCoverLoaded(mangaCover)
-                },
-                // KMK <--
+                onCoverLoaded = onLoaded,
             )
         }
-        // The text never grows taller than the cover and is anchored at the top
-        Column(
-            modifier = Modifier.clipToBounds(),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            MangaContentInfo(
+        // Title + author + status/source, with the library button right beneath
+        Column {
+            MangaCompactTexts(
                 title = manga.title,
                 author = manga.author,
                 artist = manga.artist,
                 status = manga.status,
                 sourceName = sourceName,
                 isStubSource = isStubSource,
-                // KMK -->
                 isSourceIncognito = isSourceIncognito,
-                // KMK <--
                 doSearch = doSearch,
-                // KMK -->
                 librarySearch = librarySearch,
                 onSourceClick = onSourceClick,
-                titleMaxLines = 2,
-                titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp),
-                // KMK <--
+            )
+            Spacer(Modifier.height(14.dp))
+            LibraryButton(
+                favorite = favorite,
+                categoryNames = categoryNames,
+                onClick = onAddToLibraryClicked,
+                onLongClick = onEditCategory,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
 }
 
 /**
- * Cover on the left, info on the right. The info is measured with a max height equal to the cover's height
- * (so a very long title can't make the header taller than the cover) and is placed at the top.
+ * Same behaviour as ShotenSauce: the cover has a fixed size, the texts sit to its right starting level with
+ * the cover's top edge, and when the texts are taller than the cover the cover stretches to match them.
  */
 @Composable
 private fun CoverBesideInfo(
     spacing: Dp,
+    panoramaRatio: Float?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val space = spacing.roundToPx()
-        val cover = measurables[0].measure(constraints.copy(minWidth = 0, minHeight = 0))
-        val infoMaxHeight = maxOf(cover.height, 130.dp.roundToPx())
+        val coverWidth: Int
+        val minCoverHeight: Int
+        if (panoramaRatio != null) {
+            coverWidth = ((constraints.maxWidth - space) * 0.52f).toInt()
+            minCoverHeight = (coverWidth * panoramaRatio).toInt()
+        } else {
+            coverWidth = 120.dp.roundToPx()
+            minCoverHeight = 178.dp.roundToPx()
+        }
         val info = measurables[1].measure(
-            Constraints(
-                minWidth = 0,
-                maxWidth = (constraints.maxWidth - cover.width - space).coerceAtLeast(0),
-                minHeight = 0,
-                maxHeight = infoMaxHeight,
-            ),
+            Constraints.fixedWidth((constraints.maxWidth - coverWidth - space).coerceAtLeast(0)),
         )
-        layout(constraints.maxWidth, maxOf(cover.height, info.height)) {
+        val coverHeight = maxOf(minCoverHeight, info.height)
+        val cover = measurables[0].measure(Constraints.fixed(coverWidth, coverHeight))
+        layout(constraints.maxWidth, coverHeight) {
             cover.placeRelative(0, 0)
-            info.placeRelative(cover.width + space, 0)
+            info.placeRelative(coverWidth + space, 0)
+        }
+    }
+}
+
+@Composable
+private fun LibraryButton(
+    favorite: Boolean,
+    categoryNames: List<String>,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(20.dp)
+    val container = if (favorite) MaterialTheme.colorScheme.primaryContainer else detailCardColor()
+    val content = if (favorite) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    Surface(
+        modifier = modifier.height(52.dp),
+        shape = shape,
+        color = container,
+        contentColor = content,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = if (favorite) {
+                    categoryNames.takeIf { it.isNotEmpty() }?.joinToString(", ")
+                        ?: stringResource(MR.strings.in_library)
+                } else {
+                    stringResource(MR.strings.add_to_library)
+                },
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MangaCompactTexts(
+    title: String,
+    author: String?,
+    artist: String?,
+    status: Long,
+    sourceName: String,
+    isStubSource: Boolean,
+    isSourceIncognito: Boolean,
+    doSearch: (query: String, global: Boolean) -> Unit,
+    librarySearch: (query: String) -> Unit,
+    onSourceClick: () -> Unit,
+) {
+    val context = LocalContext.current
+    var menuText by remember { mutableStateOf<String?>(null) }
+    menuText?.let { text ->
+        TextActionsDialog(
+            text = text,
+            onDismiss = { menuText = null },
+            onLibrarySearch = {
+                librarySearch(text)
+                menuText = null
+            },
+            onGlobalSearch = {
+                doSearch(text, true)
+                menuText = null
+            },
+            onCopy = {
+                context.copyToClipboard(text, text)
+                menuText = null
+            },
+        )
+    }
+    Text(
+        text = title.ifBlank { stringResource(MR.strings.unknown_title) },
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold,
+        maxLines = 4,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.clickableNoIndication(
+            onLongClick = { if (title.isNotBlank()) menuText = title },
+            onClick = { if (title.isNotBlank()) doSearch(title, true) },
+        ),
+    )
+    // One target per name, so author and artist can each be searched on their own
+    val names = listOfNotNull(
+        author?.takeIf { it.isNotBlank() },
+        artist?.takeIf { it.isNotBlank() && it != author },
+    )
+    Spacer(Modifier.height(8.dp))
+    FlowRow(modifier = Modifier.fillMaxWidth()) {
+        if (names.isEmpty()) {
+            Text(
+                text = stringResource(MR.strings.unknown_author),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        names.forEachIndexed { index, name ->
+            Text(
+                text = if (index < names.lastIndex) "$name," else name,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .clickableNoIndication(
+                        onLongClick = { menuText = name },
+                        onClick = { doSearch(name, true) },
+                    )
+                    .padding(end = if (index < names.lastIndex) 4.dp else 0.dp),
+            )
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        InfoPill(
+            text = when (status) {
+                SManga.ONGOING.toLong() -> stringResource(MR.strings.ongoing)
+                SManga.COMPLETED.toLong() -> stringResource(MR.strings.completed)
+                SManga.LICENSED.toLong() -> stringResource(MR.strings.licensed)
+                SManga.PUBLISHING_FINISHED.toLong() -> stringResource(MR.strings.publishing_finished)
+                SManga.CANCELLED.toLong() -> stringResource(MR.strings.cancelled)
+                SManga.ON_HIATUS.toLong() -> stringResource(MR.strings.on_hiatus)
+                else -> stringResource(MR.strings.unknown)
+            },
+        )
+        InfoPill(
+            text = sourceName,
+            onClick = onSourceClick,
+            onLongClick = { menuText = sourceName },
+            leading = {
+                if (isStubSource) {
+                    Icon(
+                        imageVector = Icons.Filled.Warning,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                } else if (isSourceIncognito) {
+                    Icon(
+                        painter = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_glasses_with_hat_24dp)),
+                        contentDescription = stringResource(MR.strings.pref_incognito_mode),
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun InfoPill(
+    text: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
+) {
+    Surface(
+        modifier = modifier,
+        shape = CircleShape,
+        color = detailCardColor(),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(
+            modifier = Modifier
+                .then(
+                    if (onClick != null) {
+                        Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                    } else {
+                        Modifier
+                    },
+                )
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leading?.invoke()
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

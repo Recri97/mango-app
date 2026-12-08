@@ -209,6 +209,7 @@ fun TagsChip(
                     },
                     colors = SuggestionChipDefaultsM3.elevatedSuggestionChipColors(
                         containerColor = eu.kanade.presentation.components.detailChipColor(),
+                        labelColor = MaterialTheme.colorScheme.onSurface,
                     ),
                 )
             }
