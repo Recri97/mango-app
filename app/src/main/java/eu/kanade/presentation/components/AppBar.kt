@@ -465,6 +465,7 @@ fun SearchToolbar(
                         ),
                         color = toolbarButtonColor(),
                         contentColor = toolbarButtonContentColor(),
+                        border = floatingBorder(),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ToolbarIconButton(

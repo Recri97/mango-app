@@ -150,6 +150,13 @@ object SettingsAppearanceScreen : SearchableSettings {
                         true
                     },
                 ),
+                // Mango -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.themeToolbarBorder(),
+                    title = stringResource(KMR.strings.pref_toolbar_border),
+                    subtitle = stringResource(KMR.strings.pref_toolbar_border_summary),
+                ),
+                // Mango <--
             ),
         )
     }

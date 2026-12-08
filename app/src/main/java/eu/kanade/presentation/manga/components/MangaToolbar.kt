@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import eu.kanade.presentation.components.RevealDropdownMenu
 import eu.kanade.presentation.components.SelectionTopBar
+import eu.kanade.presentation.components.floatingBorder
 import eu.kanade.presentation.components.toolbarButtonColor
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import eu.kanade.presentation.components.toolbarFadeColor
@@ -210,7 +211,12 @@ fun MangaToolbar(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(shape = CircleShape, color = toolbarButtonColor(), contentColor = toolbarButtonContentColor()) {
+        Surface(
+            shape = CircleShape,
+            color = toolbarButtonColor(),
+            contentColor = toolbarButtonContentColor(),
+            border = floatingBorder(),
+        ) {
             MangaActionIconButton(
                 icon = Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = stringResource(MR.strings.action_bar_up_description),
@@ -219,7 +225,12 @@ fun MangaToolbar(
         }
         if (goHome != null) {
             Spacer(Modifier.width(6.dp))
-            Surface(shape = CircleShape, color = toolbarButtonColor(), contentColor = toolbarButtonContentColor()) {
+            Surface(
+            shape = CircleShape,
+            color = toolbarButtonColor(),
+            contentColor = toolbarButtonContentColor(),
+            border = floatingBorder(),
+        ) {
                 MangaActionIconButton(
                     icon = Icons.Filled.Home,
                     contentDescription = null,
@@ -345,6 +356,7 @@ private fun MangaActionSegment(
         shape = shape,
         color = toolbarButtonColor(),
         contentColor = toolbarButtonContentColor(),
+        border = floatingBorder(),
         content = content,
     )
 }

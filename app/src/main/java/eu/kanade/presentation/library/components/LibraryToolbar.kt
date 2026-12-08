@@ -74,6 +74,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.RevealDropdownMenu
 import eu.kanade.presentation.components.SelectionTopBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.floatingBorder
 import eu.kanade.presentation.components.toolbarButtonColor
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import kotlinx.collections.immutable.persistentListOf
@@ -212,6 +213,7 @@ private fun LibraryRegularToolbar(
                             shape = CircleShape,
                             color = toolbarButtonColor(),
                             contentColor = toolbarButtonContentColor(),
+                            border = floatingBorder(),
                         ) {
                             ActionIconButton(
                                 icon = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -333,6 +335,7 @@ private fun LibrarySearchPill(
         shape = ActionSegmentStartShape,
         color = toolbarButtonColor(),
         contentColor = toolbarButtonContentColor(),
+        border = floatingBorder(),
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -449,6 +452,7 @@ private fun ActionSegment(
         shape = shape,
         color = toolbarButtonColor(),
         contentColor = toolbarButtonContentColor(),
+        border = floatingBorder(),
         content = content,
     )
 }

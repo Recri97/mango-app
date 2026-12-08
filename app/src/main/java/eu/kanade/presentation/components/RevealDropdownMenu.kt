@@ -4,7 +4,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,6 +56,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawOutline
+import eu.kanade.domain.ui.UiPreferences
+import tachiyomi.presentation.core.util.collectAsState
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -251,6 +260,8 @@ private fun RevealMenuLayer(
     val origin = remember { MenuOrigin() }
     val provider = remember(padPx) { OverlapPositionProvider(padPx, origin) }
 
+    val border = floatingBorder()
+
     BackHandler { onDismiss.value() }
 
     // Creating the overlay and composing the items takes a few frames. If the animation clock
@@ -299,6 +310,22 @@ private fun RevealMenuLayer(
                             if (origin.fromRight) 1f else 0f,
                             if (origin.fromTop) 0f else 1f,
                         )
+                    }
+                    // Outline follows the animated reveal shape (drawn inside the clipped layer, so only
+                    // its inner half shows: twice the stroke width gives the 1dp line)
+                    .drawWithContent {
+                        drawContent()
+                        if (border != null) {
+                            val t = reveal.value
+                            val outline = RevealShape(
+                                widthProgress = WidthEasing.transform((t / WidthShare).coerceAtMost(1f)),
+                                heightProgress = HeightEasing.transform(t),
+                                fromRight = origin.fromRight,
+                                fromTop = origin.fromTop,
+                                radius = MenuCorner,
+                            ).createOutline(size, layoutDirection, this)
+                            drawOutline(outline, border.brush, style = Stroke(width = border.width.toPx() * 2f))
+                        }
                     }
                     // Taps on the card itself must not dismiss the menu.
                     .pointerInput(Unit) { detectTapGestures { } },
@@ -430,6 +457,22 @@ fun toolbarButtonColor(): Color = MaterialTheme.colorScheme.surfaceColorAtElevat
 fun toolbarButtonContentColor(): Color = MaterialTheme.colorScheme.primary
 
 /**
+ * Outline of the floating UI, the same stroke the floating nav bar has. Null when it is turned
+ * off in Settings > Appearance (the nav bar itself always keeps its border).
+ */
+@Composable
+fun floatingBorder(): BorderStroke? {
+    val enabled by remember { Injekt.get<UiPreferences>().themeToolbarBorder() }.collectAsState()
+    return if (enabled) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
+}
+
+@Composable
+fun Modifier.floatingBorder(shape: Shape): Modifier {
+    val stroke = floatingBorder()
+    return if (stroke != null) border(stroke, shape) else this
+}
+
+/**
  * Background of cards and preference groups. The surface container tokens of many themes are almost the
  * same as the page colour, so the card is nudged 7% towards the content colour: a bit darker on light
  * themes and a bit lighter on dark ones, which keeps it visible in every theme.
@@ -444,6 +487,7 @@ fun ToolbarCircle(content: @Composable () -> Unit) {
         shape = CircleShape,
         color = toolbarButtonColor(),
         contentColor = toolbarButtonContentColor(),
+        border = floatingBorder(),
         content = content,
     )
 }
@@ -454,6 +498,7 @@ fun ToolbarSegment(shape: androidx.compose.ui.graphics.Shape, content: @Composab
         shape = shape,
         color = toolbarButtonColor(),
         contentColor = toolbarButtonContentColor(),
+        border = floatingBorder(),
         content = content,
     )
 }
@@ -507,7 +552,7 @@ fun SelectionTopBar(
     }
 }
 
-/** Floating pill (no stroke, no selection animation) over a soft bottom gradient. */
+/** Floating pill (no selection animation) over a soft bottom gradient. */
 @Composable
 fun FloatingToolbarPill(
     modifier: Modifier = Modifier,
@@ -525,6 +570,7 @@ fun FloatingToolbarPill(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(50),
             color = toolbarButtonColor(),
+            border = floatingBorder(),
             content = content,
         )
     }
@@ -568,6 +614,7 @@ fun ToolbarActionGroup(
     content: @Composable () -> Unit,
 ) {
     val color = toolbarButtonColor()
+    val borderStroke = floatingBorder()
     val rects = remember { mutableListOf<Rect>() }
     Layout(
         // Icons that use the default content colour get the accent colour too
@@ -591,6 +638,9 @@ fun ToolbarActionGroup(
                     )
                 }
                 drawPath(path, color)
+                if (borderStroke != null) {
+                    drawPath(path, borderStroke.brush, style = Stroke(width = borderStroke.width.toPx()))
+                }
             }
         },
     ) { measurables, constraints ->

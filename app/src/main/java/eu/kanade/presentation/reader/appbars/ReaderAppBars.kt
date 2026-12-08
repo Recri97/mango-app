@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.floatingBorder
 import eu.kanade.presentation.reader.components.ChapterNavigator
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
@@ -269,6 +270,7 @@ fun ReaderAppBars(
                             MaterialTheme.colorScheme.surfaceContainer,
                             androidx.compose.foundation.shape.RoundedCornerShape(50),
                         )
+                        .floatingBorder(androidx.compose.foundation.shape.RoundedCornerShape(50))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     readingMode = readingMode,
                     onClickReadingMode = onClickReadingMode,

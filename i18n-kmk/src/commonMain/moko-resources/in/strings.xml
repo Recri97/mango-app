@@ -195,4 +195,6 @@
     <string name="web_dav">WebDAV</string>
     <string name="pref_webdav_username">Nama Pengguna</string>
     <string name="pref_webdav_password">Kata sandi</string>
+    <string name="pref_toolbar_border">Border UI floating</string>
+    <string name="pref_toolbar_border_summary">Garis tepi pada tombol toolbar, menu, bar floating, dan kolom pencarian. Bar navigasi selalu memakainya</string>
 </resources>

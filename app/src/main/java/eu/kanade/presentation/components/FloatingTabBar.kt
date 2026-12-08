@@ -125,6 +125,7 @@ fun FloatingTabBar(
                 .clip(CircleShape)
                 // Same colour as the reader's floating tool and the nav bar
                 .background(toolbarButtonColor(), CircleShape)
+                .floatingBorder(CircleShape)
                 .onSizeChanged { viewportWidth = it.width }
                 .then(if (fixedWidth) Modifier else Modifier.horizontalScroll(scrollState))
                 .padding(5.dp)

@@ -124,6 +124,7 @@ fun SourcesSearchBox(
         modifier = modifier
             .onGloballyPositioned(onGloballyPositioned)
             .fillMaxWidth()
+            .floatingBorder(RoundedCornerShape(24.dp))
             .focusRequester(focusRequester)
             .onFocusChanged { isFocused = it.isFocused }
             .runOnEnterKeyPressed(action = searchAndClearFocus)

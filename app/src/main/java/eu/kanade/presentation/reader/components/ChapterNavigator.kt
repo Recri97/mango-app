@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SkipNext
@@ -46,6 +47,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.floatingBorder
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.presentation.util.isTabletUi
 import tachiyomi.i18n.MR
@@ -118,6 +120,7 @@ fun ChapterNavigator(
                 enabled = if (isRtl) enabledNext else enabledPrevious,
                 onClick = if (isRtl) onNextChapter else onPreviousChapter,
                 colors = buttonColor,
+                modifier = Modifier.floatingBorder(CircleShape),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.SkipPrevious,
@@ -137,6 +140,7 @@ fun ChapterNavigator(
                             .widthIn(max = pillWidth)
                             .clip(RoundedCornerShape(24.dp))
                             .background(backgroundColor)
+                            .floatingBorder(RoundedCornerShape(24.dp))
                             .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -189,6 +193,7 @@ fun ChapterNavigator(
                 enabled = if (isRtl) enabledPrevious else enabledNext,
                 onClick = if (isRtl) onPreviousChapter else onNextChapter,
                 colors = buttonColor,
+                modifier = Modifier.floatingBorder(CircleShape),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.SkipNext,
@@ -245,6 +250,7 @@ fun ChapterNavigatorVert(
             enabled = enabledPrevious,
             onClick = onPreviousChapter,
             colors = buttonColor,
+            modifier = Modifier.floatingBorder(CircleShape),
         ) {
             Icon(
                 imageVector = Icons.Outlined.SkipPrevious,
@@ -262,6 +268,7 @@ fun ChapterNavigatorVert(
                     .heightIn(max = pillHeight)
                     .clip(RoundedCornerShape(24.dp))
                     .background(backgroundColor)
+                    .floatingBorder(RoundedCornerShape(24.dp))
                     .padding(vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -326,6 +333,7 @@ fun ChapterNavigatorVert(
             enabled = enabledNext,
             onClick = onNextChapter,
             colors = buttonColor,
+            modifier = Modifier.floatingBorder(CircleShape),
         ) {
             Icon(
                 imageVector = Icons.Outlined.SkipNext,
