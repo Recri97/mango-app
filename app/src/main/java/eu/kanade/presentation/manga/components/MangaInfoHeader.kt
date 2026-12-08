@@ -396,7 +396,6 @@ private fun MangaPill(
         shape = CircleShape,
         color = containerColor,
         contentColor = contentColor,
-        border = floatingBorder(),
     ) {
         Row(
             modifier = Modifier
@@ -489,7 +488,6 @@ fun ExpandableMangaDescription(
                 .fillMaxWidth(),
             shape = cardShape,
             color = cardColor,
-            border = floatingBorder(),
         ) {
             Column(
                 modifier = Modifier
@@ -753,7 +751,7 @@ private fun MangaAndSourceTitlesSmall(
                 // KMK -->
                 librarySearch = librarySearch,
                 onSourceClick = onSourceClick,
-                titleMaxLines = 3,
+                titleMaxLines = 2,
                 titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp),
                 // KMK <--
             )

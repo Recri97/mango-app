@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.fastAll
@@ -665,11 +666,15 @@ private fun MangaScreenSmallImpl(
                             key = MangaScreenItem.METADATA_INFO,
                             contentType = MangaScreenItem.METADATA_INFO,
                         ) {
-                            metadataDescription(
-                                state,
-                                onMetadataViewerClicked,
+                            androidx.compose.foundation.layout.Box(
+                                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                             ) {
-                                onSearch(it, false)
+                                metadataDescription(
+                                    state,
+                                    onMetadataViewerClicked,
+                                ) {
+                                    onSearch(it, false)
+                                }
                             }
                         }
                     }
@@ -1102,11 +1107,15 @@ private fun MangaScreenLargeImpl(
                             // KMK <--
                         )
                         // SY -->
-                        metadataDescription?.invoke(
-                            state,
-                            onMetadataViewerClicked,
+                        androidx.compose.foundation.layout.Box(
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                         ) {
-                            onSearch(it, false)
+                            metadataDescription?.invoke(
+                                state,
+                                onMetadataViewerClicked,
+                            ) {
+                                onSearch(it, false)
+                            }
                         }
                         // SY <--
                         ExpandableMangaDescription(
