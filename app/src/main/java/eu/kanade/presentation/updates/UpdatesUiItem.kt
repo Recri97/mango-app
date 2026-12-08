@@ -1,13 +1,8 @@
 package eu.kanade.presentation.updates
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -111,8 +106,15 @@ internal fun LazyListScope.updatesUiItems(
     onUpdateSwipe: (UpdatesItem, LibraryPreferences.ChapterSwipeAction) -> Unit,
     // KMK <--
 ) {
+    // Only rows that are actually visible are composed: collapsed rows used to stay composed
+    // inside AnimatedVisibility, which made expanding big groups lag.
+    val visibleModels = uiModels.filter {
+        it !is UpdatesUiModel.Item ||
+            it is UpdatesUiModel.Leader ||
+            expandedState.contains(it.item.update.groupByDateAndManga())
+    }
     itemsIndexed(
-        items = uiModels,
+        items = visibleModels,
         contentType = { _, it ->
             when (it) {
                 is UpdatesUiModel.Header -> "header"
@@ -142,18 +144,19 @@ internal fun LazyListScope.updatesUiItems(
                 // KMK -->
                 val isLeader = item is UpdatesUiModel.Leader
                 val isExpanded = expandedState.contains(updatesItem.update.groupByDateAndManga())
+                val previous = visibleModels.getOrNull(index - 1)
+                val next = visibleModels.getOrNull(index + 1)
 
-                AnimatedVisibility(
-                    visible = isLeader || isExpanded,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
+                run {
                     // KMK <--
                     UpdatesUiItem(
                         modifier = Modifier.animateItemFastScroll().then(
                             cardItemModifier(
-                                first = uiModels.isCardEdge(index, -1, expandedState),
-                                last = uiModels.isCardEdge(index, 1, expandedState),
+                                first = previous == null || previous is UpdatesUiModel.Header,
+                                last = next == null || next is UpdatesUiModel.Header,
+                                // An expanded group is drawn as ONE card
+                                joinedTop = !isLeader,
+                                joinedBottom = next is UpdatesUiModel.Item && next !is UpdatesUiModel.Leader,
                             ),
                         ),
                         update = updatesItem.update,
@@ -297,12 +300,12 @@ private fun UpdatesUiItem(
                         onLongClick()
                     },
                 )
-                .padding(top = if (isLeader) MaterialTheme.padding.small else 0.dp)
                 .padding(
                     // KMK -->
-                    vertical = if (isLeader) MaterialTheme.padding.extraSmall else 0.dp,
+                    // Extra room so the cover doesn't touch the rounded card corners
+                    vertical = if (isLeader) 12.dp else 6.dp,
                     // KMK <--
-                    horizontal = MaterialTheme.padding.medium,
+                    horizontal = 20.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -485,20 +488,3 @@ private val IndicatorSize = MaterialTheme.padding.large
 private val UpdateItemPanoramaWidth = 108.dp // Book cover
 private val UpdateItemWidth = 48.dp
 // KMK <--
-
-/** True when no other visible row of the same date group lies in direction [step] (so the card ends here). */
-private fun List<UpdatesUiModel>.isCardEdge(index: Int, step: Int, expandedState: Set<String>): Boolean {
-    var i = index + step
-    while (i in indices) {
-        when (val model = this[i]) {
-            is UpdatesUiModel.Header -> return true
-            is UpdatesUiModel.Item -> {
-                if (model is UpdatesUiModel.Leader || expandedState.contains(model.item.update.groupByDateAndManga())) {
-                    return false
-                }
-            }
-        }
-        i += step
-    }
-    return true
-}

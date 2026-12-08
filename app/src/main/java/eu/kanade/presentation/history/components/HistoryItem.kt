@@ -47,7 +47,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.selectedBackground
 
-private val HistoryItemHeight = 96.dp
+private val HistoryItemHeight = 104.dp
 
 @Composable
 fun HistoryItem(
@@ -85,7 +85,7 @@ fun HistoryItem(
             )
             // KMK <--
             .height(HistoryItemHeight)
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // KMK -->

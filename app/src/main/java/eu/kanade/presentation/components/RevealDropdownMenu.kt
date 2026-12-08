@@ -477,6 +477,16 @@ fun Modifier.floatingBorder(shape: Shape): Modifier {
  * same as the page colour, so the card is nudged 7% towards the content colour: a bit darker on light
  * themes and a bit lighter on dark ones, which keeps it visible in every theme.
  */
+/** Card colour of the manga detail screen (description, chapters, pills): tinted with the primary colour. */
+@Composable
+fun detailCardColor(): Color =
+    lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.primary, 0.12f)
+
+/** Genre chip colour: one step further from the card than [detailCardColor]. */
+@Composable
+fun detailChipColor(): Color =
+    lerp(detailCardColor(), MaterialTheme.colorScheme.primary, 0.20f)
+
 @Composable
 fun cardContainerColor(): Color =
     lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, 0.07f)

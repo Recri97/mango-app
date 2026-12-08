@@ -499,6 +499,7 @@ class MangaScreenModel(
 
             // Start observe tracking since it only needs mangaId
             observeTrackers()
+            observeCategoryNames()
 
             // Fetch info-chapters when needed
             if (screenModelScope.isActive) {
@@ -1799,6 +1800,18 @@ class MangaScreenModel(
 
     // Track sheet - start
 
+    private fun observeCategoryNames() {
+        screenModelScope.launchIO {
+            getCategories.subscribe(mangaId)
+                .flowWithLifecycle(lifecycle)
+                .distinctUntilChanged()
+                .collectLatest { categories ->
+                    val names = categories.filterNot { it.isSystemCategory }.map { it.name }
+                    updateSuccessState { it.copy(categoryNames = names) }
+                }
+        }
+    }
+
     private fun observeTrackers() {
         val state = successState
         val manga = state?.manga ?: return
@@ -1991,6 +2004,7 @@ class MangaScreenModel(
             val availableScanlators: ImmutableSet<String>,
             val excludedScanlators: ImmutableSet<String>,
             val trackingCount: Int = 0,
+            val categoryNames: List<String> = emptyList(),
             val hasLoggedInTrackers: Boolean = false,
             val isRefreshingData: Boolean = false,
             val dialog: Dialog? = null,
