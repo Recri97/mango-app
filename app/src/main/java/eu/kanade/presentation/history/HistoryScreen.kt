@@ -3,7 +3,7 @@ package eu.kanade.presentation.history
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.DeleteSweep
@@ -23,6 +23,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.cardItemModifier
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import eu.kanade.presentation.history.components.HistoryItem
@@ -168,16 +169,16 @@ private fun HistoryScreenContent(
     FastScrollLazyColumn(
         contentPadding = contentPadding,
     ) {
-        items(
+        itemsIndexed(
             items = history,
-            key = { "history-${it.hashCode()}" },
-            contentType = {
+            key = { _, it -> "history-${it.hashCode()}" },
+            contentType = { _, it ->
                 when (it) {
                     is HistoryUiModel.Header -> "header"
                     is HistoryUiModel.Item -> "item"
                 }
             },
-        ) { item ->
+        ) { index, item ->
             when (item) {
                 is HistoryUiModel.Header -> {
                     ListGroupHeader(
@@ -191,7 +192,12 @@ private fun HistoryScreenContent(
                     val isSelected = remember(state.selection) { value.chapterId in state.selection }
                     // KMK <--
                     HistoryItem(
-                        modifier = Modifier.animateItemFastScroll(),
+                        modifier = Modifier.animateItemFastScroll().then(
+                            cardItemModifier(
+                                first = history.getOrNull(index - 1) !is HistoryUiModel.Item,
+                                last = history.getOrNull(index + 1) !is HistoryUiModel.Item,
+                            ),
+                        ),
                         history = value,
                         onClickCover = { onClickCover(value) },
                         // KMK -->

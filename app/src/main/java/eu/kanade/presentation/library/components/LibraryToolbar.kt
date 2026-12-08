@@ -255,6 +255,7 @@ private fun LibraryRegularToolbar(
                                 // Same colour as the button icons, so the number is as easy to see
                                 contentColor = toolbarButtonContentColor(),
                                 fontSize = 14.sp,
+                                border = floatingBorder(),
                             )
                         }
                     }

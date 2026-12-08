@@ -85,8 +85,13 @@ fun TabbedScreen(
                 SearchToolbar(
                     titleContent = { AppBarTitle(stringResource(titleRes)) },
                     searchEnabled = searchEnabled,
-                    searchQuery = if (searchEnabled) searchQuery else null,
-                    onChangeSearchQuery = onChangeSearchQuery,
+                    // A tab can bring its own search state (Migrate), otherwise the shared one is used
+                    searchQuery = if (searchEnabled) {
+                        if (tab.onChangeSearchQuery != null) tab.searchQuery else searchQuery
+                    } else {
+                        null
+                    },
+                    onChangeSearchQuery = tab.onChangeSearchQuery ?: onChangeSearchQuery,
                     actions = { AppBarActions(tab.actions) },
                 )
             }
@@ -141,6 +146,8 @@ data class TabContent(
     val titleRes: StringResource,
     val badgeNumber: Int? = null,
     val searchEnabled: Boolean = false,
+    val searchQuery: String? = null,
+    val onChangeSearchQuery: ((String?) -> Unit)? = null,
     val actions: ImmutableList<AppBar.AppBarAction> = persistentListOf(),
     val content: @Composable (contentPadding: PaddingValues, snackbarHostState: SnackbarHostState) -> Unit,
 )

@@ -140,7 +140,7 @@ private fun MigrateSourceList(
         ),
     ) {
         val density = LocalDensity.current
-        var searchBoxHeight by remember { mutableStateOf(SOURCE_SEARCH_BOX_HEIGHT) }
+        val searchBoxHeight = androidx.compose.ui.unit.Dp(0f)
         var headerHeightPx by remember { mutableIntStateOf(0) }
         val headerHeight = with(density) { headerHeightPx.toDp() }
 
@@ -236,22 +236,6 @@ private fun MigrateSourceList(
         }
 
 
-            Box(modifier = Modifier.fillMaxWidth()) {
-            AnimatedFloatingSearchBox(
-                listState = lazyListState,
-                searchQuery = state.searchQuery,
-                onChangeSearchQuery = onChangeSearchQuery,
-                placeholderText = stringResource(KMR.strings.action_search_for_source),
-                modifier = Modifier
-                    .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                    )
-                    .align(Alignment.TopCenter),
-                onGloballyPositioned = { layoutCoordinates ->
-                    searchBoxHeight = with(density) { layoutCoordinates.size.height.toDp() + MaterialTheme.padding.small * 2 }
-                },
-            )
-            }
         }
     }
 }

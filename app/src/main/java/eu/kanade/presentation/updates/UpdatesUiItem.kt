@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.cardItemModifier
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterDownloadIndicator
 import eu.kanade.presentation.manga.components.DotSeparatorText
@@ -110,21 +111,21 @@ internal fun LazyListScope.updatesUiItems(
     onUpdateSwipe: (UpdatesItem, LibraryPreferences.ChapterSwipeAction) -> Unit,
     // KMK <--
 ) {
-    items(
+    itemsIndexed(
         items = uiModels,
-        contentType = {
+        contentType = { _, it ->
             when (it) {
                 is UpdatesUiModel.Header -> "header"
                 is UpdatesUiModel.Item -> "item"
             }
         },
-        key = {
+        key = { _, it ->
             when (it) {
                 is UpdatesUiModel.Header -> "updatesHeader-${it.hashCode()}"
                 is UpdatesUiModel.Item -> "updates-${it.item.update.mangaId}-${it.item.update.chapterId}"
             }
         },
-    ) { item ->
+    ) { index, item ->
         when (item) {
             is UpdatesUiModel.Header -> {
                 // KMK -->
@@ -149,7 +150,12 @@ internal fun LazyListScope.updatesUiItems(
                 ) {
                     // KMK <--
                     UpdatesUiItem(
-                        modifier = Modifier.animateItemFastScroll(),
+                        modifier = Modifier.animateItemFastScroll().then(
+                            cardItemModifier(
+                                first = uiModels.isCardEdge(index, -1, expandedState),
+                                last = uiModels.isCardEdge(index, 1, expandedState),
+                            ),
+                        ),
                         update = updatesItem.update,
                         selected = updatesItem.selected,
                         readProgress = updatesItem.update.lastPageRead
@@ -479,3 +485,20 @@ private val IndicatorSize = MaterialTheme.padding.large
 private val UpdateItemPanoramaWidth = 108.dp // Book cover
 private val UpdateItemWidth = 48.dp
 // KMK <--
+
+/** True when no other visible row of the same date group lies in direction [step] (so the card ends here). */
+private fun List<UpdatesUiModel>.isCardEdge(index: Int, step: Int, expandedState: Set<String>): Boolean {
+    var i = index + step
+    while (i in indices) {
+        when (val model = this[i]) {
+            is UpdatesUiModel.Header -> return true
+            is UpdatesUiModel.Item -> {
+                if (model is UpdatesUiModel.Leader || expandedState.contains(model.item.update.groupByDateAndManga())) {
+                    return false
+                }
+            }
+        }
+        i += step
+    }
+    return true
+}

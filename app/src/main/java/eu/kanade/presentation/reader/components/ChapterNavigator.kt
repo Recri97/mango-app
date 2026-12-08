@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
@@ -120,14 +121,15 @@ fun ChapterNavigator(
                 enabled = if (isRtl) enabledNext else enabledPrevious,
                 onClick = if (isRtl) onNextChapter else onPreviousChapter,
                 colors = buttonColor,
-                modifier = Modifier.floatingBorder(CircleShape),
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.SkipPrevious,
-                    contentDescription = stringResource(
-                        if (isRtl) MR.strings.action_next_chapter else MR.strings.action_previous_chapter,
-                    ),
-                )
+                Box(Modifier.fillMaxSize().floatingBorder(CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.SkipPrevious,
+                        contentDescription = stringResource(
+                            if (isRtl) MR.strings.action_next_chapter else MR.strings.action_previous_chapter,
+                        ),
+                    )
+                }
             }
 
             if (totalPages > 1) {
@@ -193,14 +195,15 @@ fun ChapterNavigator(
                 enabled = if (isRtl) enabledPrevious else enabledNext,
                 onClick = if (isRtl) onPreviousChapter else onNextChapter,
                 colors = buttonColor,
-                modifier = Modifier.floatingBorder(CircleShape),
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.SkipNext,
-                    contentDescription = stringResource(
-                        if (isRtl) MR.strings.action_previous_chapter else MR.strings.action_next_chapter,
-                    ),
-                )
+                Box(Modifier.fillMaxSize().floatingBorder(CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.SkipNext,
+                        contentDescription = stringResource(
+                            if (isRtl) MR.strings.action_previous_chapter else MR.strings.action_next_chapter,
+                        ),
+                    )
+                }
             }
         }
     }
@@ -250,13 +253,14 @@ fun ChapterNavigatorVert(
             enabled = enabledPrevious,
             onClick = onPreviousChapter,
             colors = buttonColor,
-            modifier = Modifier.floatingBorder(CircleShape),
         ) {
-            Icon(
-                imageVector = Icons.Outlined.SkipPrevious,
-                contentDescription = stringResource(MR.strings.action_previous_chapter),
-                modifier = Modifier.rotate(90f),
-            )
+            Box(Modifier.fillMaxSize().floatingBorder(CircleShape), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Outlined.SkipPrevious,
+                    contentDescription = stringResource(MR.strings.action_previous_chapter),
+                    modifier = Modifier.rotate(90f),
+                )
+            }
         }
 
         if (totalPages > 1) {
@@ -333,13 +337,14 @@ fun ChapterNavigatorVert(
             enabled = enabledNext,
             onClick = onNextChapter,
             colors = buttonColor,
-            modifier = Modifier.floatingBorder(CircleShape),
         ) {
-            Icon(
-                imageVector = Icons.Outlined.SkipNext,
-                contentDescription = stringResource(MR.strings.action_next_chapter),
-                modifier = Modifier.rotate(90f),
-            )
+            Box(Modifier.fillMaxSize().floatingBorder(CircleShape), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Outlined.SkipNext,
+                    contentDescription = stringResource(MR.strings.action_next_chapter),
+                    modifier = Modifier.rotate(90f),
+                )
+            }
         }
     }
 }

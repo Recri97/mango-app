@@ -27,6 +27,10 @@ fun Screen.migrateSourceTab(): TabContent {
 
     return TabContent(
         titleRes = MR.strings.label_migration,
+        // The search sits in the toolbar next to the help button
+        searchEnabled = true,
+        searchQuery = state.searchQuery,
+        onChangeSearchQuery = screenModel::search,
         actions = persistentListOf(
             AppBar.Action(
                 title = stringResource(MR.strings.migration_help_guide),
