@@ -716,6 +716,7 @@ private fun MangaAndSourceTitlesSmall(
                 shape = RoundedCornerShape(20.dp),
                 onClick = onCoverClick,
                 onCoverLoaded = onLoaded,
+                stretch = true,
             )
         } else {
             MangaCover.Book(
@@ -725,6 +726,7 @@ private fun MangaAndSourceTitlesSmall(
                 shape = RoundedCornerShape(20.dp),
                 onClick = onCoverClick,
                 onCoverLoaded = onLoaded,
+                stretch = true,
             )
         }
         // Title + author + status/source, with the library button right beneath
@@ -799,7 +801,7 @@ private fun LibraryButton(
     val container = if (favorite) MaterialTheme.colorScheme.primaryContainer else detailCardColor()
     val content = if (favorite) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Surface(
-        modifier = modifier.height(52.dp),
+        modifier = modifier.height(44.dp),
         shape = shape,
         color = container,
         contentColor = content,
@@ -871,7 +873,6 @@ private fun MangaCompactTexts(
     Text(
         text = title.ifBlank { stringResource(MR.strings.unknown_title) },
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
         maxLines = 4,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.clickableNoIndication(

@@ -78,6 +78,19 @@ object SettingsAppearanceScreen : SearchableSettings {
         val amoledPref = uiPreferences.themeDarkAmoled()
         val amoled by amoledPref.collectAsState()
 
+        // Mango -->
+        // Display size: the activity is recreated shortly after the slider stops moving
+        val uiScale by uiPreferences.uiScale().collectAsState()
+        val appliedUiScale = remember { uiScale }
+        androidx.compose.runtime.LaunchedEffect(uiScale) {
+            if (uiScale != appliedUiScale) {
+                kotlinx.coroutines.delay(800)
+                (context as? Activity)?.let { ActivityCompat.recreate(it) }
+            }
+        }
+        val uiScaleIndex = if (uiScale <= 0) 0 else ((uiScale - 80) / 5 + 1).coerceIn(1, 11)
+        // Mango <--
+
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_theme),
             preferenceItems = persistentListOf(
@@ -155,6 +168,20 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.themeToolbarBorder(),
                     title = stringResource(KMR.strings.pref_toolbar_border),
                     subtitle = stringResource(KMR.strings.pref_toolbar_border_summary),
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    value = uiScaleIndex,
+                    valueRange = 0..11,
+                    title = stringResource(KMR.strings.pref_ui_scale),
+                    subtitle = stringResource(KMR.strings.pref_ui_scale_summary),
+                    valueString = if (uiScaleIndex == 0) {
+                        stringResource(KMR.strings.pref_ui_scale_auto)
+                    } else {
+                        "${80 + (uiScaleIndex - 1) * 5}%"
+                    },
+                    onValueChanged = {
+                        uiPreferences.uiScale().set(if (it == 0) 0 else 80 + (it - 1) * 5)
+                    },
                 ),
                 // Mango <--
             ),

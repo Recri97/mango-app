@@ -69,6 +69,8 @@ enum class MangaCover(val ratio: Float) {
         onCoverLoaded: ((DomainMangaCover, result: AsyncImagePainter.State.Success) -> Unit)? = null,
         size: Size = Size.Normal,
         scale: ContentScale = ContentScale.Crop,
+        /** Fill the size given by the parent instead of keeping the cover's aspect ratio. */
+        stretch: Boolean = false,
         // KMK <--
     ) {
         // KMK -->
@@ -76,7 +78,7 @@ enum class MangaCover(val ratio: Float) {
         // KMK <--
 
         val modifierColored = modifier
-            .aspectRatio(ratio)
+            .then(if (stretch) Modifier else Modifier.aspectRatio(ratio))
             .clip(shape)
             // KMK -->
             .alpha(if (succeed) alpha else 1f)

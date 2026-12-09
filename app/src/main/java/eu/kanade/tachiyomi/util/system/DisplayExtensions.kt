@@ -18,6 +18,36 @@ private const val TABLET_UI_MIN_SCREEN_WIDTH_PORTRAIT_DP = 700
 // make sure icons on the nav rail fit
 private const val TABLET_UI_MIN_SCREEN_WIDTH_LANDSCAPE_DP = 600
 
+/** Width (dp) the layouts are designed for; narrower phones are scaled down a bit in "Auto" mode. */
+private const val UI_SCALE_REFERENCE_WIDTH_DP = 424
+private const val UI_SCALE_AUTO_MIN = 0.8f
+
+/**
+ * Applies the "Display size" preference by overriding the display density of this context:
+ * 0 = automatic (by screen width), otherwise a percentage (80..130). 100 changes nothing.
+ */
+fun Context.withUiScale(): Context {
+    val percent = Injekt.get<UiPreferences>().uiScale().get()
+    val configuration = resources.configuration
+    val scale = if (percent <= 0) {
+        if (configuration.smallestScreenWidthDp <= 0) {
+            1f
+        } else {
+            (configuration.smallestScreenWidthDp / UI_SCALE_REFERENCE_WIDTH_DP.toFloat()).coerceIn(UI_SCALE_AUTO_MIN, 1f)
+        }
+    } else {
+        percent.coerceIn(50, 200) / 100f
+    }
+    if (kotlin.math.abs(scale - 1f) < 0.01f || configuration.densityDpi <= 0) return this
+
+    val override = Configuration(configuration)
+    override.densityDpi = (configuration.densityDpi * scale).toInt()
+    override.screenWidthDp = (configuration.screenWidthDp / scale).toInt()
+    override.screenHeightDp = (configuration.screenHeightDp / scale).toInt()
+    override.smallestScreenWidthDp = (configuration.smallestScreenWidthDp / scale).toInt()
+    return createConfigurationContext(override)
+}
+
 fun Configuration.isTabletUi(): Boolean {
     return smallestScreenWidthDp >= TABLET_UI_REQUIRED_SCREEN_WIDTH_DP
 }

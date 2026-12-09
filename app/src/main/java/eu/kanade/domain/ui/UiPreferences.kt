@@ -34,6 +34,9 @@ class UiPreferences(
     fun themeCoverBasedStyle() = preferenceStore.getEnum("pref_theme_cover_based_style_key", PaletteStyle.Vibrant)
 
     /** Border around the floating toolbars, buttons and menus (the floating nav bar always has one). */
+    /** App-wide display size in percent. 0 = automatic (by screen width), otherwise 80..130. */
+    fun uiScale() = preferenceStore.getInt("pref_ui_scale_key", 100)
+
     fun themeToolbarBorder() = preferenceStore.getBoolean("pref_theme_toolbar_border_key", true)
 
     fun preloadLibraryColor() = preferenceStore.getBoolean("pref_preload_library_color_key", true)
