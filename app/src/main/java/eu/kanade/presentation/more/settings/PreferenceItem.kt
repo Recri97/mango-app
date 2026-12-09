@@ -96,9 +96,12 @@ internal fun PreferenceItem(
                         }
                     },
                     titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = TitleFontSize),
+                    // Start aligned with the text of the other rows (their icon slot is empty but still there)
                     modifier = Modifier.padding(
-                        horizontal = PrefsHorizontalPadding,
-                        vertical = PrefsVerticalPadding,
+                        start = PrefsHorizontalPadding + 24.dp,
+                        end = PrefsHorizontalPadding,
+                        top = PrefsVerticalPadding,
+                        bottom = PrefsVerticalPadding,
                     ),
                 )
             }

@@ -232,6 +232,7 @@ fun MangaInfoBox(
                     categoryNames = categoryNames,
                     onAddToLibraryClicked = onAddToLibraryClicked,
                     onEditCategory = onEditCategory,
+                    source = source,
                 )
             } else {
                 MangaAndSourceTitlesLarge(
@@ -255,7 +256,6 @@ fun MangaInfoBox(
                     categoryNames = categoryNames,
                     onAddToLibraryClicked = onAddToLibraryClicked,
                     onEditCategory = onEditCategory,
-                    source = source,
                 )
             }
         }
@@ -948,13 +948,26 @@ private fun MangaCompactTexts(
                 else -> stringResource(MR.strings.unknown)
             },
         )
+        // Source name with its language, e.g. "MangaDex (EN)"
+        val langSuffix = source?.lang
+            ?.takeIf { it.isNotBlank() && it != "all" && it != "other" }
+            ?.uppercase()
         InfoPill(
-            text = sourceName,
+            text = if (langSuffix != null && !sourceName.endsWith(")")) "$sourceName ($langSuffix)" else sourceName,
             onClick = onSourceClick,
             onLongClick = { menuText = sourceName },
             leading = {
                 if (source != null) {
-                    SourceIcon(source = source, modifier = Modifier.size(18.dp))
+                    val domainSource = remember(source) {
+                        tachiyomi.domain.source.model.Source(
+                            id = source.id,
+                            lang = source.lang,
+                            name = source.name,
+                            supportsLatest = false,
+                            isStub = isStubSource,
+                        )
+                    }
+                    SourceIcon(source = domainSource, modifier = Modifier.size(18.dp))
                 } else if (isStubSource) {
                     Icon(
                         imageVector = Icons.Filled.Warning,
