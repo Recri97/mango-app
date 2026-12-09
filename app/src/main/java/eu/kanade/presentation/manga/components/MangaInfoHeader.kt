@@ -8,6 +8,11 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.background
+import exh.source.MERGED_SOURCE_ID
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.combinedClickable
@@ -833,8 +838,7 @@ private fun LibraryButton(
                 } else {
                     stringResource(MR.strings.add_to_library)
                 },
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -949,11 +953,17 @@ private fun MangaCompactTexts(
             },
         )
         // Source name with its language, e.g. "MangaDex (EN)"
+        // (always the language code, never a flag emoji)
         val langSuffix = source?.lang
             ?.takeIf { it.isNotBlank() && it != "all" && it != "other" }
             ?.uppercase()
         InfoPill(
-            text = if (langSuffix != null && !sourceName.endsWith(")")) "$sourceName ($langSuffix)" else sourceName,
+            text = when {
+                // Merged sources keep their combined name
+                source == null || source.id == MERGED_SOURCE_ID -> sourceName
+                langSuffix != null -> "${source.name} ($langSuffix)"
+                else -> source.name
+            },
             onClick = onSourceClick,
             onLongClick = { menuText = sourceName },
             leading = {
@@ -1377,10 +1387,13 @@ private fun TextActionsDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        // Never taller than the space between the toolbar buttons and the Read button
+        val maxHeight = (LocalConfiguration.current.screenHeightDp - 85 - 92 - 16).dp
         Surface(
             modifier = Modifier
                 .padding(horizontal = 24.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .heightIn(max = maxHeight),
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             border = floatingBorder(),
@@ -1389,13 +1402,17 @@ private fun TextActionsDialog(
                 modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    // Full text, scrolls when it doesn't fit
                     Text(
                         text = text,
                         style = MaterialTheme.typography.titleMedium,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
                     )
                     IconButton(onClick = onCopy) {
                         Icon(
