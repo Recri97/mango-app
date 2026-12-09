@@ -19,7 +19,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import eu.kanade.presentation.browse.components.SourceIcon
 import eu.kanade.presentation.components.detailCardColor
+import eu.kanade.tachiyomi.source.Source
 import eu.kanade.presentation.components.floatingBorder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -153,6 +155,7 @@ fun MangaInfoBox(
     onAddToLibraryClicked: () -> Unit,
     onEditCategory: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    source: Source? = null,
     // KMK -->
     librarySearch: (query: String) -> Unit,
     onSourceClick: () -> Unit,
@@ -252,6 +255,7 @@ fun MangaInfoBox(
                     categoryNames = categoryNames,
                     onAddToLibraryClicked = onAddToLibraryClicked,
                     onEditCategory = onEditCategory,
+                    source = source,
                 )
             }
         }
@@ -309,7 +313,7 @@ fun MangaActionRow(
             MangaPill(
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp),
+                    .height(34.dp),
                 text = when (nextUpdateDays) {
                     null -> stringResource(MR.strings.not_applicable)
                     0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
@@ -339,7 +343,7 @@ fun MangaActionRow(
             MangaPill(
                 modifier = Modifier
                     .weight(1f)
-                    .height(40.dp),
+                    .height(34.dp),
                 text = if (trackingCount == 0) {
                     stringResource(MR.strings.manga_tracking_tab)
                 } else {
@@ -355,7 +359,7 @@ fun MangaActionRow(
                 MangaPill(
                     modifier = Modifier
                         .weight(1f)
-                        .height(40.dp),
+                        .height(34.dp),
                     text = stringResource(MR.strings.action_web_view),
                     icon = Icons.Outlined.Public,
                     containerColor = pillColor,
@@ -398,12 +402,12 @@ private fun MangaPill(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(16.dp),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -689,6 +693,7 @@ private fun MangaAndSourceTitlesSmall(
     categoryNames: List<String>,
     onAddToLibraryClicked: () -> Unit,
     onEditCategory: (() -> Unit)?,
+    source: Source? = null,
 ) {
     val isPanorama = usePanoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama
     CoverBesideInfo(
@@ -742,6 +747,7 @@ private fun MangaAndSourceTitlesSmall(
                 doSearch = doSearch,
                 librarySearch = librarySearch,
                 onSourceClick = onSourceClick,
+                source = source,
             )
             Spacer(Modifier.height(14.dp))
             LibraryButton(
@@ -849,6 +855,7 @@ private fun MangaCompactTexts(
     doSearch: (query: String, global: Boolean) -> Unit,
     librarySearch: (query: String) -> Unit,
     onSourceClick: () -> Unit,
+    source: Source? = null,
 ) {
     val context = LocalContext.current
     var menuText by remember { mutableStateOf<String?>(null) }
@@ -881,34 +888,47 @@ private fun MangaCompactTexts(
         ),
     )
     // One target per name, so author and artist can each be searched on their own
-    val names = listOfNotNull(
-        author?.takeIf { it.isNotBlank() },
-        artist?.takeIf { it.isNotBlank() && it != author },
-    )
+    val authorName = author?.takeIf { it.isNotBlank() }
+    val artistName = artist?.takeIf { it.isNotBlank() && it != authorName }
     Spacer(Modifier.height(8.dp))
-    FlowRow(modifier = Modifier.fillMaxWidth()) {
-        if (names.isEmpty()) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (authorName == null && artistName == null) {
             Text(
                 text = stringResource(MR.strings.unknown_author),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        names.forEachIndexed { index, name ->
-            Text(
-                text = if (index < names.lastIndex) "$name," else name,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .clickableNoIndication(
-                        onLongClick = { menuText = name },
-                        onClick = { doSearch(name, true) },
-                    )
-                    .padding(end = if (index < names.lastIndex) 4.dp else 0.dp),
-            )
+        listOfNotNull(
+            authorName?.let { Icons.Filled.PersonOutline to it },
+            artistName?.let { Icons.Filled.Brush to it },
+        ).forEach { (icon, name) ->
+            Row(
+                modifier = Modifier.clickableNoIndication(
+                    onLongClick = { menuText = name },
+                    onClick = { doSearch(name, true) },
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
     Spacer(Modifier.height(10.dp))
@@ -933,7 +953,9 @@ private fun MangaCompactTexts(
             onClick = onSourceClick,
             onLongClick = { menuText = sourceName },
             leading = {
-                if (isStubSource) {
+                if (source != null) {
+                    SourceIcon(source = source, modifier = Modifier.size(18.dp))
+                } else if (isStubSource) {
                     Icon(
                         imageVector = Icons.Filled.Warning,
                         contentDescription = null,
@@ -976,14 +998,14 @@ private fun InfoPill(
                         Modifier
                     },
                 )
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading?.invoke()
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

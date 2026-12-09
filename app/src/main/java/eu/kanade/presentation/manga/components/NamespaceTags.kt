@@ -193,6 +193,10 @@ fun TagsChip(
                             enabled = true,
                             borderColor = MaterialTheme.colorScheme.primary,
                         ),
+                    colors = SuggestionChipDefaultsM3.suggestionChipColors(
+                        containerColor = eu.kanade.presentation.components.detailChipColor(),
+                        labelColor = MaterialTheme.colorScheme.onSurface,
+                    ),
                 )
             } else {
                 ElevatedSuggestionChip(
@@ -226,6 +230,10 @@ fun TagsChip(
                     )
                 },
                 border = border,
+                colors = SuggestionChipDefaults.suggestionChipColors(
+                    containerColor = eu.kanade.presentation.components.detailChipColor(),
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                ),
             )
         }
     }

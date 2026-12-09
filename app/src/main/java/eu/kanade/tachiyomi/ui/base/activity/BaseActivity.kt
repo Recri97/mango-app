@@ -23,4 +23,22 @@ open class BaseActivity :
         applyAppTheme(this)
         super.onCreate(savedInstanceState)
     }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        // After a display size change the activity is recreated in place; fade the window in so the
+        // switch doesn't flash black.
+        if (fadeInAfterRecreate) {
+            fadeInAfterRecreate = false
+            val decor = window.decorView
+            decor.alpha = 0.4f
+            decor.animate().alpha(1f).setDuration(280).withEndAction { decor.alpha = 1f }.start()
+        }
+    }
+
+    companion object {
+        /** Set right before recreating the activity for a display size change. */
+        @Volatile
+        var fadeInAfterRecreate = false
+    }
 }

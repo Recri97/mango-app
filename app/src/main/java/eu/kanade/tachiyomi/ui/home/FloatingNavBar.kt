@@ -15,7 +15,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -110,6 +112,7 @@ fun FloatingNavBar(
     val fadeColor = toolbarFadeColor()
 
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
+    val navScroll = rememberScrollState()
     val selectedIndex = entries.indexOfFirst { it.selected }
     val target = if (selectedIndex >= 0) bounds[selectedIndex] else null
 
@@ -142,6 +145,15 @@ fun FloatingNavBar(
             }
         }
         labelOwner = selectedIndex
+    }
+
+    // Keep the selected tab in view when the bar is scrollable
+    val selectedBounds = if (selectedIndex >= 0) bounds[selectedIndex] else null
+    LaunchedEffect(selectedIndex, selectedBounds?.left) {
+        val r = selectedBounds ?: return@LaunchedEffect
+        if (navScroll.maxValue > 0) {
+            navScroll.animateScrollTo((r.left - 24f).roundToInt().coerceIn(0, navScroll.maxValue))
+        }
     }
 
     Box(
@@ -184,6 +196,8 @@ fun FloatingNavBar(
             )
             Row(
                 modifier = Modifier
+                    // At large display sizes the tabs no longer fit: the bar scrolls sideways
+                    .horizontalScroll(navScroll)
                     .heightIn(min = 62.dp)
                     .padding(horizontal = 7.dp, vertical = 7.dp)
                     .drawBehind {

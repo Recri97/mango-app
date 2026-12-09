@@ -628,6 +628,7 @@ private fun MangaScreenSmallImpl(
                             // KMK <--
                             onCoverClick = onCoverClicked,
                             doSearch = onSearch,
+                            source = state.source,
                             favorite = state.manga.favorite,
                             categoryNames = state.categoryNames,
                             onAddToLibraryClicked = onAddToLibraryClicked,
@@ -1082,6 +1083,7 @@ private fun MangaScreenLargeImpl(
                             // KMK <--
                             onCoverClick = onCoverClicked,
                             doSearch = onSearch,
+                            source = state.source,
                             favorite = state.manga.favorite,
                             categoryNames = state.categoryNames,
                             onAddToLibraryClicked = onAddToLibraryClicked,

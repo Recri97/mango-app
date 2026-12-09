@@ -84,7 +84,8 @@ object SettingsAppearanceScreen : SearchableSettings {
         val appliedUiScale = remember { uiScale }
         androidx.compose.runtime.LaunchedEffect(uiScale) {
             if (uiScale != appliedUiScale) {
-                kotlinx.coroutines.delay(800)
+                kotlinx.coroutines.delay(600)
+                eu.kanade.tachiyomi.ui.base.activity.BaseActivity.fadeInAfterRecreate = true
                 (context as? Activity)?.let { ActivityCompat.recreate(it) }
             }
         }
