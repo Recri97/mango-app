@@ -828,9 +828,9 @@ private fun LibraryButton(
             Icon(
                 imageVector = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(16.dp),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
             Text(
                 text = if (favorite) {
                     categoryNames.takeIf { it.isNotEmpty() }?.joinToString(", ")
@@ -838,7 +838,7 @@ private fun LibraryButton(
                 } else {
                     stringResource(MR.strings.add_to_library)
                 },
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
