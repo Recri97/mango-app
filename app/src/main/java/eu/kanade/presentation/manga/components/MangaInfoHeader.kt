@@ -12,6 +12,7 @@ import exh.source.MERGED_SOURCE_ID
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -739,8 +740,8 @@ private fun MangaAndSourceTitlesSmall(
                 stretch = true,
             )
         }
-        // Title + author + status/source, with the library button right beneath
-        Column {
+        // Title + author + status/source on top, the library button at the bottom
+        Column(modifier = Modifier.fillMaxHeight()) {
             MangaCompactTexts(
                 title = manga.title,
                 author = manga.author,
@@ -754,7 +755,8 @@ private fun MangaAndSourceTitlesSmall(
                 onSourceClick = onSourceClick,
                 source = source,
             )
-            Spacer(Modifier.height(14.dp))
+            // Pushes the library button down to the cover's bottom edge when there is room
+            Spacer(Modifier.heightIn(min = 14.dp).weight(1f))
             LibraryButton(
                 favorite = favorite,
                 categoryNames = categoryNames,
@@ -788,10 +790,11 @@ private fun CoverBesideInfo(
             coverWidth = 120.dp.roundToPx()
             minCoverHeight = 178.dp.roundToPx()
         }
-        val info = measurables[1].measure(
-            Constraints.fixedWidth((constraints.maxWidth - coverWidth - space).coerceAtLeast(0)),
-        )
-        val coverHeight = maxOf(minCoverHeight, info.height)
+        val infoWidth = (constraints.maxWidth - coverWidth - space).coerceAtLeast(0)
+        // Natural height of the texts + button; the info column then fills the cover height exactly
+        val naturalInfoHeight = measurables[1].maxIntrinsicHeight(infoWidth)
+        val coverHeight = maxOf(minCoverHeight, naturalInfoHeight)
+        val info = measurables[1].measure(Constraints.fixed(infoWidth, coverHeight))
         val cover = measurables[0].measure(Constraints.fixed(coverWidth, coverHeight))
         layout(constraints.maxWidth, coverHeight) {
             cover.placeRelative(0, 0)
