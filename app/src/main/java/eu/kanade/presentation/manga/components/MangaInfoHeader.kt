@@ -866,6 +866,8 @@ private fun MangaCompactTexts(
 ) {
     val context = LocalContext.current
     var menuText by remember { mutableStateOf<String?>(null) }
+    // Short (one line) titles leave spare room, so author and artist are stacked instead of side by side
+    var titleLines by remember(title) { mutableStateOf(1) }
     menuText?.let { text ->
         TextActionsDialog(
             text = text,
@@ -889,6 +891,7 @@ private fun MangaCompactTexts(
         style = MaterialTheme.typography.headlineSmall,
         maxLines = 4,
         overflow = TextOverflow.Ellipsis,
+        onTextLayout = { titleLines = it.lineCount },
         modifier = Modifier.clickableNoIndication(
             onLongClick = { if (title.isNotBlank()) menuText = title },
             onClick = { if (title.isNotBlank()) doSearch(title, true) },
@@ -901,6 +904,7 @@ private fun MangaCompactTexts(
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (authorName == null && artistName == null) {
             Text(
@@ -914,7 +918,9 @@ private fun MangaCompactTexts(
             artistName?.let { Icons.Filled.Brush to it },
         ).forEach { (icon, name) ->
             Row(
-                modifier = Modifier.clickableNoIndication(
+                modifier = Modifier
+                    .then(if (titleLines <= 1) Modifier.fillMaxWidth() else Modifier)
+                    .clickableNoIndication(
                     onLongClick = { menuText = name },
                     onClick = { doSearch(name, true) },
                 ),
