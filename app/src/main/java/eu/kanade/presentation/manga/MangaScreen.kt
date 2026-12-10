@@ -1312,12 +1312,19 @@ private fun LazyListScope.sharedChapterItems(
 ) {
     itemsIndexed(
         items = chapters,
-        key = { _, item ->
+        key = { index, item ->
             when (item) {
                 // KMK: using hashcode to prevent edge-cases where the missing count might duplicate,
                 // especially on merged manga
                 is ChapterList.MissingCount -> "missing-count-${item.hashCode()}"
-                is ChapterList.Item -> "chapter-${item.id}"
+                // Mango: the card shape depends on the neighbours (first/last of a group). Putting that in the
+                // key makes a row whose position changed (e.g. a new chapter inserted above it after an update)
+                // get composed fresh, so it can never keep a stale rounded corner.
+                is ChapterList.Item -> {
+                    val first = chapters.getOrNull(index - 1) !is ChapterList.Item
+                    val last = chapters.getOrNull(index + 1) !is ChapterList.Item
+                    "chapter-${item.id}-${if (first) "f" else "m"}${if (last) "l" else "m"}"
+                }
             }
         },
         contentType = { _, _ -> MangaScreenItem.CHAPTER },
