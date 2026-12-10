@@ -787,6 +787,7 @@ private fun MangaScreenSmallImpl(
                             chapterCount = chapters.size,
                             missingChapterCount = missingChapterCount,
                             onClick = onFilterClicked,
+                            filterActive = state.filterActive,
                         )
                     }
 
@@ -1225,6 +1226,7 @@ private fun MangaScreenLargeImpl(
                                     chapterCount = chapters.size,
                                     missingChapterCount = missingChapterCount,
                                     onClick = onFilterButtonClicked,
+                                    filterActive = state.filterActive,
                                 )
                             }
 

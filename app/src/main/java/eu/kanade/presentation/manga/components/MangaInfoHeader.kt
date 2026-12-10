@@ -740,8 +740,9 @@ private fun MangaAndSourceTitlesSmall(
                 stretch = true,
             )
         }
-        // Title + author + status/source on top, the library button at the bottom
-        Column(modifier = Modifier.fillMaxHeight()) {
+        // Title + author + status/source (child 1) and the library button (child 2); the layout puts the
+        // button at the cover's bottom edge, or right under the texts when they are taller than the cover
+        Column {
             MangaCompactTexts(
                 title = manga.title,
                 author = manga.author,
@@ -755,16 +756,14 @@ private fun MangaAndSourceTitlesSmall(
                 onSourceClick = onSourceClick,
                 source = source,
             )
-            // Pushes the library button down to the cover's bottom edge when there is room
-            Spacer(Modifier.heightIn(min = 14.dp).weight(1f))
-            LibraryButton(
-                favorite = favorite,
-                categoryNames = categoryNames,
-                onClick = onAddToLibraryClicked,
-                onLongClick = onEditCategory,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
+        LibraryButton(
+            favorite = favorite,
+            categoryNames = categoryNames,
+            onClick = onAddToLibraryClicked,
+            onLongClick = onEditCategory,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -791,14 +790,15 @@ private fun CoverBesideInfo(
             minCoverHeight = 178.dp.roundToPx()
         }
         val infoWidth = (constraints.maxWidth - coverWidth - space).coerceAtLeast(0)
-        // Natural height of the texts + button; the info column then fills the cover height exactly
-        val naturalInfoHeight = measurables[1].maxIntrinsicHeight(infoWidth)
-        val coverHeight = maxOf(minCoverHeight, naturalInfoHeight)
-        val info = measurables[1].measure(Constraints.fixed(infoWidth, coverHeight))
+        val gap = 14.dp.roundToPx()
+        val texts = measurables[1].measure(Constraints(maxWidth = infoWidth))
+        val button = measurables[2].measure(Constraints(minWidth = infoWidth, maxWidth = infoWidth))
+        val coverHeight = maxOf(minCoverHeight, texts.height + gap + button.height)
         val cover = measurables[0].measure(Constraints.fixed(coverWidth, coverHeight))
         layout(constraints.maxWidth, coverHeight) {
             cover.placeRelative(0, 0)
-            info.placeRelative(coverWidth + space, 0)
+            texts.placeRelative(coverWidth + space, 0)
+            button.placeRelative(coverWidth + space, coverHeight - button.height)
         }
     }
 }

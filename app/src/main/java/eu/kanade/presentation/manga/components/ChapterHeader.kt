@@ -1,6 +1,10 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +30,8 @@ fun ChapterHeader(
     missingChapterCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // Mango: a dot next to the count while a chapter filter (e.g. scanlator) is active
+    filterActive: Boolean = false,
 ) {
     Row(
         // KMK <--
@@ -44,15 +50,25 @@ fun ChapterHeader(
         Column(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
         ) {
-            Text(
-                text = if (chapterCount == null) {
-                    stringResource(MR.strings.chapters)
-                } else {
-                    pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount)
-                },
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (chapterCount == null) {
+                        stringResource(MR.strings.chapters)
+                    } else {
+                        pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                if (filterActive) {
+                    Box(
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .size(8.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    )
+                }
+            }
 
             MissingChaptersWarning(missingChapterCount)
         }
