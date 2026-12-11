@@ -27,7 +27,7 @@ private const val UI_SCALE_AUTO_MIN = 0.8f
  * 0 = automatic (by screen width), otherwise a percentage (80..130). 100 changes nothing.
  */
 fun Context.withUiScale(): Context {
-    val percent = Injekt.get<UiPreferences>().uiScale().get()
+    val percent = Injekt.get<UiPreferences>().uiScale.get()
     val configuration = resources.configuration
     val scale = if (percent <= 0) {
         if (configuration.smallestScreenWidthDp <= 0) {
@@ -55,7 +55,7 @@ fun Configuration.isTabletUi(): Boolean {
 // TODO: move the logic to `isTabletUi()` when main activity is rewritten in Compose
 fun Context.prepareTabletUiContext(): Context {
     val configuration = resources.configuration
-    val expected = when (Injekt.get<UiPreferences>().tabletUiMode().get()) {
+    val expected = when (Injekt.get<UiPreferences>().tabletUiMode.get()) {
         TabletUiMode.AUTOMATIC ->
             configuration.smallestScreenWidthDp >= when (configuration.orientation) {
                 Configuration.ORIENTATION_PORTRAIT -> TABLET_UI_MIN_SCREEN_WIDTH_PORTRAIT_DP

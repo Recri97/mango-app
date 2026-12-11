@@ -462,7 +462,7 @@ fun toolbarButtonContentColor(): Color = MaterialTheme.colorScheme.primary
  */
 @Composable
 fun floatingBorder(): BorderStroke? {
-    val enabled by remember { Injekt.get<UiPreferences>().themeToolbarBorder() }.collectAsState()
+    val enabled by remember { Injekt.get<UiPreferences>().themeToolbarBorder }.collectAsState()
     return if (enabled) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
 }
 

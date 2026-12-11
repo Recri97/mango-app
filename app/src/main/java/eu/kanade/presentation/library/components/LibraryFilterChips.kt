@@ -42,12 +42,12 @@ internal fun LibraryFilterChips(
     val basePreferences = remember { Injekt.get<BasePreferences>() }
     val libraryPreferences = remember { Injekt.get<LibraryPreferences>() }
 
-    val downloadedOnly by basePreferences.downloadedOnly().collectAsState()
-    val filterDownloaded by libraryPreferences.filterDownloaded().collectAsState()
-    val filterUnread by libraryPreferences.filterUnread().collectAsState()
-    val filterStarted by libraryPreferences.filterStarted().collectAsState()
-    val filterBookmarked by libraryPreferences.filterBookmarked().collectAsState()
-    val filterCompleted by libraryPreferences.filterCompleted().collectAsState()
+    val downloadedOnly by basePreferences.downloadedOnly.collectAsState()
+    val filterDownloaded by libraryPreferences.filterDownloaded.collectAsState()
+    val filterUnread by libraryPreferences.filterUnread.collectAsState()
+    val filterStarted by libraryPreferences.filterStarted.collectAsState()
+    val filterBookmarked by libraryPreferences.filterBookmarked.collectAsState()
+    val filterCompleted by libraryPreferences.filterCompleted.collectAsState()
 
     Row(
         modifier = modifier
@@ -60,27 +60,27 @@ internal fun LibraryFilterChips(
             label = stringResource(MR.strings.label_downloaded),
             state = if (downloadedOnly) TriState.ENABLED_IS else filterDownloaded,
             enabled = !downloadedOnly,
-            onClick = { libraryPreferences.filterDownloaded().cycle() },
+            onClick = { libraryPreferences.filterDownloaded.cycle() },
         )
         TriStateFilterChip(
             label = stringResource(MR.strings.action_filter_unread),
             state = filterUnread,
-            onClick = { libraryPreferences.filterUnread().cycle() },
+            onClick = { libraryPreferences.filterUnread.cycle() },
         )
         TriStateFilterChip(
             label = stringResource(MR.strings.label_started),
             state = filterStarted,
-            onClick = { libraryPreferences.filterStarted().cycle() },
+            onClick = { libraryPreferences.filterStarted.cycle() },
         )
         TriStateFilterChip(
             label = stringResource(MR.strings.action_filter_bookmarked),
             state = filterBookmarked,
-            onClick = { libraryPreferences.filterBookmarked().cycle() },
+            onClick = { libraryPreferences.filterBookmarked.cycle() },
         )
         TriStateFilterChip(
             label = stringResource(MR.strings.completed),
             state = filterCompleted,
-            onClick = { libraryPreferences.filterCompleted().cycle() },
+            onClick = { libraryPreferences.filterCompleted.cycle() },
         )
     }
 }
