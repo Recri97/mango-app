@@ -178,6 +178,11 @@ class MangaScreen(
             }
         }
 
+        // Mango: back closes the chapter search first (registered after the others so it wins)
+        BackHandler(enabled = successState.chapterSearchQuery != null) {
+            screenModel.setChapterSearchQuery(null)
+        }
+
         val content = @Composable {
             Crossfade(
                 targetState = showingRelatedMangasScreen.value,

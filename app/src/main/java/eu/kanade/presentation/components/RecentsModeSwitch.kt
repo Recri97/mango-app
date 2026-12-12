@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -32,6 +33,8 @@ class RecentsHost(
     val onSelect: (history: Boolean) -> Unit,
 )
 
+private var lastRecentsIndex: Int? = null
+
 val LocalRecents = compositionLocalOf<RecentsHost?> { null }
 
 /** Title shown by the Updates/History app bars while they live inside the Recents tab. */
@@ -52,7 +55,10 @@ fun RecentsFloatingTabs(
         content(contentPadding)
         return
     }
+    val selected = if (host.showHistory) 1 else 0
+    // The bar is rebuilt when Updates/History swap, so it starts from the previous slot and glides
     val density = LocalDensity.current
+    SideEffect { lastRecentsIndex = selected }
     val direction = LocalLayoutDirection.current
     var tabsHeightPx by remember { mutableIntStateOf(0) }
     val tabsHeight = with(density) { tabsHeightPx.toDp() }
@@ -73,9 +79,9 @@ fun RecentsFloatingTabs(
                 FloatingTabItem(title = stringResource(MR.strings.label_recent_updates)),
                 FloatingTabItem(title = stringResource(MR.strings.history)),
             ),
-            selectedIndex = if (host.showHistory) 1 else 0,
+            selectedIndex = selected,
             onTabClick = { host.onSelect(it == 1) },
-            fixedWidth = true,
+            animateFrom = lastRecentsIndex,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = toolbarHeight)

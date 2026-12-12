@@ -464,8 +464,8 @@ fun SearchToolbar(
                         shape = RoundedCornerShape(
                             topStart = 22.dp,
                             bottomStart = 22.dp,
-                            topEnd = 0.dp,
-                            bottomEnd = 0.dp,
+                            topEnd = 6.dp,
+                            bottomEnd = 6.dp,
                         ),
                         color = toolbarButtonColor(),
                         contentColor = toolbarButtonContentColor(),

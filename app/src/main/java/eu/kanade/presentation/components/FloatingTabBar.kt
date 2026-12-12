@@ -36,9 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -74,6 +74,8 @@ fun FloatingTabBar(
     onTabClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     fixedWidth: Boolean = false,
+    // Mango: slot to glide from when the bar is created (null = start on the selected tab)
+    animateFrom: Int? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val pillColor = colors.primaryContainer
@@ -84,8 +86,9 @@ fun FloatingTabBar(
 
     // Same flight as FloatingNavBar: the pill glides between slots over 350-400ms.
     val flight = remember { Animatable(1f) }
-    var startSlot by remember { mutableFloatStateOf(selectedIndex.coerceAtLeast(0).toFloat()) }
-    var targetSlot by remember { mutableFloatStateOf(selectedIndex.coerceAtLeast(0).toFloat()) }
+    val initialSlot = (animateFrom ?: selectedIndex).coerceAtLeast(0).toFloat()
+    var startSlot by remember { mutableFloatStateOf(initialSlot) }
+    var targetSlot by remember { mutableFloatStateOf(initialSlot) }
     LaunchedEffect(selectedIndex) {
         if (selectedIndex < 0) return@LaunchedEffect
         val current = startSlot + (targetSlot - startSlot) * flight.value
@@ -145,11 +148,34 @@ fun FloatingTabBar(
                     val width = r0.width + (r1.width - r0.width) * eased
                     val top = r0.top + (r1.top - r0.top) * eased
                     val height = r0.height + (r1.height - r0.height) * eased
-                    drawRoundRect(
+                    // Mango: with 2-3 tabs the pill is a capsule end on the outer tabs (flatter inner
+                    // side) and a small rounded square in the middle, morphing as it glides
+                    val full = height / 2f
+                    val small = 6.dp.toPx().coerceAtMost(full)
+                    fun radii(i: Int): Pair<Float, Float> = when {
+                        count !in 2..3 -> full to full
+                        i == 0 -> full to small
+                        i == count - 1 -> small to full
+                        else -> small to small
+                    }
+                    val (l0, rr0) = radii(lo)
+                    val (l1, rr1) = radii(hi)
+                    val leftR = l0 + (l1 - l0) * eased
+                    val rightR = rr0 + (rr1 - rr0) * eased
+                    val rect = Rect(centerX - width / 2f, top, centerX + width / 2f, top + height)
+                    drawPath(
+                        Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    rect = rect,
+                                    topLeft = CornerRadius(leftR),
+                                    topRight = CornerRadius(rightR),
+                                    bottomRight = CornerRadius(rightR),
+                                    bottomLeft = CornerRadius(leftR),
+                                ),
+                            )
+                        },
                         color = pillColor,
-                        topLeft = Offset(centerX - width / 2f, top),
-                        size = Size(width, height),
-                        cornerRadius = CornerRadius(height / 2f, height / 2f),
                     )
                 },
             horizontalArrangement = Arrangement.spacedBy(2.dp),

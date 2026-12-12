@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import eu.kanade.presentation.components.overlapSegment
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -305,8 +304,10 @@ fun MangaToolbar(
         }
 
         val hasDownload = onClickDownload != null
+        Spacer(Modifier.width(4.dp))
         if (hasDownload) {
-            Box(modifier = Modifier.overlapSegment(1)) {
+            Spacer(Modifier.width(2.dp))
+            Box {
                 MangaActionSegment(shape = MangaSegmentMiddleShape) {
                     MangaActionIconButton(
                         icon = Icons.Outlined.Download,
@@ -322,10 +323,8 @@ fun MangaToolbar(
             }
         }
         var overflowExpanded by remember { mutableStateOf(false) }
-        MangaActionSegment(
-            shape = MangaSegmentEndShape,
-            modifier = Modifier.overlapSegment(if (hasDownload) 2 else 1),
-        ) {
+        Spacer(Modifier.width(2.dp))
+        MangaActionSegment(shape = MangaSegmentEndShape) {
             Box {
                 MangaActionIconButton(
                     icon = Icons.Outlined.MoreVert,
@@ -356,13 +355,13 @@ private val MangaActionIconSize = 22.dp
 private val MangaSegmentStartShape = RoundedCornerShape(
     topStart = 22.dp,
     bottomStart = 22.dp,
-    topEnd = 0.dp,
-    bottomEnd = 0.dp,
+    topEnd = 6.dp,
+    bottomEnd = 6.dp,
 )
 private val MangaSegmentMiddleShape = RoundedCornerShape(6.dp)
 private val MangaSegmentEndShape = RoundedCornerShape(
-    topStart = 0.dp,
-    bottomStart = 0.dp,
+    topStart = 6.dp,
+    bottomStart = 6.dp,
     topEnd = 22.dp,
     bottomEnd = 22.dp,
 )
@@ -429,7 +428,7 @@ private fun MangaSearchPill(
     val textStyle = MaterialTheme.typography.titleMedium.copy(
         color = MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.Normal,
-        fontSize = 18.sp,
+        fontSize = 15.sp,
     )
     Surface(
         modifier = modifier.height(MangaActionButtonSize),
