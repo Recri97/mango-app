@@ -39,9 +39,12 @@ fun ReorderableCollectionItemScope.CategoryListItem(
     onHide: () -> Unit,
     // KMK <--
     modifier: Modifier = Modifier,
+    // Mango: grouped card corners (big on first/last, small between)
+    shape: androidx.compose.ui.graphics.Shape = CardDefaults.elevatedShape,
 ) {
     ElevatedCard(
         modifier = modifier,
+        shape = shape,
         colors = CardDefaults.elevatedCardColors(containerColor = cardContainerColor()),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp),
     ) {

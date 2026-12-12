@@ -270,6 +270,8 @@ fun MangaToolbar(
         Box(
             modifier = Modifier
                 .weight(1f)
+                // Gap between the back button and the search pill
+                .padding(start = 6.dp)
                 .height(MangaActionButtonSize),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -279,7 +281,7 @@ fun MangaToolbar(
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .padding(start = 12.dp, end = MangaActionButtonSize)
+                    .padding(start = 6.dp, end = MangaActionButtonSize)
                     .graphicsLayer { alpha = titleAlphaProvider() * (1f - progress.value) },
             )
             MangaSearchPill(

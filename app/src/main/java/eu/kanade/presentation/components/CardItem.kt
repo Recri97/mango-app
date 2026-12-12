@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 
-/** Rounded grouped-card background for list rows (28dp outer, 6dp inner corners). */
+/** Rounded grouped-card background for list rows (24dp outer, 4dp inner corners, as in ShotenSauce). */
 @Composable
 fun cardItemModifier(
     first: Boolean,
@@ -18,7 +18,7 @@ fun cardItemModifier(
     joinedBottom: Boolean = false,
     color: androidx.compose.ui.graphics.Color = cardContainerColor(),
 ): Modifier {
-    val big = 28.dp
+    val big = 24.dp
     val small = 4.dp
     return Modifier
         .padding(horizontal = 8.dp)

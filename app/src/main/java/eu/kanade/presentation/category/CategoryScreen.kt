@@ -6,10 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
@@ -112,15 +113,22 @@ private fun CategoryContent(
         contentPadding = paddingValues +
             topSmallPaddingValues +
             PaddingValues(horizontal = MaterialTheme.padding.medium),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        // Mango: rows form one grouped card
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        items(
+        itemsIndexed(
             items = categoriesState,
-            key = { category -> category.key },
-        ) { category ->
+            key = { _, category -> category.key },
+        ) { index, category ->
             ReorderableItem(reorderableState, category.key) {
                 CategoryListItem(
                     modifier = Modifier.animateItem(),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                        topStart = if (index == 0) 24.dp else 4.dp,
+                        topEnd = if (index == 0) 24.dp else 4.dp,
+                        bottomStart = if (index == categoriesState.lastIndex) 24.dp else 4.dp,
+                        bottomEnd = if (index == categoriesState.lastIndex) 24.dp else 4.dp,
+                    ),
                     category = category,
                     onRename = { onClickRename(category) },
                     onDelete = { onClickDelete(category) },

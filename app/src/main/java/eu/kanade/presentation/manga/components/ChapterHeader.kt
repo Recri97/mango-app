@@ -50,6 +50,14 @@ fun ChapterHeader(
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (filterActive) {
+                    Box(
+                        modifier = Modifier
+                            .padding(end = 8.dp)
+                            .size(8.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    )
+                }
                 Text(
                     text = if (chapterCount == null) {
                         stringResource(MR.strings.chapters)
@@ -59,14 +67,6 @@ fun ChapterHeader(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                if (filterActive) {
-                    Box(
-                        modifier = Modifier
-                            .padding(start = 8.dp)
-                            .size(8.dp)
-                            .background(MaterialTheme.colorScheme.primary, CircleShape),
-                    )
-                }
             }
 
             MissingChaptersWarning(missingChapterCount)
