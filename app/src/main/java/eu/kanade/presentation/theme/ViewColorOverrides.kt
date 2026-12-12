@@ -329,4 +329,41 @@ class CardItemDecoration(
         }
     }
 }
+
+/**
+ * Adds [CardItemDecoration] and gives every card row [extraSidePaddingDp] more inner padding on both
+ * sides, so the text does not sit right at the card edge.
+ */
+fun androidx.recyclerview.widget.RecyclerView.addCardRows(
+    extraSidePaddingDp: Int = 8,
+    // Positive = more space above/below the row content inside the card, negative = less
+    extraTopDp: Int = 0,
+    extraBottomDp: Int = 0,
+    isCard: (position: Int) -> Boolean,
+) {
+    addItemDecoration(CardItemDecoration(isCard))
+    if (extraSidePaddingDp == 0 && extraTopDp == 0 && extraBottomDp == 0) return
+    val density = resources.displayMetrics.density
+    val extra = (extraSidePaddingDp * density).toInt()
+    val extraTop = (extraTopDp * density).toInt()
+    val extraBottom = (extraBottomDp * density).toInt()
+    val padded = java.util.WeakHashMap<View, Boolean>()
+    addOnChildAttachStateChangeListener(
+        object : androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(view: View) {
+                val position = getChildAdapterPosition(view)
+                if (position < 0 || !isCard(position) || padded.containsKey(view)) return
+                padded[view] = true
+                view.setPaddingRelative(
+                    view.paddingStart + extra,
+                    (view.paddingTop + extraTop).coerceAtLeast(0),
+                    view.paddingEnd + extra,
+                    (view.paddingBottom + extraBottom).coerceAtLeast(0),
+                )
+            }
+
+            override fun onChildViewDetachedFromWindow(view: View) = Unit
+        },
+    )
+}
 // Mango <--

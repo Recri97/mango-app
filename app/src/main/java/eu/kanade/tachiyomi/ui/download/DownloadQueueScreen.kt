@@ -44,6 +44,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.ViewCompat
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
+import eu.kanade.presentation.theme.addCardRows
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -279,11 +280,9 @@ object DownloadQueueScreen : Screen() {
                         screenModel.adapter?.isHandleDragEnabled = true
                         screenModel.controllerBinding.root.layoutManager = LinearLayoutManager(context)
                         // Mango: grouped cards behind the download rows (headers stay plain)
-                        screenModel.controllerBinding.root.addItemDecoration(
-                            eu.kanade.presentation.theme.CardItemDecoration { position ->
-                                screenModel.adapter?.getItem(position) is DownloadItem
-                            },
-                        )
+                        screenModel.controllerBinding.root.addCardRows(extraSidePaddingDp = 4, extraTopDp = 6, extraBottomDp = 0) { position ->
+                            screenModel.adapter?.getItem(position) is DownloadItem
+                        }
 
                         ViewCompat.setNestedScrollingEnabled(screenModel.controllerBinding.root, true)
 

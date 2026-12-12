@@ -29,6 +29,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.preference.DialogPreference
 import androidx.preference.EditTextPreference
 import androidx.preference.PreferenceFragmentCompat
+import eu.kanade.presentation.theme.addCardRows
 import androidx.preference.PreferenceScreen
 import androidx.preference.forEach
 import androidx.preference.getOnBindEditTextListener
@@ -165,13 +166,11 @@ class SourcePreferencesFragment : PreferenceFragmentCompat() {
         val args = requireArguments()
         listView.clipToPadding = false
         // Mango: preference rows as grouped cards (category titles stay plain)
-        listView.addItemDecoration(
-            eu.kanade.presentation.theme.CardItemDecoration { position ->
-                val adapter = listView.adapter as? androidx.preference.PreferenceGroupAdapter
-                val pref = adapter?.getItem(position)
-                pref != null && pref !is androidx.preference.PreferenceCategory
-            },
-        )
+        listView.addCardRows(extraSidePaddingDp = 8, extraTopDp = -4, extraBottomDp = -4) { position ->
+            val adapter = listView.adapter as? androidx.preference.PreferenceGroupAdapter
+            val pref = adapter?.getItem(position)
+            pref != null && pref !is androidx.preference.PreferenceCategory
+        }
         listView.setPadding(
             listView.paddingLeft,
             args.getInt(PADDING_TOP),
