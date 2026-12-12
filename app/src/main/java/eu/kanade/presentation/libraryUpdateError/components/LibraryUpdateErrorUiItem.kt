@@ -49,7 +49,7 @@ internal fun LazyListScope.libraryUpdateErrorUiItems(
     onClickCover: (LibraryUpdateErrorItem) -> Unit,
     onDelete: (Long) -> Unit,
 ) {
-    uiModels.forEach { uiModel ->
+    uiModels.forEachIndexed { index, uiModel ->
         when (uiModel) {
             is LibraryUpdateErrorUiModel.Header -> {
                 stickyHeader(
@@ -71,7 +71,13 @@ internal fun LazyListScope.libraryUpdateErrorUiItems(
                 ) {
                     val libraryUpdateErrorItem = uiModel.item
                     LibraryUpdateErrorUiItem(
-                        modifier = Modifier.animateItemFastScroll(),
+                        // Mango: grouped cards, big corners on the first/last row of each group
+                        modifier = Modifier.animateItemFastScroll().then(
+                            eu.kanade.presentation.components.cardItemModifier(
+                                first = uiModels.getOrNull(index - 1) !is LibraryUpdateErrorUiModel.Item,
+                                last = uiModels.getOrNull(index + 1) !is LibraryUpdateErrorUiModel.Item,
+                            ),
+                        ),
                         error = libraryUpdateErrorItem.error,
                         mangaCover = libraryUpdateErrorItem.mangaCover,
                         sourceName = libraryUpdateErrorItem.sourceName,
@@ -137,7 +143,7 @@ private fun LibraryUpdateErrorUiItem(
     ) {
         Row(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surface)
+                .background(eu.kanade.presentation.components.cardContainerColor())
                 .selectedBackground(selected)
                 .combinedClickable(
                     onClick = onClick,

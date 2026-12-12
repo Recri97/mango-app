@@ -51,7 +51,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.RevealDropdownMenu
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.presentation.track.components.TrackLogoIcon
 import eu.kanade.tachiyomi.data.track.Tracker
@@ -334,7 +334,7 @@ private fun TrackInfoItemMenu(
                 contentDescription = stringResource(MR.strings.label_more),
             )
         }
-        DropdownMenu(
+        RevealDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {

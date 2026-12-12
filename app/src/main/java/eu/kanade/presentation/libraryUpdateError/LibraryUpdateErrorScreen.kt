@@ -207,15 +207,19 @@ private fun LibraryUpdateErrorBottomBar(
         targetValue = if (selected.isNotEmpty()) 3.dp else 0.dp,
         label = "elevation",
     )
+    // Mango: floating rounded bar like the other floating toolbars
     Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large.copy(
-            bottomEnd = ZeroCornerSize,
-            bottomStart = ZeroCornerSize,
-        ),
-        color = MaterialTheme.colorScheme.surfaceColorAtElevation(
-            elevation = animatedElevation,
-        ),
+        modifier = modifier
+            .padding(
+                WindowInsets.navigationBars
+                    .only(WindowInsetsSides.Bottom)
+                    .asPaddingValues(),
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+        color = eu.kanade.presentation.components.toolbarButtonColor(),
+        border = eu.kanade.presentation.components.floatingBorder(),
+        tonalElevation = animatedElevation,
     ) {
         val haptic = LocalHapticFeedback.current
         val confirm = remember { mutableStateListOf(false, false, false, false, false) }
@@ -230,13 +234,7 @@ private fun LibraryUpdateErrorBottomBar(
             }
         }
         Row(
-            modifier = Modifier
-                .padding(
-                    WindowInsets.navigationBars
-                        .only(WindowInsetsSides.Bottom)
-                        .asPaddingValues(),
-                )
-                .padding(horizontal = 8.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
         ) {
             Button(
                 title = stringResource(KMR.strings.action_scroll_to_top),

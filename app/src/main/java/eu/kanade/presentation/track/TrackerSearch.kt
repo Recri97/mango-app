@@ -70,7 +70,7 @@ import androidx.compose.ui.text.toLowerCase
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.RevealDropdownMenu
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
@@ -371,7 +371,7 @@ private fun SearchResultItemDropDownMenu(
     onCopyName: () -> Unit,
     onOpenInBrowser: () -> Unit,
 ) {
-    DropdownMenu(
+    RevealDropdownMenu(
         expanded = expanded,
         onDismissRequest = onCollapseMenu,
     ) {
