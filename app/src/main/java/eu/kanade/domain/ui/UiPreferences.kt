@@ -74,7 +74,6 @@ class UiPreferences(
 
     val usePanoramaCoverMangaInfo: Preference<Boolean> = preferenceStore.getBoolean("use_panorama_cover_manga_info", false)
 
-    val topAlignCover: Preference<Boolean> = preferenceStore.getBoolean("top_align_cover", false)
     // KMK <--
 
     val recommendsInOverflow: Preference<Boolean> = preferenceStore.getBoolean("recommends_in_overflow", false)
@@ -88,6 +87,14 @@ class UiPreferences(
     val bottomBarLabels: Preference<Boolean> = preferenceStore.getBoolean("pref_show_bottom_bar_labels", true)
 
     val showNavUpdates: Preference<Boolean> = preferenceStore.getBoolean("pref_show_updates_button", true)
+
+    // Mango -->
+    /** One "Recents" tab (Updates + History with a switch) instead of two separate tabs. */
+    val mergeUpdatesHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_merge_updates_history", true)
+
+    /** Which of the two the merged Recents tab shows: "updates" or "history". */
+    val recentsMode: Preference<String> = preferenceStore.getString("pref_recents_mode", "updates")
+    // Mango <--
 
     val showNavHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_show_history_button", true)
 

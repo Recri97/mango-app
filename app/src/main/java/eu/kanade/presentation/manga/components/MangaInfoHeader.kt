@@ -171,7 +171,6 @@ fun MangaInfoBox(
 ) {
     // KMK -->
     val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo.collectAsState()
-    val topAlignCover by Injekt.get<UiPreferences>().topAlignCover.collectAsState()
     // KMK <--
     Box(modifier = modifier) {
         // Backdrop
@@ -232,7 +231,6 @@ fun MangaInfoBox(
                     onCoverLoaded = onCoverLoaded,
                     coverRatio = coverRatio,
                     usePanoramaCover = usePanoramaCover,
-                    topAlignCover = topAlignCover,
                     // KMK <--
                     favorite = favorite,
                     categoryNames = categoryNames,
@@ -693,7 +691,6 @@ private fun MangaAndSourceTitlesSmall(
     onCoverLoaded: (DomainMangaCover) -> Unit,
     coverRatio: MutableFloatState,
     usePanoramaCover: Boolean = false,
-    topAlignCover: Boolean = false,
     // KMK <--
     favorite: Boolean,
     categoryNames: List<String>,

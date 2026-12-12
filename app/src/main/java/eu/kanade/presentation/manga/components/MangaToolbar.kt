@@ -37,7 +37,16 @@ import eu.kanade.presentation.components.toolbarButtonColor
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import eu.kanade.presentation.components.toolbarFadeColor
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.outlined.FlipToBack
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.MaterialTheme
@@ -66,16 +75,16 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.active
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 @Composable
 fun MangaToolbar(
     title: String,
-    hasFilters: Boolean,
+    // Mango: chapter search replaces the filter button (null = search closed)
+    searchQuery: String?,
+    onSearchQueryChange: (String?) -> Unit,
     navigateUp: () -> Unit,
-    onClickFilter: () -> Unit,
     onClickShare: (() -> Unit)?,
     onClickDownload: ((DownloadAction) -> Unit)?,
     onClickEditCategory: (() -> Unit)?,
@@ -181,7 +190,8 @@ fun MangaToolbar(
                     (navigator.size >= 2 && navigator.items[navigator.size - 2] is MangaScreen)
                 )
     }
-    val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else toolbarButtonContentColor()
+    val isSearching = searchQuery != null
+    BackHandler(enabled = isSearching) { onSearchQueryChange(null) }
     val fadeColor = toolbarFadeColor()
     val titleStyle = MaterialTheme.typography.titleLarge
     var downloadExpanded by remember { mutableStateOf(false) }
@@ -245,13 +255,42 @@ fun MangaToolbar(
                 .padding(horizontal = 12.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(
-                text = title,
-                style = titleStyle,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.alpha(titleAlphaProvider()),
-            )
+            if (searchQuery != null) {
+                val focusRequester = remember { FocusRequester() }
+                LaunchedEffect(Unit) { focusRequester.requestFocus() }
+                BasicTextField(
+                    value = searchQuery,
+                    onValueChange = { onSearchQueryChange(it) },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester),
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (searchQuery.isEmpty()) {
+                                Text(
+                                    text = stringResource(KMR.strings.action_search_chapters),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                            inner()
+                        }
+                    },
+                )
+            } else {
+                Text(
+                    text = title,
+                    style = titleStyle,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.alpha(titleAlphaProvider()),
+                )
+            }
         }
 
         Spacer(Modifier.width(4.dp))
@@ -275,10 +314,9 @@ fun MangaToolbar(
         if (hasDownload) Spacer(Modifier.width(2.dp))
         MangaActionSegment(shape = if (hasDownload) MangaSegmentMiddleShape else MangaSegmentStartShape) {
             MangaActionIconButton(
-                icon = Icons.Outlined.FilterList,
-                contentDescription = stringResource(MR.strings.action_filter),
-                onClick = onClickFilter,
-                tint = filterTint,
+                icon = if (isSearching) Icons.Outlined.Close else Icons.Outlined.Search,
+                contentDescription = stringResource(MR.strings.action_search),
+                onClick = { onSearchQueryChange(if (isSearching) null else "") },
             )
         }
         var overflowExpanded by remember { mutableStateOf(false) }

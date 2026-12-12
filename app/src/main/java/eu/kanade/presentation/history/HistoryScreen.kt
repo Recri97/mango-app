@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.LocalRecentsTitle
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
@@ -79,7 +80,11 @@ fun HistoryScreen(
                 )
                 // KMK <--
                 else -> SearchToolbar(
-                    titleContent = { AppBarTitle(stringResource(MR.strings.history)) },
+                    titleContent = {
+                        // Mango: the merged Recents tab shows its switch here
+                        val recentsTitle = LocalRecentsTitle.current
+                        if (recentsTitle != null) recentsTitle() else AppBarTitle(stringResource(MR.strings.history))
+                    },
                     searchQuery = state.searchQuery,
                     onChangeSearchQuery = onSearchQueryChange,
                     actions = {

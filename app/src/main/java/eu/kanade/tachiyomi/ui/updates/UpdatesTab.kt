@@ -66,9 +66,11 @@ data object UpdatesTab : Tab {
     @Composable
     override fun isEnabled(): Boolean {
         val scope = rememberCoroutineScope()
+        // Mango: the merged Recents tab replaces this one
+        val merged by remember { Injekt.get<UiPreferences>().mergeUpdatesHistory.asState(scope) }
         return remember {
             Injekt.get<UiPreferences>().showNavUpdates.asState(scope)
-        }.value
+        }.value && !merged
     }
     // SY <--
 

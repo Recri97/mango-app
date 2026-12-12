@@ -109,6 +109,8 @@ fun AppBar(
     actionModeActions: @Composable RowScope.() -> Unit = {},
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    // Mango: replaces the title text (merged Recents tab shows its switch here)
+    titleOverride: (@Composable () -> Unit)? = null,
 ) {
     val isActionMode by remember(actionModeCounter) {
         derivedStateOf { actionModeCounter > 0 }
@@ -120,6 +122,8 @@ fun AppBar(
         titleContent = {
             if (isActionMode) {
                 AppBarTitle(actionModeCounter.toString())
+            } else if (titleOverride != null) {
+                titleOverride()
             } else {
                 AppBarTitle(title, subtitle = subtitle)
             }

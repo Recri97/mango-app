@@ -205,11 +205,6 @@ object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(KMR.strings.pref_panorama_cover),
                     subtitle = stringResource(KMR.strings.pref_panorama_cover_summary),
                 ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.topAlignCover,
-                    title = stringResource(KMR.strings.pref_top_align_cover),
-                    subtitle = stringResource(KMR.strings.pref_top_align_cover_summary),
-                ),
             ),
         )
     }
@@ -269,6 +264,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     onValueChanged = {
                         uiPreferences.uiScale.set(if (it == 0) 0 else 80 + (it - 1) * 5)
                     },
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mergeUpdatesHistory,
+                    title = stringResource(KMR.strings.pref_merge_updates_history),
+                    subtitle = stringResource(KMR.strings.pref_merge_updates_history_summary),
                 ),
                 // Mango <--
                 Preference.PreferenceItem.TextPreference(

@@ -1937,6 +1937,13 @@ class MangaScreenModel(
         updateSuccessState { it.copy(dialog = Dialog.DeleteChapters(chapters)) }
     }
 
+    // Mango -->
+    /** Opens (non-null) / closes (null) the chapter search; the list is filtered by [query]. */
+    fun setChapterSearchQuery(query: String?) {
+        updateSuccessState { it.copy(chapterSearchQuery = query) }
+    }
+    // Mango <--
+
     fun showSettingsDialog() {
         updateSuccessState { it.copy(dialog = Dialog.SettingsSheet) }
     }
@@ -2034,6 +2041,8 @@ class MangaScreenModel(
              */
             val relatedMangaCollection: List<RelatedManga>? = null,
             val seedColor: Color? = manga.asMangaCover().vibrantCoverColor?.let { Color(it) },
+            // Mango: chapter search from the toolbar (null = search closed)
+            val chapterSearchQuery: String? = null,
             // KMK <--
         ) : State {
             // KMK -->
@@ -2050,7 +2059,24 @@ class MangaScreenModel(
             // KMK <--
 
             val processedChapters by lazy {
-                chapters.applyFilters(manga).toList()
+                chapters.applyFilters(manga)
+                    // Mango -->
+                    .let { chapterSequence ->
+                        val query = chapterSearchQuery?.trim().orEmpty()
+                        if (query.isEmpty()) {
+                            chapterSequence
+                        } else {
+                            chapterSequence.filter { item ->
+                                val number = item.chapter.chapterNumber
+                                val numberText = if (number % 1.0 == 0.0) number.toLong().toString() else number.toString()
+                                item.chapter.name.contains(query, ignoreCase = true) ||
+                                    numberText.contains(query, ignoreCase = true) ||
+                                    item.chapter.scanlator?.contains(query, ignoreCase = true) == true
+                            }
+                        }
+                    }
+                    // Mango <--
+                    .toList()
                     // KMK -->
                     // safe-guard some edge-cases where chapters are duplicated some how on a merged entry
                     .distinctBy { it.id }
@@ -2062,7 +2088,7 @@ class MangaScreenModel(
             }
 
             val chapterListItems by lazy {
-                if (hideMissingChapters) {
+                if (hideMissingChapters || !chapterSearchQuery.isNullOrBlank()) {
                     return@lazy processedChapters
                 }
 

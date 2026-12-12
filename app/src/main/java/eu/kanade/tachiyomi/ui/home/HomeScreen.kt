@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.library.LibraryTab
+import eu.kanade.tachiyomi.ui.recents.RecentsTab
 import eu.kanade.tachiyomi.ui.libraryUpdateError.LibraryUpdateErrorScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.more.MoreTab
@@ -87,6 +88,8 @@ object HomeScreen : Screen() {
 
     private val TABS = listOf(
         LibraryTab,
+        // Mango: one tab for Updates + History while the merge setting is on
+        RecentsTab,
         UpdatesTab,
         HistoryTab,
         BrowseTab,
@@ -221,8 +224,10 @@ object HomeScreen : Screen() {
                     openTabEvent.receiveAsFlow().collectLatest {
                         tabNavigator.current = when (it) {
                             is Tab.Library -> LibraryTab
-                            Tab.Updates -> UpdatesTab
-                            Tab.History -> HistoryTab
+                            // Mango -->
+                            Tab.Updates -> openRecentsOr(UpdatesTab, RecentsTab.MODE_UPDATES)
+                            Tab.History -> openRecentsOr(HistoryTab, RecentsTab.MODE_HISTORY)
+                            // Mango <--
                             is Tab.Browse -> {
                                 if (it.toExtensions) {
                                     BrowseTab.showExtension()
@@ -300,7 +305,7 @@ object HomeScreen : Screen() {
     @Composable
     private fun TabBadge(tab: eu.kanade.presentation.util.Tab) {
         when {
-            tab is UpdatesTab -> {
+            tab is UpdatesTab || tab is RecentsTab -> {
                 val count by produceState(initialValue = 0) {
                     val pref = Injekt.get<LibraryPreferences>()
                     combine(
@@ -344,6 +349,22 @@ object HomeScreen : Screen() {
             }
         }
     }
+
+    // Mango -->
+    /** With the merge setting on, Updates/History open inside the Recents tab on the matching side. */
+    private fun openRecentsOr(
+        separate: cafe.adriel.voyager.navigator.tab.Tab,
+        mode: String,
+    ): cafe.adriel.voyager.navigator.tab.Tab {
+        val prefs = Injekt.get<UiPreferences>()
+        return if (prefs.mergeUpdatesHistory.get()) {
+            prefs.recentsMode.set(mode)
+            RecentsTab
+        } else {
+            separate
+        }
+    }
+    // Mango <--
 
     suspend fun search(query: String) {
         librarySearchEvent.send(query)

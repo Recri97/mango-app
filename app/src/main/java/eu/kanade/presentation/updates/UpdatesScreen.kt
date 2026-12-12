@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.LocalRecentsTitle
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
@@ -183,6 +184,7 @@ private fun UpdatesAppBar(
     AppBar(
         modifier = modifier,
         title = stringResource(MR.strings.label_recent_updates),
+        titleOverride = LocalRecentsTitle.current,
         actions = {
             AppBarActions(
                 persistentListOf(
