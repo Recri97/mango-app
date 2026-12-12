@@ -75,7 +75,6 @@ import eu.kanade.presentation.components.RevealDropdownMenu
 import eu.kanade.presentation.components.SelectionTopBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.floatingBorder
-import eu.kanade.presentation.components.overlapSegment
 import eu.kanade.presentation.components.toolbarButtonColor
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import kotlinx.collections.immutable.persistentListOf
@@ -91,15 +90,15 @@ import tachiyomi.presentation.core.util.secondaryItemAlpha
 private val ActionSegmentStartShape = RoundedCornerShape(
     topStart = 22.dp,
     bottomStart = 22.dp,
-    topEnd = 0.dp,
-    bottomEnd = 0.dp,
+    topEnd = 6.dp,
+    bottomEnd = 6.dp,
 )
 private val ActionButtonSize = 44.dp
 private val ActionIconSize = 22.dp
 private val ActionSegmentMiddleShape = RoundedCornerShape(6.dp)
 private val ActionSegmentEndShape = RoundedCornerShape(
-    topStart = 0.dp,
-    bottomStart = 0.dp,
+    topStart = 6.dp,
+    bottomStart = 6.dp,
     topEnd = 22.dp,
     bottomEnd = 22.dp,
 )
@@ -199,8 +198,7 @@ private fun LibraryRegularToolbar(
         titleContent = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                // Mango: the three buttons touch (outlines overlap into one divider)
-                horizontalArrangement = Arrangement.spacedBy(0.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AnimatedVisibility(
@@ -284,7 +282,7 @@ private fun LibraryRegularToolbar(
                     )
                 }
 
-                ActionSegment(shape = ActionSegmentMiddleShape, modifier = Modifier.overlapSegment(1)) {
+                ActionSegment(shape = ActionSegmentMiddleShape) {
                     ActionIconButton(
                         icon = Icons.Outlined.FilterList,
                         contentDescription = stringResource(MR.strings.action_filter),
@@ -292,7 +290,7 @@ private fun LibraryRegularToolbar(
                         onClick = onClickFilter,
                     )
                 }
-                ActionSegment(shape = ActionSegmentEndShape, modifier = Modifier.overlapSegment(2)) {
+                ActionSegment(shape = ActionSegmentEndShape) {
                     OverflowMenuButton(items = overflowItems)
                 }
             }
@@ -449,11 +447,9 @@ private fun OverflowMenuButton(items: List<Pair<String, () -> Unit>>) {
 @Composable
 private fun ActionSegment(
     shape: Shape,
-    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Surface(
-        modifier = modifier,
         shape = shape,
         color = toolbarButtonColor(),
         contentColor = toolbarButtonContentColor(),

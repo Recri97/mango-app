@@ -323,6 +323,9 @@ fun SourceFeedToolbar(
     isRunning: Boolean,
     // KMK <--
 ) {
+    // Mango -->
+    androidx.activity.compose.BackHandler(enabled = searchQuery != null) { onSearchQueryChange(null) }
+    // Mango <--
     SearchToolbar(
         titleContent = { AppBarTitle(title) },
         searchQuery = searchQuery,
@@ -330,7 +333,8 @@ fun SourceFeedToolbar(
         onSearch = onClickSearch,
         // KMK -->
         navigateUp = navigateUp,
-        onClickCloseSearch = navigateUp,
+        // Mango: back / arrow closes the open search first, then leaves
+        onClickCloseSearch = { if (searchQuery != null) onSearchQueryChange(null) else navigateUp() },
         // KMK <--
         scrollBehavior = scrollBehavior,
         placeholderText = stringResource(MR.strings.action_search_hint),

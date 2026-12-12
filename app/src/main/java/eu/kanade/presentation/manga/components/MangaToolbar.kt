@@ -244,7 +244,7 @@ fun MangaToolbar(
             MangaActionIconButton(
                 icon = Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = stringResource(MR.strings.action_bar_up_description),
-                onClick = navigateUp,
+                onClick = { if (isSearching) onSearchQueryChange(null) else navigateUp() },
             )
         }
         if (goHome != null) {

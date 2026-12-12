@@ -42,7 +42,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -363,11 +362,9 @@ private fun RevealMenuLayer(
 
 val ToolbarButtonSize = 44.dp
 private val ToolbarIconSize = 22.dp
-// Mango: grouped floating buttons form one capsule: the ends are round outside and flat where they meet
-// their neighbour; with three buttons the middle one is a small rounded square (see ToolbarActionGroup).
-val ToolbarStartShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 0.dp, bottomEnd = 0.dp)
+val ToolbarStartShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 6.dp, bottomEnd = 6.dp)
 val ToolbarMiddleShape = RoundedCornerShape(6.dp)
-val ToolbarEndShape = RoundedCornerShape(topStart = 0.dp, bottomStart = 0.dp, topEnd = 22.dp, bottomEnd = 22.dp)
+val ToolbarEndShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 22.dp, bottomEnd = 22.dp)
 
 private const val GradientSteps = 6
 
@@ -505,20 +502,9 @@ fun ToolbarCircle(content: @Composable () -> Unit) {
     )
 }
 
-/**
- * Pulls a Surface based segment [index] steps (1 = second segment) left over its neighbour, so the two
- * 1dp outlines become a single divider, like in [ToolbarActionGroup].
- */
-fun Modifier.overlapSegment(index: Int): Modifier = if (index > 0) offset(x = (-index).dp) else this
-
 @Composable
-fun ToolbarSegment(
-    shape: androidx.compose.ui.graphics.Shape,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+fun ToolbarSegment(shape: androidx.compose.ui.graphics.Shape, content: @Composable () -> Unit) {
     Surface(
-        modifier = modifier,
         shape = shape,
         color = toolbarButtonColor(),
         contentColor = toolbarButtonContentColor(),
@@ -565,7 +551,8 @@ fun SelectionTopBar(
                 onClick = onSelectAll,
             )
         }
-        ToolbarSegment(ToolbarEndShape, Modifier.overlapSegment(1)) {
+        Spacer(Modifier.size(2.dp))
+        ToolbarSegment(ToolbarEndShape) {
             ToolbarIconButton(
                 icon = Icons.Outlined.FlipToBack,
                 contentDescription = stringResource(MR.strings.action_select_inverse),
@@ -647,9 +634,8 @@ fun ToolbarActionGroup(
             val inner = 6.dp.toPx()
             val last = rects.lastIndex
             rects.forEachIndexed { i, r ->
-                val middleOfThree = rects.size == 3 && i == 1
-                val startR = if (i == 0 && !joinStart) outer else if (middleOfThree) inner else 0f
-                val endR = if (i == last) outer else if (middleOfThree) inner else 0f
+                val startR = if (i == 0 && !joinStart) outer else inner
+                val endR = if (i == last) outer else inner
                 val path = Path().apply {
                     addRoundRect(
                         RoundRect(
@@ -670,8 +656,7 @@ fun ToolbarActionGroup(
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val placeables = measurables.map { it.measure(loose) }
-        // Neighbouring buttons touch: their outlines overlap into one divider line
-        val gap = 0
+        val gap = 2.dp.roundToPx()
         // Zero-size children (e.g. a dropdown menu host) must not count as segments.
         val shown = placeables.filter { it.width > 0 }
         val width = shown.sumOf { it.width } + gap * (shown.size - 1).coerceAtLeast(0)
@@ -687,9 +672,8 @@ fun ToolbarActionGroup(
                     p.place(x, y)
                     return@forEach
                 }
-                val middleOfThree = shown.size == 3 && idx == 1
-                val startR = if (idx == 0 && !joinStart) 22.dp else if (middleOfThree) 6.dp else 0.dp
-                val endR = if (idx == last) 22.dp else if (middleOfThree) 6.dp else 0.dp
+                val startR = if (idx == 0 && !joinStart) 22.dp else 6.dp
+                val endR = if (idx == last) 22.dp else 6.dp
                 val shape = RoundedCornerShape(
                     topStart = startR,
                     bottomStart = startR,

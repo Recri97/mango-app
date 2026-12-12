@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.RevealDropdownMenu
 import eu.kanade.presentation.components.ToolbarCircle
 import eu.kanade.presentation.components.ToolbarEndShape
-import eu.kanade.presentation.components.overlapSegment
 import eu.kanade.presentation.components.ToolbarIconButton
 import eu.kanade.presentation.components.ToolbarSegment
 import eu.kanade.presentation.components.ToolbarStartShape
@@ -124,8 +123,9 @@ fun ReaderTopBar(
                 onClick = onToggleBookmarked,
             )
         }
+        Spacer(Modifier.width(2.dp))
         var menuExpanded by remember { mutableStateOf(false) }
-        ToolbarSegment(ToolbarEndShape, Modifier.overlapSegment(1)) {
+        ToolbarSegment(ToolbarEndShape) {
             Box {
                 ToolbarIconButton(
                     icon = Icons.Outlined.MoreVert,
