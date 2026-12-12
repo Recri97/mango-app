@@ -24,6 +24,7 @@ import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.LocalRecentsTitle
+import eu.kanade.presentation.components.RecentsFloatingTabs
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
@@ -105,7 +106,8 @@ fun UpdateScreen(
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { contentPadding ->
+    ) { scaffoldPadding ->
+        RecentsFloatingTabs(scaffoldPadding) { contentPadding ->
         when {
             state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
             state.items.isEmpty() -> EmptyScreen(
@@ -163,6 +165,8 @@ fun UpdateScreen(
                     }
                 }
             }
+        }
+
         }
     }
 }

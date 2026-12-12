@@ -13,8 +13,11 @@ import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.components.AppBarTitle
+import eu.kanade.presentation.components.LocalRecents
 import eu.kanade.presentation.components.LocalRecentsTitle
-import eu.kanade.presentation.components.RecentsModeSwitch
+import eu.kanade.presentation.components.LocalToolbarGradient
+import eu.kanade.presentation.components.RecentsHost
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
@@ -42,7 +45,7 @@ data object RecentsTab : Tab {
         @Composable
         get() {
             val isSelected = LocalTabNavigator.current.current.key == key
-            val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_updates_enter)
+            val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_history_enter)
             return TabOptions(
                 index = 1u,
                 title = stringResource(KMR.strings.label_recents),
@@ -71,12 +74,13 @@ data object RecentsTab : Tab {
         val showHistory = mode == MODE_HISTORY
 
         CompositionLocalProvider(
-            LocalRecentsTitle provides {
-                RecentsModeSwitch(
-                    showHistory = showHistory,
-                    onChange = { modePref.set(if (it) MODE_HISTORY else MODE_UPDATES) },
-                )
-            },
+            LocalRecents provides RecentsHost(
+                showHistory = showHistory,
+                onSelect = { modePref.set(if (it) MODE_HISTORY else MODE_UPDATES) },
+            ),
+            LocalRecentsTitle provides { AppBarTitle(stringResource(KMR.strings.label_recents)) },
+            // The floating tabs bring their own gradient together with the toolbar's
+            LocalToolbarGradient provides false,
         ) {
             if (showHistory) {
                 HistoryTab.Content()

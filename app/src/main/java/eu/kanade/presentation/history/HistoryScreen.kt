@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.LocalRecentsTitle
+import eu.kanade.presentation.components.RecentsFloatingTabs
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
@@ -113,7 +114,8 @@ fun HistoryScreen(
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { contentPadding ->
+    ) { scaffoldPadding ->
+        RecentsFloatingTabs(scaffoldPadding) { contentPadding ->
         state.list.let {
             // KMK -->
             if (state.isLoading) {
@@ -150,6 +152,8 @@ fun HistoryScreen(
                     // KMK <--
                 )
             }
+        }
+
         }
     }
 }

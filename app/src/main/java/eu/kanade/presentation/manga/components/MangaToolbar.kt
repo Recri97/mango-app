@@ -1,6 +1,21 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.runtime.State
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import eu.kanade.presentation.components.overlapSegment
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -248,56 +263,51 @@ fun MangaToolbar(
                 )
             }
         }
+        val progress = animateFloatAsState(
+            targetValue = if (isSearching) 1f else 0f,
+            animationSpec = tween(320, easing = FastOutSlowInEasing),
+            label = "mangaSearch",
+        )
         Box(
             modifier = Modifier
                 .weight(1f)
-                .height(MangaActionButtonSize)
-                .padding(horizontal = 12.dp),
+                .height(MangaActionButtonSize),
             contentAlignment = Alignment.CenterStart,
         ) {
-            if (searchQuery != null) {
-                val focusRequester = remember { FocusRequester() }
-                LaunchedEffect(Unit) { focusRequester.requestFocus() }
-                BasicTextField(
-                    value = searchQuery,
-                    onValueChange = { onSearchQueryChange(it) },
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
-                    decorationBox = { inner ->
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            if (searchQuery.isEmpty()) {
-                                Text(
-                                    text = stringResource(KMR.strings.action_search_chapters),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                )
-                            }
-                            inner()
-                        }
+            Text(
+                text = title,
+                style = titleStyle,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .padding(start = 12.dp, end = MangaActionButtonSize)
+                    .graphicsLayer { alpha = titleAlphaProvider() * (1f - progress.value) },
+            )
+            MangaSearchPill(
+                query = searchQuery,
+                onQueryChange = onSearchQueryChange,
+                progress = progress,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .layout { measurable, constraints ->
+                        val collapsed = MangaActionButtonSize.roundToPx()
+                        val width = androidx.compose.ui.util.lerp(
+                            collapsed,
+                            constraints.maxWidth.coerceAtLeast(collapsed),
+                            progress.value,
+                        )
+                        val placeable = measurable.measure(
+                            constraints.copy(minWidth = width, maxWidth = width),
+                        )
+                        layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                     },
-                )
-            } else {
-                Text(
-                    text = title,
-                    style = titleStyle,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = Modifier.alpha(titleAlphaProvider()),
-                )
-            }
+            )
         }
 
-        Spacer(Modifier.width(4.dp))
         val hasDownload = onClickDownload != null
         if (hasDownload) {
-            Box {
-                MangaActionSegment(shape = MangaSegmentStartShape) {
+            Box(modifier = Modifier.overlapSegment(1)) {
+                MangaActionSegment(shape = MangaSegmentMiddleShape) {
                     MangaActionIconButton(
                         icon = Icons.Outlined.Download,
                         contentDescription = stringResource(MR.strings.manga_download),
@@ -311,17 +321,11 @@ fun MangaToolbar(
                 )
             }
         }
-        if (hasDownload) Spacer(Modifier.width(2.dp))
-        MangaActionSegment(shape = if (hasDownload) MangaSegmentMiddleShape else MangaSegmentStartShape) {
-            MangaActionIconButton(
-                icon = if (isSearching) Icons.Outlined.Close else Icons.Outlined.Search,
-                contentDescription = stringResource(MR.strings.action_search),
-                onClick = { onSearchQueryChange(if (isSearching) null else "") },
-            )
-        }
         var overflowExpanded by remember { mutableStateOf(false) }
-        Spacer(Modifier.width(2.dp))
-        MangaActionSegment(shape = MangaSegmentEndShape) {
+        MangaActionSegment(
+            shape = MangaSegmentEndShape,
+            modifier = Modifier.overlapSegment(if (hasDownload) 2 else 1),
+        ) {
             Box {
                 MangaActionIconButton(
                     icon = Icons.Outlined.MoreVert,
@@ -352,13 +356,13 @@ private val MangaActionIconSize = 22.dp
 private val MangaSegmentStartShape = RoundedCornerShape(
     topStart = 22.dp,
     bottomStart = 22.dp,
-    topEnd = 6.dp,
-    bottomEnd = 6.dp,
+    topEnd = 0.dp,
+    bottomEnd = 0.dp,
 )
 private val MangaSegmentMiddleShape = RoundedCornerShape(6.dp)
 private val MangaSegmentEndShape = RoundedCornerShape(
-    topStart = 6.dp,
-    bottomStart = 6.dp,
+    topStart = 0.dp,
+    bottomStart = 0.dp,
     topEnd = 22.dp,
     bottomEnd = 22.dp,
 )
@@ -388,13 +392,95 @@ private fun MangaActionIconButton(
 @Composable
 private fun MangaActionSegment(
     shape: Shape,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Surface(
+        modifier = modifier,
         shape = shape,
         color = toolbarButtonColor(),
         contentColor = toolbarButtonContentColor(),
         border = floatingBorder(),
         content = content,
     )
+}
+
+@Composable
+private fun MangaSearchPill(
+    query: String?,
+    onQueryChange: (String?) -> Unit,
+    progress: State<Float>,
+    modifier: Modifier = Modifier,
+) {
+    val focusRequester = remember { FocusRequester() }
+    val wantsKeyboard = query != null
+    LaunchedEffect(wantsKeyboard) {
+        if (wantsKeyboard && query?.isEmpty() == true) {
+            snapshotFlow { progress.value }.first { it >= 0.98f }
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val hideKeyboard: () -> Unit = {
+        focusManager.clearFocus()
+        keyboardController?.hide()
+    }
+    val textStyle = MaterialTheme.typography.titleMedium.copy(
+        color = MaterialTheme.colorScheme.onBackground,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp,
+    )
+    Surface(
+        modifier = modifier.height(MangaActionButtonSize),
+        shape = MangaSegmentStartShape,
+        color = toolbarButtonColor(),
+        contentColor = toolbarButtonContentColor(),
+        border = floatingBorder(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MangaActionIconButton(
+                icon = Icons.Outlined.Search,
+                contentDescription = stringResource(MR.strings.action_search),
+                onClick = { if (query == null) onQueryChange("") },
+            )
+            if (query != null) {
+                BasicTextField(
+                    value = query,
+                    onValueChange = { onQueryChange(it) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .graphicsLayer { alpha = ((progress.value - 0.4f) / 0.6f).coerceIn(0f, 1f) }
+                        .focusRequester(focusRequester),
+                    textStyle = textStyle,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { hideKeyboard() }),
+                    singleLine = true,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            if (query.isEmpty()) {
+                                Text(
+                                    text = stringResource(KMR.strings.action_search_chapters),
+                                    style = textStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+                                    maxLines = 1,
+                                )
+                            }
+                            inner()
+                        }
+                    },
+                )
+                if (query.isNotEmpty()) {
+                    MangaActionIconButton(
+                        icon = Icons.Outlined.Close,
+                        contentDescription = stringResource(MR.strings.action_reset),
+                        onClick = { onQueryChange("") },
+                    )
+                }
+            }
+        }
+    }
 }
