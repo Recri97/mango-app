@@ -4,7 +4,25 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.FloatingTabBar
+import eu.kanade.presentation.components.FloatingTabItem
+import tachiyomi.i18n.MR
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -73,19 +91,55 @@ data object RecentsTab : Tab {
         val mode by modePref.collectAsState()
         val showHistory = mode == MODE_HISTORY
 
+        // Both screens stay loaded side by side, like the Library categories, so swiping is smooth
+        val pagerState = rememberPagerState(initialPage = if (showHistory) 1 else 0) { 2 }
+        val scope = rememberCoroutineScope()
+        LaunchedEffect(pagerState) {
+            snapshotFlow { pagerState.settledPage }.collect {
+                modePref.set(if (it == 1) MODE_HISTORY else MODE_UPDATES)
+            }
+        }
+        LaunchedEffect(showHistory) {
+            val target = if (showHistory) 1 else 0
+            if (pagerState.targetPage != target && !pagerState.isScrollInProgress) {
+                pagerState.animateScrollToPage(target)
+            }
+        }
+
+        var toolbarHeight by remember { mutableStateOf(0.dp) }
+        var tabsHeight by remember { mutableStateOf(0.dp) }
+        val density = LocalDensity.current
+        val host = remember(tabsHeight) {
+            RecentsHost(tabsHeight = tabsHeight, onToolbarHeight = { toolbarHeight = it })
+        }
+
         CompositionLocalProvider(
-            LocalRecents provides RecentsHost(
-                showHistory = showHistory,
-                onSelect = { modePref.set(if (it) MODE_HISTORY else MODE_UPDATES) },
-            ),
+            LocalRecents provides host,
             LocalRecentsTitle provides { AppBarTitle(stringResource(KMR.strings.label_recents)) },
             // The floating tabs bring their own gradient together with the toolbar's
             LocalToolbarGradient provides false,
         ) {
-            if (showHistory) {
-                HistoryTab.Content()
-            } else {
-                UpdatesTab.Content()
+            Box(modifier = Modifier.fillMaxSize()) {
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = 1,
+                    key = { it },
+                ) { page ->
+                    if (page == 1) HistoryTab.Content() else UpdatesTab.Content()
+                }
+                // One bar for both pages: the pill follows the pager
+                FloatingTabBar(
+                    items = listOf(
+                        FloatingTabItem(title = stringResource(MR.strings.label_recent_updates)),
+                        FloatingTabItem(title = stringResource(MR.strings.history)),
+                    ),
+                    selectedIndex = pagerState.targetPage,
+                    onTabClick = { scope.launch { pagerState.animateScrollToPage(it) } },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = toolbarHeight)
+                        .onSizeChanged { tabsHeight = with(density) { it.height.toDp() } },
+                )
             }
         }
     }

@@ -334,7 +334,7 @@ private fun UpdatesUiItem(
                             bgColor = bgColor,
                             tint = onBgColor,
                             // Rounded like the covers in the library (scaled down for the small thumbnail)
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(16.dp),
                             size = MangaCover.Size.Medium,
                             onCoverLoaded = { _, result ->
                                 val image = result.result.image
@@ -355,7 +355,7 @@ private fun UpdatesUiItem(
                             bgColor = bgColor,
                             tint = onBgColor,
                             // Rounded like the covers in the library (scaled down for the small thumbnail)
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(16.dp),
                             size = MangaCover.Size.Medium,
                             onCoverLoaded = { _, result ->
                                 val image = result.result.image
@@ -485,6 +485,6 @@ fun CollapseButton(
 
 private val IndicatorSize = MaterialTheme.padding.large
 
-private val UpdateItemPanoramaWidth = 108.dp // Book cover
-private val UpdateItemWidth = 48.dp
+private val UpdateItemPanoramaWidth = 140.dp // Book cover
+private val UpdateItemWidth = 72.dp
 // KMK <--

@@ -19,9 +19,9 @@ fun cardItemModifier(
     color: androidx.compose.ui.graphics.Color = cardContainerColor(),
 ): Modifier {
     val big = 28.dp
-    val small = 6.dp
+    val small = 4.dp
     return Modifier
-        .padding(horizontal = 12.dp)
+        .padding(horizontal = 8.dp)
         .padding(bottom = if (last || joinedBottom) 0.dp else 2.dp)
         .clip(
             RoundedCornerShape(

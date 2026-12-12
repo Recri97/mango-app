@@ -47,7 +47,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.selectedBackground
 
-private val HistoryItemHeight = 104.dp
+private val HistoryItemHeight = 132.dp
 
 @Composable
 fun HistoryItem(
@@ -118,7 +118,7 @@ fun HistoryItem(
                     bgColor = bgColor,
                     tint = onBgColor,
                     // Rounded like the covers in the library (scaled down for the small thumbnail)
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(16.dp),
                     size = MangaCover.Size.Medium,
                     onCoverLoaded = { _, result ->
                         val image = result.result.image
@@ -144,7 +144,7 @@ fun HistoryItem(
                     bgColor = bgColor,
                     tint = onBgColor,
                     // Rounded like the covers in the library (scaled down for the small thumbnail)
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(16.dp),
                     size = MangaCover.Size.Medium,
                     onCoverLoaded = { _, result ->
                         val image = result.result.image

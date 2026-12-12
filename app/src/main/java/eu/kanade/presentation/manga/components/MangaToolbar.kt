@@ -304,7 +304,6 @@ fun MangaToolbar(
         }
 
         val hasDownload = onClickDownload != null
-        Spacer(Modifier.width(4.dp))
         if (hasDownload) {
             Spacer(Modifier.width(2.dp))
             Box {
