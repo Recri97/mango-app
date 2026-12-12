@@ -317,8 +317,8 @@ class AboutScreen : Screen() {
 // KMK -->
 @Composable
 private fun aboutCardModifier(first: Boolean, last: Boolean): Modifier {
-    val big = 28.dp
-    val small = 6.dp
+    val big = 24.dp
+    val small = 4.dp
     return Modifier
         .padding(horizontal = 12.dp)
         .padding(bottom = if (last) 0.dp else 2.dp)

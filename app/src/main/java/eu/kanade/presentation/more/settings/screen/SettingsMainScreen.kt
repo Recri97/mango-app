@@ -164,8 +164,8 @@ object SettingsMainScreen : Screen() {
                         items = items,
                         key = { _, item -> "settings-main-${item.hashCode()}" },
                     ) { index, item ->
-                        val big = 28.dp
-                        val small = 6.dp
+                        val big = 24.dp
+                        val small = 4.dp
                         val shape = RoundedCornerShape(
                             topStart = if (index == 0) big else small,
                             topEnd = if (index == 0) big else small,

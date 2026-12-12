@@ -17,11 +17,13 @@ fun cardItemModifier(
     joinedTop: Boolean = false,
     joinedBottom: Boolean = false,
     color: androidx.compose.ui.graphics.Color = cardContainerColor(),
+    // Side margin of the card (8dp by default)
+    horizontalMargin: androidx.compose.ui.unit.Dp = 8.dp,
 ): Modifier {
     val big = 24.dp
     val small = 4.dp
     return Modifier
-        .padding(horizontal = 8.dp)
+        .padding(horizontal = horizontalMargin)
         .padding(bottom = if (last || joinedBottom) 0.dp else 2.dp)
         .clip(
             RoundedCornerShape(

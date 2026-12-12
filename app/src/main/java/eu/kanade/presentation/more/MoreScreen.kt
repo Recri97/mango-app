@@ -276,8 +276,8 @@ fun MoreScreen(
 // KMK -->
 private fun LazyListScope.cardSection(entries: List<@Composable () -> Unit>) {
     itemsIndexed(entries) { i, entry ->
-        val big = 28.dp
-        val small = 6.dp
+        val big = 24.dp
+        val small = 4.dp
         val first = i == 0
         val last = i == entries.lastIndex
         Box(

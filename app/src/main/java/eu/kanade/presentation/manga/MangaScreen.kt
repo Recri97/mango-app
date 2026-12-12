@@ -1420,6 +1420,8 @@ private fun LazyListScope.sharedChapterItems(
                         first = chapters.getOrNull(index - 1) !is ChapterList.Item,
                         last = chapters.getOrNull(index + 1) !is ChapterList.Item,
                         color = detailCardColor(),
+                        // Same width as the description card
+                        horizontalMargin = 16.dp,
                     ),
                 )
             }

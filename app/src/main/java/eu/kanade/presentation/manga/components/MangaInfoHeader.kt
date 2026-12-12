@@ -477,7 +477,7 @@ fun ExpandableMangaDescription(
                 },
             )
         }
-        val cardShape = RoundedCornerShape(28.dp)
+        val cardShape = RoundedCornerShape(24.dp)
         Surface(
             modifier = Modifier
                 .padding(top = 16.dp, bottom = 12.dp)

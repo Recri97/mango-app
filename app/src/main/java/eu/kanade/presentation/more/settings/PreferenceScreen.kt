@@ -157,8 +157,8 @@ private fun PreferenceCard(
         content()
         return
     }
-    val big = 28.dp
-    val small = 6.dp
+    val big = 24.dp
+    val small = 4.dp
     Box(
         modifier = Modifier
             .padding(horizontal = 12.dp)
