@@ -29,6 +29,8 @@ fun FeedOrderScreen(
     state: FeedScreenState,
     onClickDelete: (FeedSavedSearch) -> Unit,
     onChangeOrder: (FeedSavedSearch, Int) -> Unit,
+    // Mango: room for the floating toolbar + tabs of the Browse screen
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     when {
         state.isLoading -> LoadingScreen()
@@ -57,7 +59,7 @@ fun FeedOrderScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = lazyListState,
-                contentPadding = topSmallPaddingValues +
+                contentPadding = contentPadding + topSmallPaddingValues +
                     PaddingValues(horizontal = MaterialTheme.padding.medium),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
             ) {

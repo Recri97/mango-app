@@ -21,6 +21,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.preference.PreferenceDialogFragmentCompat
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.surfaceColorAtElevation
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.toArgb
 import com.google.android.material.color.ColorResourcesOverride
 import com.google.android.material.R as MaterialR
@@ -170,6 +172,10 @@ object ViewThemeColors {
     @Volatile var surface = 0xFF2B2930.toInt()
     @Volatile var onSurface = 0xFFE6E0E9.toInt()
     @Volatile var primary = 0xFFD0BCFF.toInt()
+    // Mango: floating-UI colours (popup panel, outline) and the grouped card colour
+    @Volatile var popup = 0xFF2B2930.toInt()
+    @Volatile var outline = 0xFF49454F.toInt()
+    @Volatile var card = 0xFF2B2930.toInt()
 }
 
 /** Plain copy of the colours for Views that are coloured by hand (popup menu, preference dialogs). */
@@ -177,6 +183,13 @@ fun updateViewThemeColors(scheme: ColorScheme) {
     ViewThemeColors.surface = scheme.surfaceContainerHigh.toArgb()
     ViewThemeColors.onSurface = scheme.onSurface.toArgb()
     ViewThemeColors.primary = scheme.primary.toArgb()
+    ViewThemeColors.popup = scheme.surfaceColorAtElevation(3.dp).toArgb()
+    ViewThemeColors.outline = scheme.outlineVariant.toArgb()
+    ViewThemeColors.card = androidx.compose.ui.graphics.lerp(
+        scheme.surfaceContainerHigh,
+        scheme.onSurface,
+        0.07f,
+    ).toArgb()
     ViewThemeColors.ready = true
 }
 
@@ -185,7 +198,9 @@ private fun Context.dp(value: Int): Int = (value * resources.displayMetrics.dens
 /** Rounded background in the theme's surface colour, with the usual dialog margin. */
 fun themedPopupBackground(context: Context, radiusDp: Int = 24, insetDp: Int = 0): Drawable {
     val shape = GradientDrawable().apply {
-        setColor(ViewThemeColors.surface)
+        // Mango: same panel colour and 1dp outline as the floating Compose menus
+        setColor(ViewThemeColors.popup)
+        setStroke(context.dp(1).coerceAtLeast(1), ViewThemeColors.outline)
         cornerRadius = context.dp(radiusDp).toFloat()
     }
     return if (insetDp > 0) InsetDrawable(shape, context.dp(insetDp)) else shape
@@ -253,3 +268,65 @@ fun FragmentManager.themePreferenceDialogs(owner: Fragment) {
         },
     )
 }
+
+// Mango -->
+/**
+ * Draws the grouped card background (big corners on the first/last row of a group, small ones in
+ * between, 2dp gap, 8dp side margin) behind the rows of a RecyclerView, like [cardItemModifier] does
+ * for Compose lists. [isCard] tells which adapter positions are card rows (headers are not).
+ */
+class CardItemDecoration(
+    private val isCard: (position: Int) -> Boolean,
+) : androidx.recyclerview.widget.RecyclerView.ItemDecoration() {
+
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val path = android.graphics.Path()
+
+    override fun getItemOffsets(
+        outRect: android.graphics.Rect,
+        view: View,
+        parent: androidx.recyclerview.widget.RecyclerView,
+        state: androidx.recyclerview.widget.RecyclerView.State,
+    ) {
+        val position = parent.getChildAdapterPosition(view)
+        if (position >= 0 && isCard(position)) {
+            outRect.bottom = (2 * parent.resources.displayMetrics.density).toInt()
+        }
+    }
+
+    override fun onDraw(
+        canvas: android.graphics.Canvas,
+        parent: androidx.recyclerview.widget.RecyclerView,
+        state: androidx.recyclerview.widget.RecyclerView.State,
+    ) {
+        val density = parent.resources.displayMetrics.density
+        val big = 24 * density
+        val small = 4 * density
+        val margin = 8 * density
+        paint.color = ViewThemeColors.card
+        for (i in 0 until parent.childCount) {
+            val child = parent.getChildAt(i)
+            val position = parent.getChildAdapterPosition(child)
+            if (position < 0 || !isCard(position)) continue
+            val first = position == 0 || !isCard(position - 1)
+            val last = !isCard(position + 1)
+            val top = if (first) big else small
+            val bottom = if (last) big else small
+            val gap = (2 * density).toInt()
+            val rect = android.graphics.RectF(
+                margin,
+                child.top + child.translationY,
+                parent.width - margin,
+                child.bottom + child.translationY + if (last) 0 else gap,
+            )
+            path.reset()
+            path.addRoundRect(
+                rect,
+                floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom),
+                android.graphics.Path.Direction.CW,
+            )
+            canvas.drawPath(path, paint)
+        }
+    }
+}
+// Mango <--

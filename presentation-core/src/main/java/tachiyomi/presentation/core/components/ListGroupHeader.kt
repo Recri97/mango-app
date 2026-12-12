@@ -22,6 +22,8 @@ fun ListGroupHeader(
     // KMK -->
     tonalElevation: Dp = 0.dp,
     count: Int? = null,
+    // Mango: no opaque background behind the title (floating look)
+    transparent: Boolean = false,
     // KMK <--
 ) {
     // KMK -->
@@ -29,6 +31,7 @@ fun ListGroupHeader(
         modifier = modifier
             .fillMaxWidth(),
         tonalElevation = tonalElevation,
+        color = if (transparent) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

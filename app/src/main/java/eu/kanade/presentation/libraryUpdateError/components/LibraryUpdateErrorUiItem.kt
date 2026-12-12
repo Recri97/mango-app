@@ -59,8 +59,9 @@ internal fun LazyListScope.libraryUpdateErrorUiItems(
                     ListGroupHeader(
                         modifier = Modifier.animateItemFastScroll(),
                         text = uiModel.errorMessage,
-                        tonalElevation = 1.dp,
+                        tonalElevation = 0.dp,
                         count = uiModel.count,
+                        transparent = true,
                     )
                 }
             }

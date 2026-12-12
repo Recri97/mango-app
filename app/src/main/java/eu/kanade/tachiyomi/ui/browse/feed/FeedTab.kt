@@ -130,6 +130,7 @@ fun Screen.feedTab(
                         state = state,
                         onClickDelete = screenModel::openDeleteDialog,
                         onChangeOrder = screenModel::changeOrder,
+                        contentPadding = contentPadding,
                     )
                 } else {
                     // KMK <--

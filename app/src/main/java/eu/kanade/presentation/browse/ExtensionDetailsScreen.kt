@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -215,12 +216,18 @@ private fun ExtensionDetails(
             )
         }
 
-        items(
+        // Mango: language rows as grouped cards
+        itemsIndexed(
             items = sources,
-            key = { "extension-details-${it.source.id}" },
-        ) { source ->
+            key = { _, it -> "extension-details-${it.source.id}" },
+        ) { index, source ->
             SourceSwitchPreference(
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem().then(
+                    eu.kanade.presentation.components.cardItemModifier(
+                        first = index == 0,
+                        last = index == sources.lastIndex,
+                    ),
+                ),
                 source = source,
                 onClickSourcePreferences = onClickSourcePreferences,
                 onClickSource = onClickSource,

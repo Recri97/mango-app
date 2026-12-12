@@ -278,6 +278,12 @@ object DownloadQueueScreen : Screen() {
                         screenModel.controllerBinding.root.adapter = screenModel.adapter
                         screenModel.adapter?.isHandleDragEnabled = true
                         screenModel.controllerBinding.root.layoutManager = LinearLayoutManager(context)
+                        // Mango: grouped cards behind the download rows (headers stay plain)
+                        screenModel.controllerBinding.root.addItemDecoration(
+                            eu.kanade.presentation.theme.CardItemDecoration { position ->
+                                screenModel.adapter?.getItem(position) is DownloadItem
+                            },
+                        )
 
                         ViewCompat.setNestedScrollingEnabled(screenModel.controllerBinding.root, true)
 

@@ -164,6 +164,14 @@ class SourcePreferencesFragment : PreferenceFragmentCompat() {
         // The list scrolls under the title bar, so pad it instead of cutting it off
         val args = requireArguments()
         listView.clipToPadding = false
+        // Mango: preference rows as grouped cards (category titles stay plain)
+        listView.addItemDecoration(
+            eu.kanade.presentation.theme.CardItemDecoration { position ->
+                val adapter = listView.adapter as? androidx.preference.PreferenceGroupAdapter
+                val pref = adapter?.getItem(position)
+                pref != null && pref !is androidx.preference.PreferenceCategory
+            },
+        )
         listView.setPadding(
             listView.paddingLeft,
             args.getInt(PADDING_TOP),
