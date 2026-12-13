@@ -18,7 +18,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
@@ -121,11 +120,7 @@ fun AlertDialog(
                                         .background(scheme.primaryContainer),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Box(
-                                        Modifier
-                                            .wrapContentHeight(Alignment.CenterVertically, unbounded = true)
-                                            .offset(y = (-1).dp),
-                                    ) {
+                                    Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
                                         confirmButton()
                                     }
                                 }
