@@ -84,20 +84,34 @@ fun AlertDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        dismissButton?.invoke()
-                        // The confirm button gets a round container background, a bit lower than a normal button
-                        val scheme = androidx.compose.material3.MaterialTheme.colorScheme
-                        androidx.compose.material3.MaterialTheme(
-                            colorScheme = scheme.copy(primary = scheme.onPrimaryContainer),
+                        // Both buttons get the same 34dp round box (the confirm one filled), so the text sits
+                        // at the same height and the pressed highlight of Cancel is as high as the OK background
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp,
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .height(34.dp)
-                                    .clip(androidx.compose.foundation.shape.CircleShape)
-                                    .background(scheme.primaryContainer),
-                                contentAlignment = Alignment.Center,
+                            if (dismissButton != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .height(34.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    dismissButton()
+                                }
+                            }
+                            val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+                            androidx.compose.material3.MaterialTheme(
+                                colorScheme = scheme.copy(primary = scheme.onPrimaryContainer),
                             ) {
-                                confirmButton()
+                                Box(
+                                    modifier = Modifier
+                                        .height(34.dp)
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .background(scheme.primaryContainer),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    confirmButton()
+                                }
                             }
                         }
                     }
