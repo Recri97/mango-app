@@ -217,8 +217,9 @@ private fun LibraryUpdateErrorBottomBar(
             )
             .padding(horizontal = 12.dp, vertical = 8.dp),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-        // Mango: no background behind the bar, only its buttons
-        color = androidx.compose.ui.graphics.Color.Transparent,
+        // Mango: floating pill like the other floating bars
+        color = eu.kanade.presentation.components.toolbarButtonColor(),
+        border = eu.kanade.presentation.components.floatingBorder(),
         tonalElevation = 0.dp,
     ) {
         val haptic = LocalHapticFeedback.current
@@ -312,50 +313,45 @@ private fun LibraryUpdateErrorAppBar(
     onClickDeleteErrors: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
-    // Mango: no scrim behind the title
-    androidx.compose.runtime.CompositionLocalProvider(
-        eu.kanade.presentation.components.LocalToolbarGradient provides false,
-    ) {
-        AppBar(
-            title = title,
-            navigateUp = navigateUp,
-            actions = {
-                if (itemCnt > 0) {
-                    AppBarActions(
-                        persistentListOf(
-                            AppBar.Action(
-                                title = stringResource(MR.strings.action_select_all),
-                                icon = Icons.Outlined.SelectAll,
-                                onClick = onClickSelectAll,
-                            ),
-                        ),
-                    )
-                }
-            },
-            actionModeCounter = selectedCount,
-            onCancelActionMode = onClickUnselectAll,
-            actionModeActions = {
+    AppBar(
+        title = title,
+        navigateUp = navigateUp,
+        actions = {
+            if (itemCnt > 0) {
                 AppBarActions(
                     persistentListOf(
-                        AppBar.Action(
-                            title = stringResource(MR.strings.action_delete),
-                            icon = Icons.Outlined.DeleteOutline,
-                            onClick = onClickDeleteErrors,
-                        ),
                         AppBar.Action(
                             title = stringResource(MR.strings.action_select_all),
                             icon = Icons.Outlined.SelectAll,
                             onClick = onClickSelectAll,
                         ),
-                        AppBar.Action(
-                            title = stringResource(MR.strings.action_select_inverse),
-                            icon = Icons.Outlined.FlipToBack,
-                            onClick = onClickInvertSelection,
-                        ),
                     ),
                 )
-            },
-            scrollBehavior = scrollBehavior,
-        )
-    }
+            }
+        },
+        actionModeCounter = selectedCount,
+        onCancelActionMode = onClickUnselectAll,
+        actionModeActions = {
+            AppBarActions(
+                persistentListOf(
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_delete),
+                        icon = Icons.Outlined.DeleteOutline,
+                        onClick = onClickDeleteErrors,
+                    ),
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_select_all),
+                        icon = Icons.Outlined.SelectAll,
+                        onClick = onClickSelectAll,
+                    ),
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_select_inverse),
+                        icon = Icons.Outlined.FlipToBack,
+                        onClick = onClickInvertSelection,
+                    ),
+                ),
+            )
+        },
+        scrollBehavior = scrollBehavior,
+    )
 }

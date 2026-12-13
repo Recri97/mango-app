@@ -276,6 +276,7 @@ fun FragmentManager.themePreferenceDialogs(owner: Fragment) {
  * for Compose lists. [isCard] tells which adapter positions are card rows (headers are not).
  */
 class CardItemDecoration(
+    private val gapDp: Int = 2,
     private val isCard: (position: Int) -> Boolean,
 ) : androidx.recyclerview.widget.RecyclerView.ItemDecoration() {
 
@@ -290,7 +291,7 @@ class CardItemDecoration(
     ) {
         val position = parent.getChildAdapterPosition(view)
         if (position >= 0 && isCard(position)) {
-            outRect.bottom = (2 * parent.resources.displayMetrics.density).toInt()
+            outRect.bottom = (gapDp * parent.resources.displayMetrics.density).toInt()
         }
     }
 
@@ -312,12 +313,11 @@ class CardItemDecoration(
             val last = !isCard(position + 1)
             val top = if (first) big else small
             val bottom = if (last) big else small
-            val gap = (2 * density).toInt()
             val rect = android.graphics.RectF(
                 margin,
                 child.top + child.translationY,
                 parent.width - margin,
-                child.bottom + child.translationY + if (last) 0 else gap,
+                child.bottom + child.translationY,
             )
             path.reset()
             path.addRoundRect(
@@ -339,9 +339,10 @@ fun androidx.recyclerview.widget.RecyclerView.addCardRows(
     // Positive = more space above/below the row content inside the card, negative = less
     extraTopDp: Int = 0,
     extraBottomDp: Int = 0,
+    gapDp: Int = 2,
     isCard: (position: Int) -> Boolean,
 ) {
-    addItemDecoration(CardItemDecoration(isCard))
+    addItemDecoration(CardItemDecoration(gapDp, isCard))
     if (extraSidePaddingDp == 0 && extraTopDp == 0 && extraBottomDp == 0) return
     val density = resources.displayMetrics.density
     val extra = (extraSidePaddingDp * density).toInt()

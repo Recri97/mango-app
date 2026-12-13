@@ -1,5 +1,6 @@
 package tachiyomi.presentation.core.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,7 +30,22 @@ fun ListGroupHeader(
     // KMK -->
     Surface(
         modifier = modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            // Mango: soft gradient behind a floating title, like the scrim of Updates/History
+            .then(
+                if (transparent) {
+                    Modifier.background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.background,
+                                androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                        ),
+                    )
+                } else {
+                    Modifier
+                },
+            ),
         tonalElevation = tonalElevation,
         color = if (transparent) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surface,
     ) {

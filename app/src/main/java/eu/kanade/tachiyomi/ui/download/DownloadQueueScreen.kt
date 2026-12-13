@@ -280,7 +280,7 @@ object DownloadQueueScreen : Screen() {
                         screenModel.adapter?.isHandleDragEnabled = true
                         screenModel.controllerBinding.root.layoutManager = LinearLayoutManager(context)
                         // Mango: grouped cards behind the download rows (headers stay plain)
-                        screenModel.controllerBinding.root.addCardRows(extraSidePaddingDp = 4, extraTopDp = 6, extraBottomDp = 0) { position ->
+                        screenModel.controllerBinding.root.addCardRows(extraSidePaddingDp = 4, extraTopDp = 6, extraBottomDp = 0, gapDp = 8) { position ->
                             screenModel.adapter?.getItem(position) is DownloadItem
                         }
 
