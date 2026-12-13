@@ -6,9 +6,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import eu.kanade.presentation.components.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Label
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -249,77 +255,81 @@ fun ChangeCategoryDialog(
         return
     }
     var selection by remember { mutableStateOf(initialSelection) }
-    AlertDialog(
+    // Mango: DropSauce style popup (icon + title, round confirm button, option rows, Manage pill)
+    eu.kanade.presentation.components.ExpressiveDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            Row {
-                tachiyomi.presentation.core.components.material.TextButton(onClick = {
+        icon = {
+            androidx.compose.material3.Icon(
+                imageVector = Icons.AutoMirrored.Outlined.Label,
+                contentDescription = null,
+                modifier = Modifier.size(32.dp),
+            )
+        },
+        title = { Text(text = stringResource(MR.strings.action_move_category)) },
+        cornerAction = eu.kanade.presentation.components.DialogCornerAction(
+            icon = Icons.Outlined.Check,
+            contentDescription = stringResource(MR.strings.action_ok),
+            onClick = {
+                onDismissRequest()
+                onConfirm(
+                    selection
+                        .filter { it is CheckboxState.State.Checked || it is CheckboxState.TriState.Include }
+                        .map { it.value.id },
+                    selection
+                        .filter { it is CheckboxState.State.None || it is CheckboxState.TriState.None }
+                        .map { it.value.id },
+                )
+            },
+        ),
+        footer = {
+            eu.kanade.presentation.components.ExpressivePillButton(
+                text = stringResource(MR.strings.action_edit_categories),
+                icon = Icons.Outlined.Settings,
+                onClick = {
                     onDismissRequest()
                     onEditCategories()
-                }) {
-                    Text(text = stringResource(MR.strings.action_edit))
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                tachiyomi.presentation.core.components.material.TextButton(onClick = onDismissRequest) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-                tachiyomi.presentation.core.components.material.TextButton(
-                    onClick = {
-                        onDismissRequest()
-                        onConfirm(
-                            selection
-                                .filter { it is CheckboxState.State.Checked || it is CheckboxState.TriState.Include }
-                                .map { it.value.id },
-                            selection
-                                .filter { it is CheckboxState.State.None || it is CheckboxState.TriState.None }
-                                .map { it.value.id },
-                        )
-                    },
-                ) {
-                    Text(text = stringResource(MR.strings.action_ok))
-                }
-            }
+                },
+            )
         },
-        title = {
-            Text(text = stringResource(MR.strings.action_move_category))
-        },
-        text = {
+        body = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
-                selection.forEach { checkbox ->
+                selection.forEachIndexed { index, checkbox ->
                     val onChange: (CheckboxState<Category>) -> Unit = {
-                        val index = selection.indexOf(it)
-                        if (index != -1) {
+                        val i = selection.indexOf(it)
+                        if (i != -1) {
                             val mutableList = selection.toMutableList()
-                            mutableList[index] = it.next()
+                            mutableList[i] = it.next()
                             selection = mutableList.toList().toImmutableList()
                         }
                     }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onChange(checkbox) },
-                        verticalAlignment = Alignment.CenterVertically,
+                    eu.kanade.presentation.components.DialogOptionRow(
+                        index = index,
+                        count = selection.size,
+                        onClick = { onChange(checkbox) },
                     ) {
                         when (checkbox) {
                             is CheckboxState.TriState -> {
                                 TriStateCheckbox(
                                     state = checkbox.asToggleableState(),
-                                    onClick = { onChange(checkbox) },
+                                    onClick = null,
                                 )
                             }
                             is CheckboxState.State -> {
                                 Checkbox(
                                     checked = checkbox.isChecked,
-                                    onCheckedChange = { onChange(checkbox) },
+                                    onCheckedChange = null,
                                 )
                             }
                         }
-
+                        val checked = checkbox is CheckboxState.State.Checked ||
+                            checkbox is CheckboxState.TriState.Include
                         Text(
                             text = checkbox.value.visualName,
-                            modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 12.dp),
                         )
                     }
                 }

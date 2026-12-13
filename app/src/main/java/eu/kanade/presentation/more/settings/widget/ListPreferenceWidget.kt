@@ -53,10 +53,12 @@ fun <T> ListPreferenceWidget(
                 Box {
                     val state = rememberLazyListState()
                     ScrollbarLazyColumn(state = state) {
-                        entries.forEach { current ->
+                        entries.entries.forEachIndexed { index, current ->
                             val isSelected = value == current.key
                             item {
                                 DialogRow(
+                                    index = index,
+                                    count = entries.size,
                                     label = current.value,
                                     isSelected = isSelected,
                                     onSelected = {
@@ -82,20 +84,17 @@ fun <T> ListPreferenceWidget(
 
 @Composable
 private fun DialogRow(
+    index: Int,
+    count: Int,
     label: String,
     isSelected: Boolean,
     onSelected: () -> Unit,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.small)
-            .selectable(
-                selected = isSelected,
-                onClick = { if (!isSelected) onSelected() },
-            )
-            .fillMaxWidth()
-            .minimumInteractiveComponentSize(),
+    // Mango: grouped option rows of the DropSauce style popup
+    eu.kanade.presentation.components.DialogOptionRow(
+        index = index,
+        count = count,
+        onClick = { if (!isSelected) onSelected() },
     ) {
         RadioButton(
             selected = isSelected,
@@ -103,8 +102,9 @@ private fun DialogRow(
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge.merge(),
-            modifier = Modifier.padding(start = 24.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = 16.dp),
         )
     }
 }

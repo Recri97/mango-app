@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.foundation.lazy.LazyColumn
 import eu.kanade.presentation.components.AlertDialog
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,7 +14,6 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.window.DialogProperties
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -42,20 +42,31 @@ fun MultiSelectListPreferenceWidget(
             title = { Text(text = preference.title) },
             text = {
                 LazyColumn {
-                    preference.entries.forEach { current ->
+                    preference.entries.entries.forEachIndexed { index, current ->
                         item {
                             val isSelected = selected.contains(current.key)
-                            LabeledCheckbox(
-                                label = current.value,
-                                checked = isSelected,
-                                onCheckedChange = {
-                                    if (it) {
-                                        selected.add(current.key)
+                            val toggle = {
+                                if (!isSelected) selected.add(current.key) else selected.remove(current.key)
+                                Unit
+                            }
+                            // Mango: grouped option rows of the DropSauce style popup
+                            eu.kanade.presentation.components.DialogOptionRow(
+                                index = index,
+                                count = preference.entries.size,
+                                onClick = { toggle() },
+                            ) {
+                                androidx.compose.material3.Checkbox(checked = isSelected, onCheckedChange = null)
+                                Text(
+                                    text = current.value,
+                                    style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+                                    color = if (isSelected) {
+                                        androidx.compose.material3.MaterialTheme.colorScheme.primary
                                     } else {
-                                        selected.remove(current.key)
-                                    }
-                                },
-                            )
+                                        androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                                    },
+                                    modifier = androidx.compose.ui.Modifier.padding(start = 12.dp),
+                                )
+                            }
                         }
                     }
                 }
