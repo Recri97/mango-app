@@ -166,7 +166,7 @@ class SourcePreferencesFragment : PreferenceFragmentCompat() {
         val args = requireArguments()
         listView.clipToPadding = false
         // Mango: preference rows as grouped cards (category titles stay plain)
-        listView.addCardRows(extraSidePaddingDp = 8, extraTopDp = -4, extraBottomDp = -4, gapDp = 8) { position ->
+        listView.addCardRows(extraSidePaddingDp = 8, extraTopDp = -4, extraBottomDp = -4, gapDp = 4) { position ->
             val adapter = listView.adapter as? androidx.preference.PreferenceGroupAdapter
             val pref = adapter?.getItem(position)
             pref != null && pref !is androidx.preference.PreferenceCategory

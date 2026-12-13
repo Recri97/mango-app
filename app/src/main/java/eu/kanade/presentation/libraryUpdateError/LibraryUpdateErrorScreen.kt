@@ -2,6 +2,7 @@ package eu.kanade.presentation.libraryUpdateError
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -171,7 +172,12 @@ fun LibraryUpdateErrorScreen(
             else -> {
                 FastScrollLazyColumn(
                     // Using modifier instead of contentPadding so we can use stickyHeader
-                    modifier = Modifier.padding(contentPadding),
+                    // Mango: only the top/sides go in the modifier; the list scrolls behind the floating bar,
+                    // with the bar's height as bottom content padding
+                    modifier = Modifier.padding(
+                        top = contentPadding.calculateTopPadding(),
+                    ),
+                    contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                     state = listState,
                 ) {
                     libraryUpdateErrorUiItems(
