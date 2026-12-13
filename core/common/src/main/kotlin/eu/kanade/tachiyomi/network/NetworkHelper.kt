@@ -131,7 +131,24 @@ import kotlin.random.Random
                 var failed = false
                 client.newCachelessCallWithProgress(request, progressListener).execute().use { response ->
                     if (response.isSuccessful || response.code == 206) { // 206 indicates partial content
-                        saveResponseToFile(response, outputFile, downloadedBytes)
+                        // Mango -->
+                        // A server may ignore the Range header and answer 200 with the whole file: writing
+                        // that after the bytes already downloaded mixes two copies and breaks the APK.
+                        val rangeStart = response.header("Content-Range")
+                            ?.substringAfter("bytes ", "")?.substringBefore('-')?.toLongOrNull()
+                        val resumed = response.code == 206 && rangeStart == downloadedBytes
+                        val start = if (resumed) downloadedBytes else 0L
+                        val expectedTotal = if (resumed) {
+                            response.header("Content-Range")?.substringAfterLast('/')?.toLongOrNull()
+                        } else {
+                            response.body.contentLength().takeIf { it > 0 }
+                        }
+                        saveResponseToFile(response, outputFile, start)
+                        if (expectedTotal != null && outputFile.length() != expectedTotal) {
+                            // Cut short: throw so that it is retried (and resumed from what was saved)
+                            throw IOException("Downloaded ${outputFile.length()} of $expectedTotal bytes")
+                        }
+                        // Mango <--
                         if (response.isSuccessful) {
                             return
                         }
@@ -166,9 +183,15 @@ import kotlin.random.Random
             body.byteStream().use { input ->
                 val buffer = ByteArray(8 * 1024)
                 var bytesRead: Int
+                // Mango -->
+                var written = 0L
                 while (input.read(buffer).also { bytesRead = it } != -1) {
                     file.write(buffer, 0, bytesRead)
+                    written += bytesRead
                 }
+                // Drop anything older and longer that was left after what was just written
+                file.setLength(startPosition + written)
+                // Mango <--
             }
         }
     }

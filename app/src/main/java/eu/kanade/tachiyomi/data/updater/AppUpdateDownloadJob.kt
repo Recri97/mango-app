@@ -366,7 +366,17 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
         // KMK -->
         /** The file the update APK is downloaded to, see [downloadApk]. */
         private fun updateApk(context: Context) = UpdateApkFile(context.externalCacheDir) { apk ->
-            context.packageManager.getPackageArchiveInfo(apk.path, 0) != null
+            // Mango: also check that the APK is signed and its signature verifies (a file mixed from
+            // two downloads still parses, but fails here), instead of failing later at install time
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val info = context.packageManager.getPackageArchiveInfo(
+                    apk.path,
+                    android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES,
+                )
+                info?.signingInfo?.apkContentsSigners?.isNotEmpty() == true
+            } else {
+                context.packageManager.getPackageArchiveInfo(apk.path, 0) != null
+            }
         }
 
         /** Deletes the downloaded APK and the record of its URL. */
