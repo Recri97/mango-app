@@ -18,6 +18,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 
@@ -96,7 +97,10 @@ fun AlertDialog(
                                         .clip(androidx.compose.foundation.shape.CircleShape),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    dismissButton()
+                                    // Natural button height centred in the 34dp box (the text keeps its centre)
+                                    Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
+                                        dismissButton()
+                                    }
                                 }
                             }
                             val scheme = androidx.compose.material3.MaterialTheme.colorScheme
@@ -110,7 +114,9 @@ fun AlertDialog(
                                         .background(scheme.primaryContainer),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    confirmButton()
+                                    Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
+                                        confirmButton()
+                                    }
                                 }
                             }
                         }
