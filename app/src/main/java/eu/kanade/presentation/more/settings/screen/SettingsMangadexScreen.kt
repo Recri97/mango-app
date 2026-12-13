@@ -205,6 +205,7 @@ object SettingsMangadexScreen : SearchableSettings {
             }.toMutableStateList()
         }
         AlertDialog(
+            showCloseButton = false, // Mango
             onDismissRequest = onDismissRequest,
             title = {
                 Text(text = stringResource(SYMR.strings.mangadex_sync_follows_to_library))

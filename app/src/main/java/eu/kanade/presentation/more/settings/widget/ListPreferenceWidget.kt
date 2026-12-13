@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import eu.kanade.presentation.components.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +52,11 @@ fun <T> ListPreferenceWidget(
         eu.kanade.presentation.components.ExpressiveDialog(
             onDismissRequest = { isDialogShown = false },
             title = { Text(text = title) },
+            cornerAction = eu.kanade.presentation.components.DialogCornerAction(
+                icon = Icons.Outlined.Close,
+                contentDescription = null,
+                onClick = { isDialogShown = false },
+            ),
             body = {
                 Box {
                     val state = rememberLazyListState()

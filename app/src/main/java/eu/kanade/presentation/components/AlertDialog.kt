@@ -3,6 +3,8 @@ package eu.kanade.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,6 +17,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 
@@ -40,6 +43,8 @@ fun AlertDialog(
     textContentColor: Color = AlertDialogDefaults.textContentColor,
     tonalElevation: Dp = AlertDialogDefaults.TonalElevation,
     properties: DialogProperties = DialogProperties(),
+    // Mango: round X button in the corner; off for confirm / checkbox popups
+    showCloseButton: Boolean = true,
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -60,6 +65,17 @@ fun AlertDialog(
                 title = title,
                 modifier = modifier,
                 icon = icon,
+                cornerAction = if (showCloseButton && title != null &&
+                    (properties.dismissOnBackPress || properties.dismissOnClickOutside)
+                ) {
+                    DialogCornerAction(
+                        icon = Icons.Outlined.Close,
+                        contentDescription = null,
+                        onClick = onDismissRequest,
+                    )
+                } else {
+                    null
+                },
                 shape = shape,
                 containerColor = containerColor,
                 footer = {
@@ -69,15 +85,17 @@ fun AlertDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         dismissButton?.invoke()
-                        // The confirm button gets the same round tonal background as the corner buttons
+                        // The confirm button gets a round container background, a bit lower than a normal button
                         val scheme = androidx.compose.material3.MaterialTheme.colorScheme
                         androidx.compose.material3.MaterialTheme(
-                            colorScheme = scheme.copy(primary = scheme.onSecondaryContainer),
+                            colorScheme = scheme.copy(primary = scheme.onPrimaryContainer),
                         ) {
                             Box(
                                 modifier = Modifier
+                                    .height(34.dp)
                                     .clip(androidx.compose.foundation.shape.CircleShape)
-                                    .background(scheme.secondaryContainer),
+                                    .background(scheme.primaryContainer),
+                                contentAlignment = Alignment.Center,
                             ) {
                                 confirmButton()
                             }

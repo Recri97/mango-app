@@ -39,6 +39,7 @@ fun MultiSelectListPreferenceWidget(
                 .toMutableStateList()
         }
         AlertDialog(
+            showCloseButton = false, // Mango
             onDismissRequest = { isDialogShown = false },
             title = { Text(text = preference.title) },
             text = {

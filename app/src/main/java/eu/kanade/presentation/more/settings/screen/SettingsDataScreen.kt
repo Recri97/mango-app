@@ -485,6 +485,7 @@ object SettingsDataScreen : SearchableSettings {
         var artistSelected by remember { mutableStateOf(options.includeArtist) }
 
         AlertDialog(
+            showCloseButton = false, // Mango
             onDismissRequest = onDismissRequest,
             title = {
                 Text(text = stringResource(MR.strings.migration_dialog_what_to_include))

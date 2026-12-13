@@ -60,6 +60,7 @@ fun <T> TriStateListDialog(
             .toMutableStateList()
     }
     AlertDialog(
+        showCloseButton = false, // Mango
         onDismissRequest = onDismissRequest,
         title = { Text(text = title) },
         text = {

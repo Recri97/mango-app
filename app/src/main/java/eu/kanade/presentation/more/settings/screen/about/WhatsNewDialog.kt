@@ -17,6 +17,7 @@ fun WhatsNewDialog(
     onOpenWhatsNew: () -> Unit = {},
 ) {
     AlertDialog(
+        showCloseButton = false, // Mango
         onDismissRequest = onDismissRequest,
         title = { Text(text = stringResource(MR.strings.updated_version, BuildConfig.VERSION_NAME)) },
         confirmButton = {

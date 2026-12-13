@@ -41,6 +41,7 @@ fun DeleteChaptersDialog(
     onConfirm: () -> Unit,
 ) {
     AlertDialog(
+        showCloseButton = false, // Mango
         onDismissRequest = onDismissRequest,
         dismissButton = {
             TextButton(onClick = onDismissRequest) {

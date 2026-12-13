@@ -28,6 +28,7 @@ fun RemoveMangaDialog(
     mangaToRemove: Manga,
 ) {
     AlertDialog(
+        showCloseButton = false, // Mango
         onDismissRequest = onDismissRequest,
         dismissButton = {
             TextButton(onClick = onDismissRequest) {
