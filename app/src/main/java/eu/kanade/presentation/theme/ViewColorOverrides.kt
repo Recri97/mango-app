@@ -176,6 +176,7 @@ object ViewThemeColors {
     @Volatile var popup = 0xFF2B2930.toInt()
     @Volatile var outline = 0xFF49454F.toInt()
     @Volatile var card = 0xFF2B2930.toInt()
+    @Volatile var rowBg = 0xFF141218.toInt()
 }
 
 /** Plain copy of the colours for Views that are coloured by hand (popup menu, preference dialogs). */
@@ -190,6 +191,7 @@ fun updateViewThemeColors(scheme: ColorScheme) {
         scheme.onSurface,
         0.07f,
     ).toArgb()
+    ViewThemeColors.rowBg = scheme.background.toArgb()
     ViewThemeColors.ready = true
 }
 
@@ -208,9 +210,51 @@ fun themedPopupBackground(context: Context, radiusDp: Int = 24, insetDp: Int = 0
 
 private fun View.clearPanelBackgrounds(isRoot: Boolean = true) {
     // Panels, title and list paint their own light "card" backgrounds; buttons keep their ripple.
-    if (!isRoot && this !is Button && background != null) background = null
+    // Mango: rows of a list dialog get their own rounded card background (see styleDialogListRows)
+    if (!isRoot && this !is Button && background != null && parent !is android.widget.ListView) background = null
     if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).clearPanelBackgrounds(false)
 }
+
+// Mango -->
+private class DialogRowBackground(val key: Int, radii: FloatArray) : GradientDrawable() {
+    init {
+        setColor(ViewThemeColors.rowBg)
+        cornerRadii = radii
+    }
+}
+
+/** Grouped card rows (16dp outer, 4dp inner corners, 2dp gap) for the list of a preference dialog. */
+private fun View.styleDialogListRows() {
+    if (this is android.widget.ListView && adapter != null) {
+        val d = resources.displayMetrics.density
+        val gap = (2 * d).toInt()
+        if (dividerHeight != gap) {
+            divider = android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
+            dividerHeight = gap
+        }
+        val count = adapter.count
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            val position = firstVisiblePosition + i
+            val first = position == 0
+            val last = position == count - 1
+            val key = (if (first) 1 else 0) + (if (last) 2 else 0)
+            val current = child.background
+            if (current is DialogRowBackground && current.key == key) continue
+            val outer = 16 * d
+            val inner = 4 * d
+            val top = if (first) outer else inner
+            val bottom = if (last) outer else inner
+            child.background = DialogRowBackground(
+                key,
+                floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom),
+            )
+        }
+        return
+    }
+    if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).styleDialogListRows()
+}
+// Mango <--
 
 private fun View.tintTexts(text: Int, accent: Int) {
     if (this is TextView) {
@@ -253,6 +297,7 @@ fun FragmentManager.themePreferenceDialogs(owner: Fragment) {
                 // List items get their own (light) background when they are created or recycled
                 decor.clearPanelBackgrounds()
                 decor.tintTexts(ViewThemeColors.onSurface, ViewThemeColors.primary)
+                decor.styleDialogListRows()
             }
             apply()
             // List items are created lazily while scrolling

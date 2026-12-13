@@ -76,22 +76,20 @@ fun <T> TriStateListDialog(
                     LazyColumn(state = listState) {
                         itemsIndexed(items = items) { index, item ->
                             val state = selected[index]
-                            Row(
-                                modifier = Modifier
-                                    .clip(MaterialTheme.shapes.small)
-                                    .clickable {
-                                        selected[index] = when (state) {
-                                            State.UNCHECKED -> State.CHECKED
-                                            State.CHECKED -> State.INVERSED
-                                            State.INVERSED -> State.UNCHECKED
-                                        }
+                            // Mango: grouped option rows of the DropSauce style popup
+                            eu.kanade.presentation.components.DialogOptionRow(
+                                index = index,
+                                count = items.size,
+                                onClick = {
+                                    selected[index] = when (state) {
+                                        State.UNCHECKED -> State.CHECKED
+                                        State.CHECKED -> State.INVERSED
+                                        State.INVERSED -> State.UNCHECKED
                                     }
-                                    .defaultMinSize(minHeight = 48.dp)
-                                    .fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
+                                },
                             ) {
                                 Icon(
-                                    modifier = Modifier.padding(end = 20.dp),
+                                    modifier = Modifier.padding(end = 16.dp),
                                     imageVector = when (state) {
                                         State.UNCHECKED -> Icons.Rounded.CheckBoxOutlineBlank
                                         State.CHECKED -> Icons.Rounded.CheckBox

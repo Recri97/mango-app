@@ -2,6 +2,8 @@ package eu.kanade.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -58,6 +60,16 @@ fun AlertDialog(
                 title = title,
                 modifier = modifier,
                 icon = icon,
+                // Round X button in the corner closes the dialog (not for dialogs that cannot be dismissed)
+                cornerAction = if (title != null && (properties.dismissOnBackPress || properties.dismissOnClickOutside)) {
+                    DialogCornerAction(
+                        icon = Icons.Outlined.Close,
+                        contentDescription = null,
+                        onClick = onDismissRequest,
+                    )
+                } else {
+                    null
+                },
                 shape = shape,
                 containerColor = containerColor,
                 footer = {
