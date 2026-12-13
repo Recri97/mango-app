@@ -18,6 +18,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,8 @@ fun AlertDialog(
     properties: DialogProperties = DialogProperties(),
     // Mango: round X button in the corner; off for confirm / checkbox popups
     showCloseButton: Boolean = true,
+    // Mango: when true the confirm slot is drawn as is (for dialogs that lay out several buttons themselves)
+    confirmPlain: Boolean = false,
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -104,6 +107,10 @@ fun AlertDialog(
                                 }
                             }
                             val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+                            if (confirmPlain) {
+                                Box(Modifier.weight(1f)) { confirmButton() }
+                                return@CompositionLocalProvider
+                            }
                             androidx.compose.material3.MaterialTheme(
                                 colorScheme = scheme.copy(primary = scheme.onPrimaryContainer),
                             ) {
@@ -114,7 +121,11 @@ fun AlertDialog(
                                         .background(scheme.primaryContainer),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
+                                    Box(
+                                        Modifier
+                                            .wrapContentHeight(Alignment.CenterVertically, unbounded = true)
+                                            .offset(y = (-1).dp),
+                                    ) {
                                         confirmButton()
                                     }
                                 }
@@ -128,6 +139,36 @@ fun AlertDialog(
                     null
                 },
             )
+        }
+    }
+}
+
+/** Text button for dialogs that lay out several buttons: same 34dp round box as the normal footer, optionally filled. */
+@Composable
+fun DialogTextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp,
+    ) {
+        androidx.compose.material3.MaterialTheme(
+            colorScheme = if (filled) scheme.copy(primary = scheme.onPrimaryContainer) else scheme,
+        ) {
+            Box(
+                modifier = modifier
+                    .height(34.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .then(if (filled) Modifier.background(scheme.primaryContainer) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
+                    androidx.compose.material3.TextButton(onClick = onClick, content = { content() })
+                }
+            }
         }
     }
 }

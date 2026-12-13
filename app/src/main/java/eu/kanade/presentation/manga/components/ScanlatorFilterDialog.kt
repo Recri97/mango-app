@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
@@ -46,6 +46,8 @@ fun ScanlatorFilterDialog(
     }
     val mutableExcludedScanlators = remember(excludedScanlators) { excludedScanlators.toMutableStateList() }
     AlertDialog(
+        showCloseButton = false, // Mango
+        confirmPlain = true, // Mango
         onDismissRequest = onDismissRequest,
         title = { Text(text = stringResource(MR.strings.exclude_scanlators)) },
         text = textFunc@{
@@ -57,27 +59,24 @@ fun ScanlatorFilterDialog(
                 val state = rememberLazyListState()
                 LazyColumn(state = state) {
                     // KMK -->
-                    items(
+                    itemsIndexed(
                         items = sortedAvailableScanlators,
-                        contentType = { "item" },
-                        key = { it },
-                    ) { scanlator ->
+                        contentType = { _, _ -> "item" },
+                        key = { _, it -> it },
+                    ) { index, scanlator ->
                         // KMK <--
                         val isExcluded = mutableExcludedScanlators.contains(scanlator)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clickable {
-                                    if (isExcluded) {
-                                        mutableExcludedScanlators.remove(scanlator)
-                                    } else {
-                                        mutableExcludedScanlators.add(scanlator)
-                                    }
+                        // Mango: grouped option rows of the DropSauce style popup
+                        eu.kanade.presentation.components.DialogOptionRow(
+                            index = index,
+                            count = sortedAvailableScanlators.size,
+                            onClick = {
+                                if (isExcluded) {
+                                    mutableExcludedScanlators.remove(scanlator)
+                                } else {
+                                    mutableExcludedScanlators.add(scanlator)
                                 }
-                                .minimumInteractiveComponentSize()
-                                .clip(MaterialTheme.shapes.small)
-                                .fillMaxWidth()
-                                .padding(horizontal = MaterialTheme.padding.small),
+                            },
                         ) {
                             Icon(
                                 imageVector = if (isExcluded) {
@@ -95,7 +94,7 @@ fun ScanlatorFilterDialog(
                             Text(
                                 text = scanlator,
                                 style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(start = 24.dp),
+                                modifier = Modifier.padding(start = 16.dp),
                             )
                         }
                     }
@@ -113,25 +112,37 @@ fun ScanlatorFilterDialog(
                     Text(text = stringResource(MR.strings.action_cancel))
                 }
             } else {
-                FlowRow {
+                // Mango: Reset / OK filled, Cancel plain
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                ) {
                     if (mutableExcludedScanlators.isEmpty()) {
-                        TextButton(onClick = { mutableExcludedScanlators.addAll(availableScanlators) }) {
+                        eu.kanade.presentation.components.DialogTextButton(
+                            onClick = { mutableExcludedScanlators.addAll(availableScanlators) },
+                            filled = true,
+                        ) {
                             Text(text = stringResource(MR.strings.action_select_all))
                         }
                     } else {
-                        TextButton(onClick = mutableExcludedScanlators::clear) {
+                        eu.kanade.presentation.components.DialogTextButton(
+                            onClick = mutableExcludedScanlators::clear,
+                            filled = true,
+                        ) {
                             Text(text = stringResource(MR.strings.action_reset))
                         }
                     }
                     Spacer(modifier = Modifier.weight(1f))
-                    TextButton(onClick = onDismissRequest) {
+                    eu.kanade.presentation.components.DialogTextButton(onClick = onDismissRequest) {
                         Text(text = stringResource(MR.strings.action_cancel))
                     }
-                    TextButton(
+                    eu.kanade.presentation.components.DialogTextButton(
                         onClick = {
                             onConfirm(mutableExcludedScanlators.toSet())
                             onDismissRequest()
                         },
+                        filled = true,
                     ) {
                         Text(text = stringResource(MR.strings.action_ok))
                     }
