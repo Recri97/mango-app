@@ -219,7 +219,11 @@ private fun ExtensionDetails(
         // Mango: language rows as grouped cards
         itemsIndexed(
             items = sources,
-            key = { _, it -> "extension-details-${it.source.id}" },
+            // Mango: the key includes first/last so rows whose position in the group changed are re-created
+            // (shape of the first/last card updates when a language is toggled and the order changes)
+            key = { index, it ->
+                "extension-details-${it.source.id}-${index == 0}-${index == sources.lastIndex}"
+            },
         ) { index, source ->
             SourceSwitchPreference(
                 modifier = Modifier.animateItem().then(
