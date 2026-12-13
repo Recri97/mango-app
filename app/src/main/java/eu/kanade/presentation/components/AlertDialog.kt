@@ -1,13 +1,13 @@
 package eu.kanade.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -60,16 +60,6 @@ fun AlertDialog(
                 title = title,
                 modifier = modifier,
                 icon = icon,
-                // Round X button in the corner closes the dialog (not for dialogs that cannot be dismissed)
-                cornerAction = if (title != null && (properties.dismissOnBackPress || properties.dismissOnClickOutside)) {
-                    DialogCornerAction(
-                        icon = Icons.Outlined.Close,
-                        contentDescription = null,
-                        onClick = onDismissRequest,
-                    )
-                } else {
-                    null
-                },
                 shape = shape,
                 containerColor = containerColor,
                 footer = {
@@ -79,7 +69,19 @@ fun AlertDialog(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         dismissButton?.invoke()
-                        confirmButton()
+                        // The confirm button gets the same round tonal background as the corner buttons
+                        val scheme = androidx.compose.material3.MaterialTheme.colorScheme
+                        androidx.compose.material3.MaterialTheme(
+                            colorScheme = scheme.copy(primary = scheme.onSecondaryContainer),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(androidx.compose.foundation.shape.CircleShape)
+                                    .background(scheme.secondaryContainer),
+                            ) {
+                                confirmButton()
+                            }
+                        }
                     }
                 },
                 body = if (text != null) {

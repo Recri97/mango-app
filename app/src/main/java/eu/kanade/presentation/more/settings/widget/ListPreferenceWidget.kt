@@ -46,10 +46,11 @@ fun <T> ListPreferenceWidget(
     )
 
     if (isDialogShown) {
-        AlertDialog(
+        // Mango: no Cancel button (tap outside closes)
+        eu.kanade.presentation.components.ExpressiveDialog(
             onDismissRequest = { isDialogShown = false },
             title = { Text(text = title) },
-            text = {
+            body = {
                 Box {
                     val state = rememberLazyListState()
                     ScrollbarLazyColumn(state = state) {
@@ -71,11 +72,6 @@ fun <T> ListPreferenceWidget(
                     }
                     if (state.canScrollBackward) HorizontalDivider(modifier = Modifier.align(Alignment.TopCenter))
                     if (state.canScrollForward) HorizontalDivider(modifier = Modifier.align(Alignment.BottomCenter))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { isDialogShown = false }) {
-                    Text(text = stringResource(MR.strings.action_cancel))
                 }
             },
         )
