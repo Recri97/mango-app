@@ -34,6 +34,7 @@ import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
 import eu.kanade.tachiyomi.ui.more.ComingUpdatesScreen
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
+import eu.kanade.tachiyomi.ui.more.WhatsNewScreen
 import eu.kanade.tachiyomi.util.CrashLogUtil
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
 import eu.kanade.tachiyomi.util.system.copyToClipboard
@@ -74,6 +75,8 @@ class AboutScreen : Screen() {
         val handleBack = LocalBackPress.current
         val navigator = LocalNavigator.currentOrThrow
         var isCheckingUpdates by remember { mutableStateOf(false) }
+        // Mango
+        var isCheckingWhatsNew by remember { mutableStateOf(false) }
 
 
         Scaffold(
@@ -140,6 +143,41 @@ class AboutScreen : Screen() {
                         )
                     }
                 }
+
+                // Mango -->
+                item {
+                    TextPreferenceWidget(
+                        modifier = aboutCardModifier(first = false, last = false),
+                        title = stringResource(MR.strings.whats_new),
+                        widget = {
+                            AnimatedVisibility(visible = isCheckingWhatsNew) {
+                                WigglyProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
+                            }
+                        },
+                        onPreferenceClick = {
+                            if (!isCheckingWhatsNew) {
+                                scope.launch {
+                                    isCheckingWhatsNew = true
+                                    getReleaseNotes(
+                                        context = context,
+                                        onAvailableUpdate = { result ->
+                                            navigator.push(
+                                                WhatsNewScreen(
+                                                    currentVersion = BuildConfig.VERSION_NAME,
+                                                    versionName = result.release.version,
+                                                    changelogInfo = result.release.info,
+                                                    releaseLink = result.release.releaseLink,
+                                                ),
+                                            )
+                                        },
+                                        onFinish = { isCheckingWhatsNew = false },
+                                    )
+                                }
+                            }
+                        },
+                    )
+                }
+                // Mango <--
 
                 item {
                     TextPreferenceWidget(

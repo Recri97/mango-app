@@ -544,8 +544,16 @@ private fun MangaScreenSmallImpl(
             val isReading = remember(state.chapters) {
                 state.chapters.fastAny { it.chapter.read }
             }
-            val nextChapterName = remember(state.chapters, state.manga) {
-                state.chapters.getNextUnread(state.manga)?.name
+            val nextChapter = remember(state.chapters, state.manga) {
+                state.chapters.getNextUnread(state.manga)
+            }
+            // Only "Chapter 21", without the chapter title
+            val nextChapterName = nextChapter?.let { next ->
+                if (next.chapterNumber >= 0.0) {
+                    stringResource(MR.strings.display_mode_chapter, formatChapterNumber(next.chapterNumber))
+                } else {
+                    next.name
+                }
             }
             // Mango <--
             val isFABVisible = remember(chapters) {
@@ -1008,8 +1016,16 @@ private fun MangaScreenLargeImpl(
             val isReading = remember(state.chapters) {
                 state.chapters.fastAny { it.chapter.read }
             }
-            val nextChapterName = remember(state.chapters, state.manga) {
-                state.chapters.getNextUnread(state.manga)?.name
+            val nextChapter = remember(state.chapters, state.manga) {
+                state.chapters.getNextUnread(state.manga)
+            }
+            // Only "Chapter 21", without the chapter title
+            val nextChapterName = nextChapter?.let { next ->
+                if (next.chapterNumber >= 0.0) {
+                    stringResource(MR.strings.display_mode_chapter, formatChapterNumber(next.chapterNumber))
+                } else {
+                    next.name
+                }
             }
             // Mango <--
             val isFABVisible = remember(chapters) {
