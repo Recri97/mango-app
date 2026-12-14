@@ -96,7 +96,11 @@ fun AlertDialog(
                                 Box(
                                     modifier = Modifier
                                         .height(34.dp)
-                                        .clip(androidx.compose.foundation.shape.CircleShape),
+                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        // Barely visible background for Cancel and similar
+                                        .background(
+                                            androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+                                        ),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     // Natural button height centred in the 34dp box (the text keeps its centre)
@@ -157,7 +161,7 @@ fun DialogTextButton(
                 modifier = modifier
                     .height(34.dp)
                     .clip(androidx.compose.foundation.shape.CircleShape)
-                    .then(if (filled) Modifier.background(scheme.primaryContainer) else Modifier),
+                    .background(if (filled) scheme.primaryContainer else scheme.onSurface.copy(alpha = 0.07f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
