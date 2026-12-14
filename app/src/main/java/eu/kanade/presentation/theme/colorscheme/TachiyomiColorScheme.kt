@@ -17,15 +17,15 @@ import androidx.compose.ui.graphics.Color
 internal object TachiyomiColorScheme : BaseColorScheme() {
 
     override val darkScheme = darkColorScheme(
-        primary = Color(0xFF0058CA), // Mango test: light mode blue
-        onPrimary = Color(0xFFFFFFFF),
-        primaryContainer = Color(0xFFD9E2FF),
-        onPrimaryContainer = Color(0xFF001945),
-        inversePrimary = Color(0xFFB0C6FF),
-        secondary = Color(0xFF0058CA), // Unread badge
-        onSecondary = Color(0xFFFFFFFF), // Unread badge text
-        secondaryContainer = Color(0xFFD9E2FF), // Navigation bar selector pill & pro
-        onSecondaryContainer = Color(0xFF001945), // Navigation bar selector icon
+        primary = Color(0xFFB0C6FF),
+        onPrimary = Color(0xFF002D6E),
+        primaryContainer = Color(0xFF00429B),
+        onPrimaryContainer = Color(0xFFD9E2FF),
+        inversePrimary = Color(0xFF0058CA),
+        secondary = Color(0xFFB0C6FF), // Unread badge
+        onSecondary = Color(0xFF002D6E), // Unread badge text
+        secondaryContainer = Color(0xFF00429B), // Navigation bar selector pill & pro
+        onSecondaryContainer = Color(0xFFD9E2FF), // Navigation bar selector icon
         tertiary = Color(0xFF7ADC77), // Downloaded badge
         onTertiary = Color(0xFF003909), // Downloaded badge text
         tertiaryContainer = Color(0xFF005312),
@@ -36,7 +36,7 @@ internal object TachiyomiColorScheme : BaseColorScheme() {
         onSurface = Color(0xFFE3E2E6),
         surfaceVariant = Color(0xFF211F26), // Navigation bar background (ThemePrefWidget)
         onSurfaceVariant = Color(0xFFC5C6D0),
-        surfaceTint = Color(0xFF0058CA),
+        surfaceTint = Color(0xFFB0C6FF),
         inverseSurface = Color(0xFFE3E2E6),
         inverseOnSurface = Color(0xFF1B1B1F),
         error = Color(0xFFFFB4AB),
