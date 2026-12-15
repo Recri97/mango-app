@@ -13,6 +13,7 @@ fun MigrationExitDialog(
     exitMigration: () -> Unit,
 ) {
     AlertDialog(
+        showCloseButton = false, // Mango
         onDismissRequest = onDismissRequest,
         title = {
             Text(text = stringResource(MR.strings.migrationListScreen_exitDialogTitle))

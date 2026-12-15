@@ -161,7 +161,7 @@ private fun MigrateSourceList(
                 }
                 itemsIndexed(
                     items = shownList,
-                    key = { _, (source, _) -> "migrate-${source.id}" },
+                    key = { index, (source, _) -> "migrate-${source.id}-${index == 0}-${index == shownList.lastIndex}" }, // Mango
                 ) { index, (source, count) ->
                     MigrateSourceItem(
                         // KMK -->

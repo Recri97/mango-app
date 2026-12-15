@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.QrCodeScanner
 import eu.kanade.presentation.components.AlertDialog
+import eu.kanade.presentation.components.DialogOptionRow
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,10 +36,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -491,39 +492,48 @@ object SettingsDataScreen : SearchableSettings {
                 Text(text = stringResource(MR.strings.migration_dialog_what_to_include))
             },
             text = {
+                // Mango -->
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = titleSelected,
-                            onCheckedChange = { checked ->
-                                titleSelected = checked
-                                if (!checked) {
-                                    authorSelected = false
-                                    artistSelected = false
-                                }
-                            },
-                        )
-                        Text(text = stringResource(MR.strings.title))
+                    DialogOptionRow(
+                        index = 0,
+                        count = 3,
+                        onClick = {
+                            titleSelected = !titleSelected
+                            if (!titleSelected) {
+                                authorSelected = false
+                                artistSelected = false
+                            }
+                        },
+                    ) {
+                        Checkbox(checked = titleSelected, onCheckedChange = null)
+                        Text(text = stringResource(MR.strings.title), modifier = Modifier.padding(start = 12.dp))
                     }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = authorSelected,
-                            onCheckedChange = { authorSelected = it },
-                            enabled = titleSelected,
-                        )
-                        Text(text = stringResource(MR.strings.author))
+                    DialogOptionRow(
+                        index = 1,
+                        count = 3,
+                        onClick = if (titleSelected) {
+                            { authorSelected = !authorSelected }
+                        } else {
+                            null
+                        },
+                    ) {
+                        Checkbox(checked = authorSelected, onCheckedChange = null, enabled = titleSelected)
+                        Text(text = stringResource(MR.strings.author), modifier = Modifier.padding(start = 12.dp))
                     }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = artistSelected,
-                            onCheckedChange = { artistSelected = it },
-                            enabled = titleSelected,
-                        )
-                        Text(text = stringResource(MR.strings.artist))
+                    DialogOptionRow(
+                        index = 2,
+                        count = 3,
+                        onClick = if (titleSelected) {
+                            { artistSelected = !artistSelected }
+                        } else {
+                            null
+                        },
+                    ) {
+                        Checkbox(checked = artistSelected, onCheckedChange = null, enabled = titleSelected)
+                        Text(text = stringResource(MR.strings.artist), modifier = Modifier.padding(start = 12.dp))
                     }
                 }
+                // Mango <--
             },
             confirmButton = {
                 TextButton(

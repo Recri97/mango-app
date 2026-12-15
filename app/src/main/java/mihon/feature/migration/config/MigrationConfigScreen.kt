@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -216,8 +215,9 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                 screenModel.orderSource(fromIndex, toIndex)
             }
             // KMK -->
+            // Mango --> list scrolls behind the transparent top bar / bottom area
             Box(
-                modifier = Modifier.padding(contentPadding),
+                modifier = Modifier.fillMaxSize(),
             ) {
                 val density = LocalDensity.current
                 var searchBoxHeight by remember { mutableStateOf(SOURCE_SEARCH_BOX_HEIGHT) }
@@ -227,7 +227,10 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                     modifier = Modifier.fillMaxSize(),
                     state = lazyListState,
                     // KMK -->
-                    contentPadding = PaddingValues(top = searchBoxHeight),
+                    contentPadding = PaddingValues(
+                        top = contentPadding.calculateTopPadding() + searchBoxHeight,
+                        bottom = contentPadding.calculateBottomPadding(),
+                    ),
                     // KMK <--
                 ) {
                     listOf(selectedSources, availableSources).fastForEachIndexed { listIndex, sources ->
@@ -275,7 +278,7 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                     onChangeSearchQuery = { searchQuery = it ?: "" },
                     placeholderText = stringResource(KMR.strings.action_search_for_source),
                     modifier = Modifier
-                        .background(MaterialTheme.colorScheme.background)
+                        .padding(top = contentPadding.calculateTopPadding())
                         .padding(
                             horizontal = MaterialTheme.padding.medium,
                             vertical = MaterialTheme.padding.small,
@@ -287,6 +290,7 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                 )
                 // KMK <--
             }
+            // Mango <--
         }
 
         if (migrationSheetOpen) {
