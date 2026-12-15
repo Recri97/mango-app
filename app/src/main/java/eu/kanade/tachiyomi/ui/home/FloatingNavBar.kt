@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -42,11 +41,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
@@ -59,7 +58,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.components.toolbarFadeColor
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -91,8 +89,6 @@ private const val TAP_LABEL_SWAP_PROGRESS = 0.36f
 // Label expand/shrink: 330ms like DropSauce.
 private const val LabelDuration = 330
 
-// Soft, eased fade (smoothstep) that ends fully opaque behind the bar and the gesture area.
-private val FadeSteps = 6
 private fun smoothStep(t: Float) = t * t * (3f - 2f * t)
 
 /**
@@ -108,8 +104,6 @@ fun FloatingNavBar(
     val colors = MaterialTheme.colorScheme
     val pillColor = colors.primaryContainer
     val barColor = colors.surfaceContainerHigh
-    val outlineColor = colors.outlineVariant
-    val fadeColor = toolbarFadeColor()
 
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
     val navScroll = rememberScrollState()
@@ -159,19 +153,7 @@ fun FloatingNavBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            // Soft fade behind the bar (and the system gesture area) instead of a hard edge.
-            .background(
-                brush = Brush.verticalGradient(
-                    colorStops = Array(FadeSteps + 2) { i ->
-                        if (i <= FadeSteps) {
-                            val t = i / FadeSteps.toFloat()
-                            (t * 0.7f) to fadeColor.copy(alpha = smoothStep(t) * 0.8f)
-                        } else {
-                            1f to fadeColor.copy(alpha = 0.8f)
-                        }
-                    },
-                ),
-            )
+            // Mango: no gradient behind the bar any more (the bar has its own shadow)
             .navigationBarsPadding()
             .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 8.dp),
         contentAlignment = Alignment.Center,
@@ -191,8 +173,9 @@ fun FloatingNavBar(
             Spacer(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(color = barColor, shape = BarShape)
-                    .border(width = 1.dp, color = outlineColor, shape = BarShape),
+                    // Mango: no border, a shadow instead
+                    .shadow(elevation = 10.dp, shape = BarShape)
+                    .background(color = barColor, shape = BarShape),
             )
             Row(
                 modifier = Modifier

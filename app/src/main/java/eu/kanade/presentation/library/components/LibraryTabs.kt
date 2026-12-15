@@ -2,6 +2,7 @@ package eu.kanade.presentation.library.components
 
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.components.FloatingTabBar
 import eu.kanade.presentation.components.FloatingTabItem
@@ -20,5 +21,6 @@ internal fun LibraryTabs(
         items = categories.map { FloatingTabItem(title = it.visualName, badge = getItemCountForCategory(it)) },
         selectedIndex = currentPageIndex,
         onTabClick = onTabItemClick,
+        chipHeight = 40.dp, // Mango
     )
 }

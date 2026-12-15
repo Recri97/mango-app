@@ -135,6 +135,7 @@ data object RecentsTab : Tab {
                     ),
                     selectedIndex = pagerState.targetPage,
                     onTabClick = { scope.launch { pagerState.animateScrollToPage(it) } },
+                    minChipWidth = 119.dp, // Mango
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = toolbarHeight)

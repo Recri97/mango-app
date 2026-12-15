@@ -1,8 +1,7 @@
 package eu.kanade.presentation.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,21 +11,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
@@ -34,25 +33,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 import kotlin.math.roundToInt
-
-// Same flight animation as the floating navigation bar, kept here so the two do not depend on each other
-private val SmoothLiquidEasing = CubicBezierEasing(0.32f, 0f, 0.14f, 1f)
-private const val TAP_MIN_DURATION_MS = 350
-private const val TAP_MAX_DURATION_MS = 400
-private const val TAP_PER_TILE_MS = 16f
 
 data class FloatingTabItem(
     val title: String,
@@ -60,12 +58,18 @@ data class FloatingTabItem(
     val icon: ImageVector? = null,
 )
 
+private val InnerCorner = 8.dp
+private val EdgeFade = 36.dp
+
 /**
- * Tab row in the style of the floating navigation bar: a rounded bar and a pill that glides to the
- * selected tab (same flight animation as the nav bar). No stroke, and the labels are always shown.
+ * Row of separate chips (Material 3 Expressive style): the selected chip is a full pill, the others
+ * are rounded rectangles whose outer ends stay round. There is no container behind the chips.
  *
- * @param fixedWidth false: the bar is as wide as its tabs (centred, scrolls when it does not fit).
- * true: the bar fills the width and the tabs share it equally.
+ * @param fixedWidth false: the chips are as wide as their text and the row scrolls sideways when it
+ * does not fit, with a fade on the edge that has more chips behind it.
+ * true: the chips share the full width equally.
+ * @param chipHeight height of one chip.
+ * @param minChipWidth smallest width of a chip (when it is not fixedWidth).
  */
 @Composable
 fun FloatingTabBar(
@@ -74,36 +78,15 @@ fun FloatingTabBar(
     onTabClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     fixedWidth: Boolean = false,
+    chipHeight: Dp = 44.dp,
+    minChipWidth: Dp = 0.dp,
 ) {
     val colors = MaterialTheme.colorScheme
-    val pillColor = colors.primaryContainer
+    val selectedColor = colors.primaryContainer
     val scrollState = rememberScrollState()
-    // Bounds of every tab inside the (scrolling) row
+    // Bounds of every chip inside the (scrolling) row
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
     var viewportWidth by remember { mutableIntStateOf(0) }
-
-    // Same flight as FloatingNavBar: the pill glides between slots over 350-400ms.
-    val flight = remember { Animatable(1f) }
-    var startSlot by remember { mutableFloatStateOf(selectedIndex.coerceAtLeast(0).toFloat()) }
-    var targetSlot by remember { mutableFloatStateOf(selectedIndex.coerceAtLeast(0).toFloat()) }
-    LaunchedEffect(selectedIndex) {
-        if (selectedIndex < 0) return@LaunchedEffect
-        val current = startSlot + (targetSlot - startSlot) * flight.value
-        if (abs(current - selectedIndex) <= 0.001f) {
-            startSlot = selectedIndex.toFloat()
-            targetSlot = selectedIndex.toFloat()
-            flight.snapTo(1f)
-            return@LaunchedEffect
-        }
-        val dist = abs(selectedIndex - current)
-        val duration = (TAP_MIN_DURATION_MS + (dist - 1f).coerceAtLeast(0f) * TAP_PER_TILE_MS)
-            .roundToInt()
-            .coerceIn(TAP_MIN_DURATION_MS, TAP_MAX_DURATION_MS)
-        startSlot = current
-        targetSlot = selectedIndex.toFloat()
-        flight.snapTo(0f)
-        flight.animateTo(1f, tween(duration, easing = SmoothLiquidEasing))
-    }
 
     if (!fixedWidth) {
         LaunchedEffect(selectedIndex, bounds[selectedIndex], viewportWidth) {
@@ -116,54 +99,80 @@ fun FloatingTabBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center,
+            .height(56.dp)
+            .then(
+                if (fixedWidth) {
+                    Modifier
+                } else {
+                    // Fade out the chips on the side that can still be scrolled
+                    Modifier
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            val fade = EdgeFade.toPx()
+                            if (scrollState.canScrollBackward) {
+                                drawRect(
+                                    brush = Brush.horizontalGradient(
+                                        colors = listOf(Color.Transparent, Color.Black),
+                                        startX = 0f,
+                                        endX = fade,
+                                    ),
+                                    size = Size(fade, size.height),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                            }
+                            if (scrollState.canScrollForward) {
+                                drawRect(
+                                    brush = Brush.horizontalGradient(
+                                        colors = listOf(Color.Black, Color.Transparent),
+                                        startX = size.width - fade,
+                                        endX = size.width,
+                                    ),
+                                    topLeft = Offset(size.width - fade, 0f),
+                                    size = Size(fade, size.height),
+                                    blendMode = BlendMode.DstIn,
+                                )
+                            }
+                        }
+                },
+            ),
+        contentAlignment = Alignment.CenterStart,
     ) {
         Row(
             modifier = Modifier
-                .then(if (fixedWidth) Modifier.fillMaxWidth() else Modifier)
-                .clip(CircleShape)
-                // Same colour as the reader's floating tool and the nav bar
-                .background(toolbarButtonColor(), CircleShape)
-                .floatingBorder(CircleShape)
+                .fillMaxWidth()
                 .onSizeChanged { viewportWidth = it.width }
                 .then(if (fixedWidth) Modifier else Modifier.horizontalScroll(scrollState))
-                .padding(5.dp)
-                .drawBehind {
-                    val count = items.size
-                    // selectedIndex < 0: nothing is selected, no pill
-                    if (selectedIndex < 0 || count == 0 || bounds.isEmpty()) return@drawBehind
-                    val slot = (startSlot + (targetSlot - startSlot) * flight.value)
-                        .coerceIn(0f, (count - 1).toFloat())
-                    val lo = slot.toInt().coerceIn(0, count - 1)
-                    val hi = (lo + 1).coerceAtMost(count - 1)
-                    val frac = slot - lo
-                    val r0 = bounds[lo] ?: return@drawBehind
-                    val r1 = bounds[hi] ?: return@drawBehind
-                    val eased = frac * frac * (3f - 2f * frac)
-                    val centerX = r0.center.x + (r1.center.x - r0.center.x) * frac
-                    val width = r0.width + (r1.width - r0.width) * eased
-                    val top = r0.top + (r1.top - r0.top) * eased
-                    val height = r0.height + (r1.height - r0.height) * eased
-                    drawRoundRect(
-                        color = pillColor,
-                        topLeft = Offset(centerX - width / 2f, top),
-                        size = Size(width, height),
-                        cornerRadius = CornerRadius(height / 2f, height / 2f),
-                    )
-                },
+                .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEachIndexed { index, item ->
                 val selected = index == selectedIndex
+                val fullRadius = chipHeight / 2
+                val startRadius by animateDpAsState(
+                    targetValue = if (selected || index == 0) fullRadius else InnerCorner,
+                    animationSpec = tween(250),
+                    label = "chipStartRadius",
+                )
+                val endRadius by animateDpAsState(
+                    targetValue = if (selected || index == items.lastIndex) fullRadius else InnerCorner,
+                    animationSpec = tween(250),
+                    label = "chipEndRadius",
+                )
+                val background by animateColorAsState(
+                    targetValue = if (selected) selectedColor else toolbarButtonColor(),
+                    label = "chipBackground",
+                )
                 val content by animateColorAsState(
                     targetValue = if (selected) colors.onPrimaryContainer else toolbarButtonContentColor(),
-                    label = "floatingTabContent",
+                    label = "chipContent",
                 )
                 Box(
                     modifier = Modifier
                         .then(if (fixedWidth) Modifier.weight(1f) else Modifier)
+                        .height(chipHeight)
+                        .widthIn(min = minChipWidth)
                         .onGloballyPositioned {
                             val position = it.positionInParent()
                             val rect = Rect(
@@ -174,9 +183,17 @@ fun FloatingTabBar(
                             )
                             if (bounds[index] != rect) bounds[index] = rect
                         }
-                        .clip(CircleShape)
+                        .clip(
+                            RoundedCornerShape(
+                                topStart = startRadius,
+                                topEnd = endRadius,
+                                bottomEnd = endRadius,
+                                bottomStart = startRadius,
+                            ),
+                        )
+                        .background(background)
                         .clickable { onTabClick(index) }
-                        .padding(horizontal = 16.dp, vertical = 7.dp),
+                        .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalContentColor provides content) {
@@ -190,47 +207,24 @@ fun FloatingTabBar(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.titleSmall,
-                                // Equal-width tabs: the title gives way, so the count badge is never squeezed to nothing
+                                fontWeight = FontWeight.SemiBold,
+                                // Equal-width chips: the title gives way, so the count is never squeezed to nothing
                                 modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
                             )
                             item.badge?.let {
                                 Spacer(Modifier.width(6.dp))
-                                TabBadge(count = it, selected = selected)
+                                Text(
+                                    text = "$it",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Medium,
+                                )
                             }
                         }
                     }
                 }
             }
         }
-    }
-}
-
-/**
- * Count next to a tab name. On the selected tab it is inverted (solid content colour on the pill
- * colour) so the number stays easy to read; on the other tabs it sits on a slightly lighter chip.
- */
-@Composable
-private fun TabBadge(count: Int, selected: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    val background by animateColorAsState(
-        targetValue = if (selected) colors.onPrimaryContainer else colors.surfaceContainerHighest,
-        label = "tabBadgeBackground",
-    )
-    val content by animateColorAsState(
-        targetValue = if (selected) colors.primaryContainer else colors.onSurface,
-        label = "tabBadgeContent",
-    )
-    Surface(
-        shape = CircleShape,
-        color = background,
-        contentColor = content,
-    ) {
-        Text(
-            text = "$count",
-            maxLines = 1,
-            softWrap = false,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
-        )
     }
 }
