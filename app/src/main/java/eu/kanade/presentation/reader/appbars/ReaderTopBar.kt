@@ -76,8 +76,8 @@ fun ReaderTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Mango: black fade like the reference reader (readable on any page)
-            .topBarScrim(androidx.compose.ui.graphics.Color.Black)
+            // DropSauce style fade in the theme's surface colour
+            .topBarScrim(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -98,19 +98,19 @@ fun ReaderTopBar(
         ) {
             // Wide halo in the surface colour (drawn twice, see HaloText) keeps the text readable
             // even where the fade is thin.
-            val haloShadow = Shadow(color = androidx.compose.ui.graphics.Color.Black, blurRadius = 24f)
+            val haloShadow = Shadow(color = MaterialTheme.colorScheme.surface, blurRadius = 24f)
             if (mangaTitle != null) {
                 HaloText(
                     text = mangaTitle,
                     style = MaterialTheme.typography.titleMedium.copy(shadow = haloShadow),
-                    color = androidx.compose.ui.graphics.Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
             if (chapterTitle != null) {
                 HaloText(
                     text = chapterTitle,
                     style = MaterialTheme.typography.bodySmall.copy(shadow = haloShadow),
-                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
                 )
             }
         }

@@ -7,15 +7,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -45,9 +47,30 @@ fun LibraryPager(
     onLongClickManga: (Category, LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
 ) {
-    // Mango: one scroll state for all category pages, so swiping to another category keeps the scroll position
-    val gridState = rememberLazyGridState()
-    val listState = rememberLazyListState()
+    // Mango: every category page keeps its own scroll state; when a swipe starts, the neighbouring
+    // pages are moved to the scroll position of the current one, so swiping keeps the position.
+    val gridStates = remember { HashMap<Int, LazyGridState>() }
+    val listStates = remember { HashMap<Int, LazyListState>() }
+    LaunchedEffect(state) {
+        snapshotFlow { state.isScrollInProgress }.collect { moving ->
+            if (!moving) return@collect
+            val current = state.currentPage
+            listOf(current - 1, current + 1).forEach { target ->
+                gridStates[current]?.let { source ->
+                    gridStates[target]?.requestScrollToItem(
+                        source.firstVisibleItemIndex,
+                        source.firstVisibleItemScrollOffset,
+                    )
+                }
+                listStates[current]?.let { source ->
+                    listStates[target]?.requestScrollToItem(
+                        source.firstVisibleItemIndex,
+                        source.firstVisibleItemScrollOffset,
+                    )
+                }
+            }
+        }
+    }
     HorizontalPager(
         modifier = Modifier.fillMaxSize(),
         state = state,
@@ -58,6 +81,8 @@ fun LibraryPager(
             return@HorizontalPager
         }
         val category = getCategoryForPage(page)
+        val gridState = gridStates.getOrPut(page) { LazyGridState() }
+        val listState = listStates.getOrPut(page) { LazyListState() }
         val items = getItemsForCategory(category)
 
         if (items.isEmpty()) {
