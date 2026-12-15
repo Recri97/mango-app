@@ -243,6 +243,7 @@ private fun LibraryRegularToolbar(
                     ) {
                         Text(
                             text = title.text,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, // Mango
                             maxLines = 1,
                             modifier = Modifier.weight(1f, false),
                             overflow = TextOverflow.Ellipsis,

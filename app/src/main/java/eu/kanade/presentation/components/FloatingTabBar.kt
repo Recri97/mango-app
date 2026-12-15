@@ -42,6 +42,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -51,7 +52,9 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 data class FloatingTabItem(
@@ -73,6 +76,8 @@ private val EdgeFade = 36.dp
  * @param chipHeight height of one chip.
  * @param minChipWidth smallest width of a chip (when it is not fixedWidth).
  * @param badgeBackground true: the count sits on its own rounded background.
+ * @param selectionPosition live position of the selection (page + swipe fraction). When given,
+ * the chip shapes and colours follow it while the user swipes, instead of switching afterwards.
  */
 @Composable
 fun FloatingTabBar(
@@ -84,6 +89,7 @@ fun FloatingTabBar(
     chipHeight: Dp = 44.dp,
     minChipWidth: Dp = 0.dp,
     badgeBackground: Boolean = false,
+    selectionPosition: (() -> Float)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val selectedColor = colors.primaryContainer
@@ -154,24 +160,44 @@ fun FloatingTabBar(
             items.forEachIndexed { index, item ->
                 val selected = index == selectedIndex
                 val fullRadius = chipHeight / 2
-                val startRadius by animateDpAsState(
+                val idleColor = toolbarButtonColor()
+                val idleContent = toolbarButtonContentColor()
+                val animatedStart by animateDpAsState(
                     targetValue = if (selected || index == 0) fullRadius else InnerCorner,
                     animationSpec = tween(250),
                     label = "chipStartRadius",
                 )
-                val endRadius by animateDpAsState(
+                val animatedEnd by animateDpAsState(
                     targetValue = if (selected || index == items.lastIndex) fullRadius else InnerCorner,
                     animationSpec = tween(250),
                     label = "chipEndRadius",
                 )
-                val background by animateColorAsState(
-                    targetValue = if (selected) selectedColor else toolbarButtonColor(),
+                val animatedBackground by animateColorAsState(
+                    targetValue = if (selected) selectedColor else idleColor,
                     label = "chipBackground",
                 )
-                val content by animateColorAsState(
-                    targetValue = if (selected) colors.onPrimaryContainer else toolbarButtonContentColor(),
+                val animatedContent by animateColorAsState(
+                    targetValue = if (selected) colors.onPrimaryContainer else idleContent,
                     label = "chipContent",
                 )
+                // 0..1: how much this chip is "the selected one" right now (follows the finger)
+                val live = selectionPosition?.let { (1f - abs(it() - index)).coerceIn(0f, 1f) }
+                val startRadius = if (live != null) {
+                    lerp(if (index == 0) fullRadius else InnerCorner, fullRadius, live)
+                } else {
+                    animatedStart
+                }
+                val endRadius = if (live != null) {
+                    lerp(if (index == items.lastIndex) fullRadius else InnerCorner, fullRadius, live)
+                } else {
+                    animatedEnd
+                }
+                val background = if (live != null) lerp(idleColor, selectedColor, live) else animatedBackground
+                val content = if (live != null) {
+                    lerp(idleContent, colors.onPrimaryContainer, live)
+                } else {
+                    animatedContent
+                }
                 Box(
                     modifier = Modifier
                         .then(if (fixedWidth) Modifier.weight(1f) else Modifier)

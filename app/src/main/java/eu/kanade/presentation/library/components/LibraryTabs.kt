@@ -23,5 +23,6 @@ internal fun LibraryTabs(
         onTabClick = onTabItemClick,
         chipHeight = 40.dp, // Mango
         badgeBackground = true, // Mango
+        selectionPosition = { pagerState.currentPage + pagerState.currentPageOffsetFraction }, // Mango
     )
 }

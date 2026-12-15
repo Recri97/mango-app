@@ -8,6 +8,12 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import exh.source.MERGED_SOURCE_ID
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.verticalScroll
@@ -449,9 +455,25 @@ fun ExpandableMangaDescription(
         val cardColor = detailCardColor()
         var showMenu by remember { mutableStateOf(false) }
         var tagSelected by remember { mutableStateOf("") }
+        // Mango --> remember where the finger touched a genre chip, so the menu opens there
+        var tagsOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+        var tagsTouch by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+        val menuDensity = androidx.compose.ui.platform.LocalDensity.current
+        val tagMenuAnchor = with(menuDensity) {
+            val x = (tagsOrigin.x + tagsTouch.x).toInt()
+            val y = (tagsOrigin.y + tagsTouch.y).toInt()
+            androidx.compose.ui.unit.IntRect(
+                left = x,
+                top = y - 22.dp.roundToPx(),
+                right = x + 120.dp.roundToPx(),
+                bottom = y + 22.dp.roundToPx(),
+            )
+        }
+        // Mango <--
         RevealDropdownMenu(
             expanded = showMenu,
             onDismissRequest = { showMenu = false },
+            anchorRect = tagMenuAnchor, // Mango
         ) {
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_search)) },
@@ -511,7 +533,19 @@ fun ExpandableMangaDescription(
                         modifier = Modifier
                             .padding(top = 12.dp)
                             .animateContentSize(animationSpec = spring(stiffness = Spring.StiffnessMediumLow))
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            // Mango -->
+                            .onGloballyPositioned { tagsOrigin = it.positionInWindow() }
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(
+                                        requireUnconsumed = false,
+                                        pass = PointerEventPass.Initial,
+                                    )
+                                    tagsTouch = down.position
+                                }
+                            },
+                        // Mango <--
                     ) {
                         if (expanded) {
                             // SY -->

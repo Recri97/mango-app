@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import eu.kanade.presentation.components.AlertDialog
+import eu.kanade.presentation.components.DialogOptionRow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -286,63 +287,37 @@ fun SourceOptionsDialog(
             Text(text = source.visualName)
         },
         text = {
+            // Mango --> every option sits on its own rounded card
             Column {
                 val textId = if (Pin.Pinned in source.pin) MR.strings.action_unpin else MR.strings.action_pin
-                Text(
-                    text = stringResource(textId),
-                    modifier = Modifier
-                        .clickable(onClick = onClickPin)
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                )
-                if (!source.isLocal()) {
-                    Text(
-                        text = stringResource(MR.strings.action_disable),
-                        modifier = Modifier
-                            .clickable(onClick = onClickDisable)
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                    )
+                val pinText = stringResource(textId)
+                val disableText = stringResource(MR.strings.action_disable)
+                val categoriesText = stringResource(MR.strings.categories)
+                val dataSaverText = if (source.isExcludedFromDataSaver) {
+                    stringResource(SYMR.strings.data_saver_stop_exclude)
+                } else {
+                    stringResource(SYMR.strings.data_saver_exclude)
                 }
-                // SY -->
-                if (onClickSetCategories != null) {
-                    Text(
-                        text = stringResource(MR.strings.categories),
-                        modifier = Modifier
-                            .clickable(onClick = onClickSetCategories)
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                    )
+                val extensionInfoText = stringResource(MR.strings.label_extension_info)
+                val options = buildList {
+                    add(pinText to onClickPin)
+                    if (!source.isLocal()) add(disableText to onClickDisable)
+                    if (onClickSetCategories != null) add(categoriesText to onClickSetCategories)
+                    if (onClickToggleDataSaver != null) add(dataSaverText to onClickToggleDataSaver)
+                    if (onClickSettings != null &&
+                        source.installedExtension !== null &&
+                        source.id !in listOf(LocalSource.ID, EH_SOURCE_ID, EXH_SOURCE_ID)
+                    ) {
+                        add(extensionInfoText to onClickSettings)
+                    }
                 }
-                if (onClickToggleDataSaver != null) {
-                    Text(
-                        text = if (source.isExcludedFromDataSaver) {
-                            stringResource(SYMR.strings.data_saver_stop_exclude)
-                        } else {
-                            stringResource(SYMR.strings.data_saver_exclude)
-                        },
-                        modifier = Modifier
-                            .clickable(onClick = onClickToggleDataSaver)
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                    )
+                options.forEachIndexed { index, (label, action) ->
+                    DialogOptionRow(index = index, count = options.size, onClick = action) {
+                        Text(text = label, modifier = Modifier.padding(horizontal = 4.dp))
+                    }
                 }
-                // SY <--
-                // KMK -->
-                if (onClickSettings != null &&
-                    source.installedExtension !== null &&
-                    source.id !in listOf(LocalSource.ID, EH_SOURCE_ID, EXH_SOURCE_ID)
-                ) {
-                    Text(
-                        text = stringResource(MR.strings.label_extension_info),
-                        modifier = Modifier
-                            .clickable(onClick = onClickSettings)
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                    )
-                }
-                // KMK <--
             }
+            // Mango <--
         },
         onDismissRequest = onDismiss,
         confirmButton = {},

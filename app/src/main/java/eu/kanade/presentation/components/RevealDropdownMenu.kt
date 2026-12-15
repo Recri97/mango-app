@@ -180,6 +180,8 @@ fun RevealDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    // Mango: window rectangle to open at instead of the parent of this call (e.g. a tapped chip)
+    anchorRect: IntRect? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val reveal = remember { Animatable(0f) }
@@ -199,9 +201,14 @@ fun RevealDropdownMenu(
         }
     }
 
+    val currentAnchorRect = rememberUpdatedState(anchorRect)
+    LaunchedEffect(anchorRect, expanded) {
+        anchorRect?.let { anchor.value = it }
+    }
     // Zero sized marker: its parent is the box around the anchor button.
     Spacer(
         Modifier.onGloballyPositioned { coordinates ->
+            if (currentAnchorRect.value != null) return@onGloballyPositioned
             coordinates.parentLayoutCoordinates?.let { parent ->
                 val r = parent.boundsInWindow()
                 anchor.value = IntRect(
@@ -541,6 +548,7 @@ fun SelectionTopBar(
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.titleLarge,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, // Mango
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 16.dp),
