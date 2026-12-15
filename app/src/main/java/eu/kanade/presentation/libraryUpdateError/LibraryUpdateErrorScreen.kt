@@ -224,8 +224,8 @@ private fun LibraryUpdateErrorBottomBar(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
         // Mango: floating pill like the other floating bars
-        color = eu.kanade.presentation.components.toolbarButtonColor(),
-        border = eu.kanade.presentation.components.floatingBorder(),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 10.dp,
         tonalElevation = 0.dp,
     ) {
         val haptic = LocalHapticFeedback.current

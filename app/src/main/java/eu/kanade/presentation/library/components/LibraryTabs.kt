@@ -22,5 +22,6 @@ internal fun LibraryTabs(
         selectedIndex = currentPageIndex,
         onTabClick = onTabItemClick,
         chipHeight = 40.dp, // Mango
+        badgeBackground = true, // Mango
     )
 }

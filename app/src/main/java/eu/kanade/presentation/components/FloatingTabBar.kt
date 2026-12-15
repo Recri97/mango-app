@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -70,6 +72,7 @@ private val EdgeFade = 36.dp
  * true: the chips share the full width equally.
  * @param chipHeight height of one chip.
  * @param minChipWidth smallest width of a chip (when it is not fixedWidth).
+ * @param badgeBackground true: the count sits on its own rounded background.
  */
 @Composable
 fun FloatingTabBar(
@@ -80,6 +83,7 @@ fun FloatingTabBar(
     fixedWidth: Boolean = false,
     chipHeight: Dp = 44.dp,
     minChipWidth: Dp = 0.dp,
+    badgeBackground: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val selectedColor = colors.primaryContainer
@@ -213,18 +217,49 @@ fun FloatingTabBar(
                             )
                             item.badge?.let {
                                 Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = "$it",
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Medium,
-                                )
+                                if (badgeBackground) {
+                                    TabBadge(count = it, selected = selected)
+                                } else {
+                                    Text(
+                                        text = "$it",
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** Count on its own background: inverted on the selected chip, a lighter chip on the others. */
+@Composable
+private fun TabBadge(count: Int, selected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val background by animateColorAsState(
+        targetValue = if (selected) colors.onPrimaryContainer else colors.surfaceContainerHighest,
+        label = "tabBadgeBackground",
+    )
+    val content by animateColorAsState(
+        targetValue = if (selected) colors.primaryContainer else colors.onSurface,
+        label = "tabBadgeContent",
+    )
+    Surface(
+        shape = CircleShape,
+        color = background,
+        contentColor = content,
+    ) {
+        Text(
+            text = "$count",
+            maxLines = 1,
+            softWrap = false,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
+        )
     }
 }

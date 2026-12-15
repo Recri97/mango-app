@@ -371,7 +371,11 @@ private const val GradientSteps = 6
 
 private fun smooth(t: Float) = t * t * (3f - 2f * t)
 
-/** Soft top gradient (solid at the top, fading out downwards) instead of a solid bar. */
+/**
+ * Mango: one vertical scrim for every top bar: [color] at 90% alpha at the top fading to 0% at the
+ * bottom, eased at both ends so there is no hard edge. The old tuning parameters are ignored.
+ */
+@Suppress("UNUSED_PARAMETER")
 fun Modifier.topBarGradient(
     color: Color,
     maxAlpha: Float = 1f,
@@ -382,22 +386,13 @@ fun Modifier.topBarGradient(
     alpha: () -> Float = { 1f },
 ): Modifier =
     drawBehind {
-        val a = alpha() * maxAlpha
+        val a = alpha()
         if (a <= 0.001f) return@drawBehind
         val total = size.height + extend.toPx()
-        // With hold the gradient stays solid across the whole bar and only fades below it.
-        val holdAt = if (hold) size.height / total else 0f
-        val brush = Brush.verticalGradient(
-            colorStops = Array(steps + 1) { i ->
-                val t = i / steps.toFloat()
-                val f = ((t - holdAt) / (1f - holdAt)).coerceIn(0f, 1f)
-                val e = if (smoother) f * f * f * (f * (f * 6f - 15f) + 10f) else smooth(f)
-                t to color.copy(alpha = a * (1f - e))
-            },
-            startY = 0f,
-            endY = total,
+        drawRect(
+            brush = StatusBarScrim.brush(color.copy(alpha = a)),
+            size = androidx.compose.ui.geometry.Size(size.width, total),
         )
-        drawRect(brush = brush, size = androidx.compose.ui.geometry.Size(size.width, total))
     }
 
 /** Soft bottom gradient (transparent at the top, solid at the very bottom). */
@@ -576,7 +571,7 @@ fun FloatingToolbarPill(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .bottomBarGradient(toolbarFadeColor())
+            // Mango: no gradient behind the pill any more, it has a shadow like the nav bar
             .navigationBarsPadding()
             .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
         contentAlignment = Alignment.Center,
@@ -584,8 +579,8 @@ fun FloatingToolbarPill(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(50),
-            color = toolbarButtonColor(),
-            border = floatingBorder(),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 10.dp,
             content = content,
         )
     }
