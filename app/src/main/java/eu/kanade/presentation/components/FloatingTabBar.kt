@@ -176,7 +176,7 @@ fun FloatingTabBar(
                         }
                         .clip(CircleShape)
                         .clickable { onTabClick(index) }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .padding(horizontal = 16.dp, vertical = 7.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     CompositionLocalProvider(LocalContentColor provides content) {

@@ -198,8 +198,9 @@ fun FloatingNavBar(
                 modifier = Modifier
                     // At large display sizes the tabs no longer fit: the bar scrolls sideways
                     .horizontalScroll(navScroll)
-                    .heightIn(min = 62.dp)
-                    .padding(horizontal = 7.dp, vertical = 7.dp)
+                    // Mango: lower bar (was min 62dp, items 48dp)
+                    .heightIn(min = 54.dp)
+                    .padding(horizontal = 7.dp, vertical = 6.dp)
                     .drawBehind {
                         val count = entries.size
                         if (count == 0 || bounds.isEmpty()) return@drawBehind
@@ -262,7 +263,7 @@ private fun FloatingNavItem(
 
     Box(
         modifier = modifier
-            .height(48.dp)
+            .height(42.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

@@ -137,7 +137,7 @@ fun MangaBottomActionMenu(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 if (onBookmarkClicked != null) {
                     Button(
@@ -237,7 +237,7 @@ internal fun RowScope.Button(
     // KMK <--
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(44.dp)
             .weight(animatedWeight)
             .combinedClickable(
                 interactionSource = null,
@@ -325,7 +325,7 @@ fun LibraryBottomActionMenu(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Button(
                     title = stringResource(MR.strings.action_move_category),

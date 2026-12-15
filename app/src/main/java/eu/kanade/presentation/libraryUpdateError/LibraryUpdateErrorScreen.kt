@@ -241,7 +241,7 @@ private fun LibraryUpdateErrorBottomBar(
             }
         }
         Row(
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
         ) {
             Button(
                 title = stringResource(KMR.strings.action_scroll_to_top),
