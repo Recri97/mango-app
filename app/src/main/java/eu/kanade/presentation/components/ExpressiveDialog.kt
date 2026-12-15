@@ -1,6 +1,7 @@
 package eu.kanade.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +77,7 @@ fun ExpressiveDialogCard(
         modifier = modifier
             .fillMaxWidth()
             .widthIn(max = DialogMaxWidth)
-            .floatingBorder(shape),
+            .border(popupBorder(), shape),
     ) {
         Column(modifier = Modifier.padding(CardPadding)) {
             if (title != null || icon != null || cornerAction != null) {

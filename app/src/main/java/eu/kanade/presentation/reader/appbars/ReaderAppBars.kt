@@ -271,7 +271,7 @@ fun ReaderAppBars(
                             androidx.compose.foundation.shape.RoundedCornerShape(50),
                         )
                         .floatingBorder(androidx.compose.foundation.shape.RoundedCornerShape(50))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
                     readingMode = readingMode,
                     onClickReadingMode = onClickReadingMode,
                     orientation = orientation,

@@ -260,7 +260,8 @@ private fun RevealMenuLayer(
     val origin = remember { MenuOrigin() }
     val provider = remember(padPx) { OverlapPositionProvider(padPx, origin) }
 
-    val border = floatingBorder()
+    // Mango: popups always have the border, only floating bars follow the setting
+    val border = popupBorder()
 
     BackHandler { onDismiss.value() }
 
@@ -465,6 +466,10 @@ fun floatingBorder(): BorderStroke? {
     val enabled by remember { Injekt.get<UiPreferences>().themeToolbarBorder }.collectAsState()
     return if (enabled) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
 }
+
+/** Border of popups (menus, dialogs): always on, unlike [floatingBorder] which follows the setting. */
+@Composable
+fun popupBorder(): BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 
 @Composable
 fun Modifier.floatingBorder(shape: Shape): Modifier {

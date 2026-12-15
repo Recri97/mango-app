@@ -183,7 +183,7 @@ fun FloatingTabBar(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             item.icon?.let {
                                 Icon(imageVector = it, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(9.dp))
+                                Spacer(Modifier.width(8.dp))
                             }
                             Text(
                                 text = item.title,

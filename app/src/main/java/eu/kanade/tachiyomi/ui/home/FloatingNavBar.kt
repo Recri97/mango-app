@@ -308,7 +308,7 @@ private fun FloatingNavItem(
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
-                    modifier = Modifier.padding(start = 10.dp), // Mango: wider gap between icon and label
+                    modifier = Modifier.padding(start = 8.dp), // Mango: wider gap between icon and label
                 )
             }
         }
