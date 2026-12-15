@@ -211,7 +211,7 @@ fun FloatingTabBar(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                fontWeight = FontWeight.Medium,
                                 // Equal-width chips: the title gives way, so the count is never squeezed to nothing
                                 modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
                             )

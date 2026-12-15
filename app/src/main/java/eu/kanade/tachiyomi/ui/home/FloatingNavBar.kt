@@ -41,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -58,6 +57,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.pillShadow
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -174,7 +174,7 @@ fun FloatingNavBar(
                 modifier = Modifier
                     .matchParentSize()
                     // Mango: no border, a shadow instead
-                    .shadow(elevation = 10.dp, shape = BarShape)
+                    .pillShadow(BarShape)
                     .background(color = barColor, shape = BarShape),
             )
             Row(

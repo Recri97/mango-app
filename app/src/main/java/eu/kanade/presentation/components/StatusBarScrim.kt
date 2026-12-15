@@ -13,22 +13,17 @@ import androidx.compose.ui.unit.dp
  */
 object StatusBarScrim {
 
-    /** Soft tail that runs below the bar (Mango: fixed, like the reference design, not a multiple). */
-    val TAIL = 24.dp
+    /** Mango: fixed scrim height from gradient_scrim.kt (HeaderScrim). */
+    val HEIGHT = 150.dp
 
-    // Mango: 90% at the top to 0% at the bottom, eased (smoothstep) so neither end has a hard edge
-    private const val MAX_ALPHA = 0.9f
-    private const val HOLD = 0.6f
-    private const val STOP_COUNT = 24
-
+    // Mango: stops copied from gradient_scrim.kt: solid, 96% at 55%, 60% at 78%, transparent at the bottom
     fun brush(color: Color): Brush = Brush.verticalGradient(
-        colorStops = Array(STOP_COUNT) { i ->
-            val t = i / (STOP_COUNT - 1f)
-            // strong over the bar, then eased out over the tail (smoothstep: no hard edge at either end)
-            val f = ((t - HOLD) / (1f - HOLD)).coerceIn(0f, 1f)
-            val eased = f * f * (3f - 2f * f)
-            t to color.copy(alpha = color.alpha * MAX_ALPHA * (1f - eased))
-        },
+        colorStops = arrayOf(
+            0.00f to color,
+            0.55f to color.copy(alpha = color.alpha * 0.96f),
+            0.78f to color.copy(alpha = color.alpha * 0.60f),
+            1.00f to Color.Transparent,
+        ),
     )
 }
 
@@ -43,6 +38,6 @@ fun Modifier.statusBarScrim(color: Color): Modifier = drawBehind {
 fun Modifier.topBarScrim(color: Color): Modifier = drawBehind {
     drawRect(
         brush = StatusBarScrim.brush(color),
-        size = Size(size.width, size.height + StatusBarScrim.TAIL.toPx()),
+        size = Size(size.width, maxOf(size.height, StatusBarScrim.HEIGHT.toPx())),
     )
 }

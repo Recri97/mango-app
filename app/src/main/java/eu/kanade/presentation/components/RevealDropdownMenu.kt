@@ -29,6 +29,7 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
@@ -388,7 +389,7 @@ fun Modifier.topBarGradient(
     drawBehind {
         val a = alpha()
         if (a <= 0.001f) return@drawBehind
-        val total = size.height + extend.toPx()
+        val total = maxOf(size.height + extend.toPx(), StatusBarScrim.HEIGHT.toPx())
         drawRect(
             brush = StatusBarScrim.brush(color.copy(alpha = a)),
             size = androidx.compose.ui.geometry.Size(size.width, total),
@@ -564,6 +565,15 @@ fun SelectionTopBar(
 
 /** Floating pill (no selection animation) over a soft bottom gradient. */
 @Composable
+/** Mango: shadow from shadow_nav_pill.kt (10dp, black 55%), shared by the nav pill and action pills. */
+fun Modifier.pillShadow(shape: androidx.compose.ui.graphics.Shape): Modifier = shadow(
+    elevation = 10.dp,
+    shape = shape,
+    ambientColor = Color.Black.copy(alpha = 0.55f),
+    spotColor = Color.Black.copy(alpha = 0.55f),
+)
+
+@Composable
 fun FloatingToolbarPill(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -577,10 +587,9 @@ fun FloatingToolbarPill(
         contentAlignment = Alignment.Center,
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().pillShadow(RoundedCornerShape(50)),
             shape = RoundedCornerShape(50),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 10.dp,
             content = content,
         )
     }

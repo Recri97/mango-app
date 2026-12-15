@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.pillShadow
 import eu.kanade.presentation.libraryUpdateError.components.LibraryUpdateErrorUiModel
 import eu.kanade.presentation.libraryUpdateError.components.libraryUpdateErrorUiItems
 import eu.kanade.presentation.manga.components.Button
@@ -221,11 +222,11 @@ private fun LibraryUpdateErrorBottomBar(
                     .only(WindowInsetsSides.Bottom)
                     .asPaddingValues(),
             )
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .pillShadow(androidx.compose.foundation.shape.RoundedCornerShape(28.dp)),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
         // Mango: floating pill like the other floating bars
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 10.dp,
         tonalElevation = 0.dp,
     ) {
         val haptic = LocalHapticFeedback.current
