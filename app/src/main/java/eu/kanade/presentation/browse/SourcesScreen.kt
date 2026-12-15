@@ -167,7 +167,8 @@ fun SourcesScreen(
                     // No solid strip behind the search box, the list shows through
                     .padding(top = contentPadding.calculateTopPadding())
                     .padding(
-                        horizontal = MaterialTheme.padding.medium,
+                        // Mango: same 12dp side margin as the tab pill and the toolbar buttons
+                        horizontal = 12.dp,
                         vertical = MaterialTheme.padding.small,
                     )
                     .align(Alignment.TopCenter),
