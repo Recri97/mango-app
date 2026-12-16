@@ -106,6 +106,14 @@ data object RecentsTab : Tab {
             }
         }
 
+        // Mango: build only the visible page when Recents opens; the other page is prepared a moment later,
+        // so opening the tab for the first time does not compose History and Updates in the same frame
+        var preloadOther by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            kotlinx.coroutines.delay(700)
+            preloadOther = true
+        }
+
         var toolbarHeight by remember { mutableStateOf(0.dp) }
         var tabsHeight by remember { mutableStateOf(0.dp) }
         val density = LocalDensity.current
@@ -122,7 +130,7 @@ data object RecentsTab : Tab {
             Box(modifier = Modifier.fillMaxSize()) {
                 HorizontalPager(
                     state = pagerState,
-                    beyondViewportPageCount = 1,
+                    beyondViewportPageCount = if (preloadOther) 1 else 0,
                     key = { it },
                 ) { page ->
                     if (page == 1) HistoryTab.Content() else UpdatesTab.Content()

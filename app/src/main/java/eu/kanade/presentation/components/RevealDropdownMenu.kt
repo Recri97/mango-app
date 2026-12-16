@@ -29,6 +29,7 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -610,20 +611,22 @@ fun Modifier.softShadow(
     color: Color = Color.Black.copy(alpha = 0.7f),
     blur: Dp = 28.dp,
     offsetY: Dp = 10.dp,
-): Modifier = drawBehind {
-    drawIntoCanvas { canvas ->
-        val paint = android.graphics.Paint().apply {
-            isAntiAlias = true
-            this.color = android.graphics.Color.TRANSPARENT
-            setShadowLayer(blur.toPx(), 0f, offsetY.toPx(), color.toArgb())
-        }
-        val path = androidx.compose.ui.graphics.Path()
-        when (val outline = shape.createOutline(size, layoutDirection, this)) {
-            is androidx.compose.ui.graphics.Outline.Rectangle -> path.addRect(outline.rect)
-            is androidx.compose.ui.graphics.Outline.Rounded -> path.addRoundRect(outline.roundRect)
-            is androidx.compose.ui.graphics.Outline.Generic -> path.addPath(outline.path)
-        }
-        canvas.nativeCanvas.drawPath(path.asAndroidPath(), paint)
+): Modifier = drawWithCache {
+    // Mango: Paint and Path are built once per size, not on every frame (the pill is redrawn while animating)
+    val paint = android.graphics.Paint().apply {
+        isAntiAlias = true
+        this.color = android.graphics.Color.TRANSPARENT
+        setShadowLayer(blur.toPx(), 0f, offsetY.toPx(), color.toArgb())
+    }
+    val path = androidx.compose.ui.graphics.Path()
+    when (val outline = shape.createOutline(size, layoutDirection, this)) {
+        is androidx.compose.ui.graphics.Outline.Rectangle -> path.addRect(outline.rect)
+        is androidx.compose.ui.graphics.Outline.Rounded -> path.addRoundRect(outline.roundRect)
+        is androidx.compose.ui.graphics.Outline.Generic -> path.addPath(outline.path)
+    }
+    val androidPath = path.asAndroidPath()
+    onDrawBehind {
+        drawIntoCanvas { canvas -> canvas.nativeCanvas.drawPath(androidPath, paint) }
     }
 }
 

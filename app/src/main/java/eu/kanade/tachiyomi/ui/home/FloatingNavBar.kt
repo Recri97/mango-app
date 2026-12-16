@@ -290,7 +290,7 @@ private fun FloatingNavItem(
                     text = entry.title,
                     color = contentColor,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
                     modifier = Modifier.padding(start = 8.dp), // Mango: wider gap between icon and label

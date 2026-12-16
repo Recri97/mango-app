@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.focus.focusRequester
@@ -80,7 +81,6 @@ import eu.kanade.presentation.components.toolbarButtonContentColor
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
-import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
@@ -250,15 +250,25 @@ private fun LibraryRegularToolbar(
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (title.numberOfManga != null) {
-                            Pill(
-                                text = "${title.numberOfManga}",
-                                // Same background as the toolbar buttons
-                                color = toolbarButtonColor(),
-                                // Same colour as the button icons, so the number is as easy to see
-                                contentColor = toolbarButtonContentColor(),
-                                fontSize = 14.sp,
-                                border = floatingBorder(),
-                            )
+                            // Mango: count badge as in the M3 version, round like the category chips' count
+                            Box(
+                                modifier = Modifier
+                                    .padding(start = 10.dp)
+                                    .height(28.dp)
+                                    .background(
+                                        MaterialTheme.colorScheme.secondaryContainer,
+                                        androidx.compose.foundation.shape.CircleShape,
+                                    )
+                                    .padding(horizontal = 10.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "${title.numberOfManga}",
+                                    fontSize = 13.sp,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
                         }
                     }
                     // The search segment grows to the left until it covers the whole title area.

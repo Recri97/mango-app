@@ -321,6 +321,7 @@ data class BrowseSourceScreen(
                         items = chips.map { FloatingTabItem(title = it.title, icon = it.icon) },
                         selectedIndex = chips.indexOfFirst { it.selected },
                         onTabClick = { chips[it].onClick() },
+                        fixedWidth = true, // Mango: chips share the full width
                     )
 
                 }
