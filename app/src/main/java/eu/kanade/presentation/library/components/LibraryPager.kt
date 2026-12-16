@@ -57,12 +57,10 @@ fun LibraryPager(
     HorizontalPager(
         modifier = Modifier.fillMaxSize(),
         state = state,
-        // Mango: the neighbouring page is built while idle, not in the middle of the swipe (that was the lag)
-        beyondViewportPageCount = 1,
         verticalAlignment = Alignment.Top,
     ) { page ->
-        // Mango: around the SETTLED page, so nothing new is composed half-way through a swipe
-        if (page !in ((state.settledPage - 1)..(state.settledPage + 1))) {
+        // Mango: same as v1.15.9 (a far jump loads the target page at once, no blank page)
+        if (page !in ((state.currentPage - 1)..(state.currentPage + 1))) {
             // To make sure only one offscreen page is being composed
             return@HorizontalPager
         }

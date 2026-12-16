@@ -189,8 +189,6 @@ fun FloatingTabBar(
                             )
                             if (bounds[index] != rect) bounds[index] = rect
                         }
-                        // The ripple stays inside a full pill
-                        .clip(RoundedCornerShape(50))
                         // Mango: shape and colour are drawn here, in the draw phase, so following the
                         // finger while swiping does not recompose the chips on every frame.
                         .drawBehind {
@@ -219,6 +217,8 @@ fun FloatingTabBar(
                                 color = lerp(idleColor, selectedColor, p),
                             )
                         }
+                        // Clip only the ripple (after the background was drawn, so the shape is not cut)
+                        .clip(RoundedCornerShape(InnerCorner))
                         .clickable { onTabClick(index) }
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
