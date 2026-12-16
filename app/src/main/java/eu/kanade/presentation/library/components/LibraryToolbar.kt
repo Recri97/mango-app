@@ -9,7 +9,6 @@ import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import kotlinx.coroutines.flow.first
@@ -81,6 +80,7 @@ import eu.kanade.presentation.components.toolbarButtonContentColor
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
@@ -244,30 +244,21 @@ private fun LibraryRegularToolbar(
                         Text(
                             text = title.text,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, // Mango
+                            fontSize = 26.sp, // Mango: bigger title
                             maxLines = 1,
                             modifier = Modifier.weight(1f, false),
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (title.numberOfManga != null) {
-                            // Mango: count badge from LibraryM3E.kt
-                            Box(
-                                modifier = Modifier
-                                    .padding(start = 10.dp)
-                                    .height(28.dp)
-                                    .background(
-                                        MaterialTheme.colorScheme.secondaryContainer,
-                                        androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                                    )
-                                    .padding(horizontal = 10.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = "${title.numberOfManga}",
-                                    fontSize = 13.sp,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                )
-                            }
+                            Pill(
+                                text = "${title.numberOfManga}",
+                                // Same background as the toolbar buttons
+                                color = toolbarButtonColor(),
+                                // Same colour as the button icons, so the number is as easy to see
+                                contentColor = toolbarButtonContentColor(),
+                                fontSize = 14.sp,
+                                border = floatingBorder(),
+                            )
                         }
                     }
                     // The search segment grows to the left until it covers the whole title area.

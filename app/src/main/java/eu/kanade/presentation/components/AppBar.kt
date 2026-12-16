@@ -257,6 +257,7 @@ fun AppBarTitle(
             Text(
                 text = it,
                 fontWeight = FontWeight.Bold, // Mango: same weight as the Settings title
+                fontSize = 26.sp, // Mango: bigger title
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

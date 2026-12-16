@@ -3,14 +3,12 @@ package eu.kanade.presentation.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,10 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -53,7 +53,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -177,7 +176,7 @@ fun FloatingTabBar(
                 Box(
                     modifier = Modifier
                         .then(if (fixedWidth) Modifier.weight(1f) else Modifier)
-                        .height(chipHeight)
+                        .height(chipHeight - 4.dp) // Mango: slightly smaller, still centred in the 56dp row
                         .widthIn(min = minChipWidth)
                         .onGloballyPositioned {
                             val position = it.positionInParent()
@@ -233,7 +232,7 @@ fun FloatingTabBar(
                                 text = item.title,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleSmall,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
                                 fontWeight = FontWeight.Medium,
                                 // Equal-width chips: the title gives way, so the count is never squeezed to nothing
                                 modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
@@ -260,7 +259,7 @@ fun FloatingTabBar(
     }
 }
 
-/** Count on its own rounded background (LibraryM3E.kt): inverted on the selected chip. */
+/** Count on its own pill-shaped background (as in v1.15.9): inverted on the selected chip. */
 @Composable
 private fun TabBadge(count: Int, selected: Boolean) {
     val colors = MaterialTheme.colorScheme
@@ -272,21 +271,17 @@ private fun TabBadge(count: Int, selected: Boolean) {
         targetValue = if (selected) colors.primary else colors.onSecondaryContainer,
         label = "tabBadgeContent",
     )
-    Box(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 22.dp)
-            .height(20.dp)
-            .background(background, RoundedCornerShape(8.dp))
-            .padding(horizontal = 6.dp),
-        contentAlignment = Alignment.Center,
+    Surface(
+        shape = CircleShape,
+        color = background,
+        contentColor = content,
     ) {
         Text(
             text = "$count",
-            color = content,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             softWrap = false,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
         )
     }
 }

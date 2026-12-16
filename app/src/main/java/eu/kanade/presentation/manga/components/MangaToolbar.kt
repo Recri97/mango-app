@@ -207,7 +207,7 @@ fun MangaToolbar(
     val isSearching = searchQuery != null
     BackHandler(enabled = isSearching) { onSearchQueryChange(null) }
     val fadeColor = toolbarFadeColor()
-    val titleStyle = MaterialTheme.typography.titleLarge
+    val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 26.sp) // Mango: bigger title
     var downloadExpanded by remember { mutableStateOf(false) }
 
     Row(
