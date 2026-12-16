@@ -29,7 +29,8 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.asFrameworkPaint
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Path
@@ -585,14 +586,18 @@ fun Modifier.softShadow(
     offsetY: Dp = 10.dp,
 ): Modifier = drawBehind {
     drawIntoCanvas { canvas ->
-        val paint = androidx.compose.ui.graphics.Paint().apply {
-            asFrameworkPaint().apply {
-                isAntiAlias = true
-                this.color = android.graphics.Color.TRANSPARENT
-                setShadowLayer(blur.toPx(), 0f, offsetY.toPx(), color.toArgb())
-            }
+        val paint = android.graphics.Paint().apply {
+            isAntiAlias = true
+            this.color = android.graphics.Color.TRANSPARENT
+            setShadowLayer(blur.toPx(), 0f, offsetY.toPx(), color.toArgb())
         }
-        canvas.drawOutline(shape.createOutline(size, layoutDirection, this), paint)
+        val path = androidx.compose.ui.graphics.Path()
+        when (val outline = shape.createOutline(size, layoutDirection, this)) {
+            is androidx.compose.ui.graphics.Outline.Rectangle -> path.addRect(outline.rect)
+            is androidx.compose.ui.graphics.Outline.Rounded -> path.addRoundRect(outline.roundRect)
+            is androidx.compose.ui.graphics.Outline.Generic -> path.addPath(outline.path)
+        }
+        canvas.nativeCanvas.drawPath(path.asAndroidPath(), paint)
     }
 }
 
