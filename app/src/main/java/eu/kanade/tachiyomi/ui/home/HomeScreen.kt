@@ -43,7 +43,7 @@ import cafe.adriel.voyager.navigator.tab.TabNavigator
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.presentation.components.topBarScrim
+import eu.kanade.presentation.components.statusBarScrim
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
@@ -174,7 +174,8 @@ object HomeScreen : Screen() {
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
                                 .windowInsetsTopHeight(WindowInsets.statusBars)
-                                .topBarScrim(MaterialTheme.colorScheme.surface),
+                                // Mango: no soft tail here, the tail was drawn over the title and the buttons and dimmed them
+                                .statusBarScrim(MaterialTheme.colorScheme.surface),
                         )
 
                         // Floating pill navigation bar, drawn over the content.

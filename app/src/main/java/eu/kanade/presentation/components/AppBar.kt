@@ -169,8 +169,14 @@ fun AppBar(
     val fade = toolbarFadeColor()
     // Transparent bar with a soft gradient behind it (unless a colour was asked for explicitly).
     val barColor = backgroundColor ?: Color.Transparent
+    // Mango: the soft tail under the bar only shows once the content scrolled under it
+    val tailProgress = rememberScrollFade(scrollBehavior)
     Column(
-        modifier = if (backgroundColor == null && LocalToolbarGradient.current) modifier.topBarGradient(fade) else modifier,
+        modifier = if (backgroundColor == null && LocalToolbarGradient.current) {
+            modifier.topBarGradient(fade, tailProgress = tailProgress)
+        } else {
+            modifier
+        },
     ) {
         TopAppBar(
             navigationIcon = {
