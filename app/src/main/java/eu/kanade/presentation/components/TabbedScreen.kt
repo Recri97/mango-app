@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -104,6 +105,9 @@ fun TabbedScreen(
         var tabsHeightPx by remember { mutableIntStateOf(0) }
         val tabsHeight = with(density) { tabsHeightPx.toDp() }
         val toolbarHeight = contentPadding.calculateTopPadding()
+        // Mango: one scroll counter per tab, so the scrim tail only shows after scrolling
+        val scrollFades = remember(tabs.size) { List(tabs.size) { ScrollFadeTracker() } }
+        val fadeDistance = rememberScrollFadeDistance()
 
         Box(
             modifier = Modifier.padding(
@@ -116,19 +120,22 @@ fun TabbedScreen(
                 state = state,
                 verticalAlignment = Alignment.Top,
             ) { page ->
-                tabs[page].content(
-                    PaddingValues(
-                        top = toolbarHeight + tabsHeight,
-                        bottom = contentPadding.calculateBottomPadding(),
-                    ),
-                    snackbarHostState,
-                )
+                Box(Modifier.fillMaxSize().nestedScroll(scrollFades[page].connection)) { // Mango
+                    tabs[page].content(
+                        PaddingValues(
+                            top = toolbarHeight + tabsHeight,
+                            bottom = contentPadding.calculateBottomPadding(),
+                        ),
+                        snackbarHostState,
+                    )
+                }
             }
 
             TopBarsScrim(
                 height = toolbarHeight + tabsHeight,
                 modifier = Modifier.align(Alignment.TopCenter),
                 solidHeight = toolbarHeight, // Mango
+                tailProgress = { scrollFades.getOrNull(state.currentPage)?.progress(fadeDistance) ?: 1f }, // Mango
             )
 
             // Fixed width floating bar: the tabs share the full width equally

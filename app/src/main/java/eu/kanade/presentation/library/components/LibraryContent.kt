@@ -77,7 +77,7 @@ fun LibraryContent(
         val scope = rememberCoroutineScope()
         // Room for the floating navigation bar that overlays the bottom of the screen.
         val floatingNavPadding = if (isTabletUi()) 0.dp else 8.dp
-        var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
+        var isRefreshing by remember(pagerState.settledPage) { mutableStateOf(false) } // Mango: settledPage, no recomposition mid-swipe
 
         if (showTabs) {
             LaunchedEffect(categories) {
@@ -166,8 +166,10 @@ fun LibraryContent(
             }
         }
 
-        LaunchedEffect(pagerState.currentPage) {
-            onChangeCurrentPage(pagerState.currentPage)
+        // Mango: report the page once the swipe settled; reporting at the half-way point made the whole screen
+        // recompose in the middle of the gesture
+        LaunchedEffect(pagerState.settledPage) {
+            onChangeCurrentPage(pagerState.settledPage)
         }
     }
 }

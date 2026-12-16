@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.browse.source.browse
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Favorite
@@ -16,14 +17,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import cafe.adriel.voyager.core.model.rememberScreenModel
@@ -44,6 +49,7 @@ import eu.kanade.presentation.components.FloatingTabItem
 import eu.kanade.presentation.components.LocalToolbarGradient
 import eu.kanade.presentation.components.toolbarFadeColor
 import eu.kanade.presentation.components.topBarScrim
+import eu.kanade.presentation.components.rememberScrollFade
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.presentation.more.settings.screen.SettingsEhScreen
 import eu.kanade.presentation.util.AssistContentScreen
@@ -180,14 +186,19 @@ data class BrowseSourceScreen(
         // KMK <--
 
         Scaffold(
-            topBar = {
+            topBar = { scrollBehavior ->
                 // One gradient over the toolbar and the chips row, the list scrolls under it
                 CompositionLocalProvider(LocalToolbarGradient provides false) {
+                // Mango: solid behind the toolbar, the soft tail only shows after scrolling
+                val tailProgress = rememberScrollFade(scrollBehavior)
+                var toolbarHeightPx by remember { mutableIntStateOf(0) }
+                val toolbarHeight = with(LocalDensity.current) { toolbarHeightPx.toDp() }
                 Column(
                     modifier = Modifier
-                        .topBarScrim(toolbarFadeColor())
+                        .topBarScrim(toolbarFadeColor(), solidHeight = toolbarHeight, tailProgress = tailProgress)
                         .pointerInput(Unit) {},
                 ) {
+                    Box(Modifier.onSizeChanged { toolbarHeightPx = it.height }) { // Mango
                     // KMK -->
                     if (bulkFavoriteState.selectionMode) {
                         BulkSelectionToolbar(
@@ -241,6 +252,7 @@ data class BrowseSourceScreen(
                             // KMK <--
                         )
                     }
+                    } // Mango: end of the toolbar Box
 
                     // Floating bar like the library categories: Popular, Latest, Filter and the saved searches
                     val chips = buildList {

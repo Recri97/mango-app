@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -143,104 +144,141 @@ fun FloatingTabBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEachIndexed { index, item ->
-                val selected = index == selectedIndex
-                val fullRadius = chipHeight / 2
-                val idleColor = colors.surfaceContainerHighest
-                val idleContent = colors.onSurface
-                val animatedStart by animateDpAsState(
-                    targetValue = if (selected || index == 0) fullRadius else InnerCorner,
-                    animationSpec = tween(250),
-                    label = "chipStartRadius",
+                // Mango: one composable per chip. While swiping, only the two chips next to the finger
+                // recompose; before, the whole row recomposed on every frame and made the swipe lag.
+                FloatingChip(
+                    item = item,
+                    index = index,
+                    lastIndex = items.lastIndex,
+                    selected = index == selectedIndex,
+                    fixedWidth = fixedWidth,
+                    chipHeight = chipHeight,
+                    minChipWidth = minChipWidth,
+                    badgeBackground = badgeBackground,
+                    selectionPosition = selectionPosition,
+                    onClick = { onTabClick(index) },
+                    onBounds = { rect -> if (bounds[index] != rect) bounds[index] = rect },
+                    modifier = if (fixedWidth) Modifier.weight(1f) else Modifier,
                 )
-                val animatedEnd by animateDpAsState(
-                    targetValue = if (selected || index == items.lastIndex) fullRadius else InnerCorner,
-                    animationSpec = tween(250),
-                    label = "chipEndRadius",
+            }
+        }
+    }
+}
+
+@Composable
+private fun FloatingChip(
+    item: FloatingTabItem,
+    index: Int,
+    lastIndex: Int,
+    selected: Boolean,
+    fixedWidth: Boolean,
+    chipHeight: Dp,
+    minChipWidth: Dp,
+    badgeBackground: Boolean,
+    selectionPosition: (() -> Float)?,
+    onClick: () -> Unit,
+    onBounds: (Rect) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val selectedColor = colors.primary
+    val fullRadius = chipHeight / 2
+    val idleColor = colors.surfaceContainerHighest
+    val idleContent = colors.onSurface
+    val animatedStart by animateDpAsState(
+        targetValue = if (selected || index == 0) fullRadius else InnerCorner,
+        animationSpec = tween(250),
+        label = "chipStartRadius",
+    )
+    val animatedEnd by animateDpAsState(
+        targetValue = if (selected || index == lastIndex) fullRadius else InnerCorner,
+        animationSpec = tween(250),
+        label = "chipEndRadius",
+    )
+    val animatedBackground by animateColorAsState(
+        targetValue = if (selected) selectedColor else idleColor,
+        label = "chipBackground",
+    )
+    val animatedContent by animateColorAsState(
+        targetValue = if (selected) colors.onPrimary else idleContent,
+        label = "chipContent",
+    )
+    // 0..1: how much this chip is "the selected one" right now (follows the finger).
+    // derivedStateOf: chips further than one page away keep 0 and are not recomposed at all.
+    val liveState = remember(selectionPosition, index) {
+        selectionPosition?.let { position ->
+            derivedStateOf { (1f - abs(position() - index)).coerceIn(0f, 1f) }
+        }
+    }
+    val live = liveState?.value
+    val startRadius = if (live != null) {
+        lerp(if (index == 0) fullRadius else InnerCorner, fullRadius, live)
+    } else {
+        animatedStart
+    }
+    val endRadius = if (live != null) {
+        lerp(if (index == lastIndex) fullRadius else InnerCorner, fullRadius, live)
+    } else {
+        animatedEnd
+    }
+    val background = if (live != null) lerp(idleColor, selectedColor, live) else animatedBackground
+    val content = if (live != null) lerp(idleContent, colors.onPrimary, live) else animatedContent
+
+    Box(
+        modifier = modifier
+            .height(chipHeight)
+            .widthIn(min = minChipWidth)
+            .onGloballyPositioned {
+                val position = it.positionInParent()
+                onBounds(
+                    Rect(
+                        left = position.x,
+                        top = position.y,
+                        right = position.x + it.size.width,
+                        bottom = position.y + it.size.height,
+                    ),
                 )
-                val animatedBackground by animateColorAsState(
-                    targetValue = if (selected) selectedColor else idleColor,
-                    label = "chipBackground",
-                )
-                val animatedContent by animateColorAsState(
-                    targetValue = if (selected) colors.onPrimary else idleContent,
-                    label = "chipContent",
-                )
-                // 0..1: how much this chip is "the selected one" right now (follows the finger)
-                val live = selectionPosition?.let { (1f - abs(it() - index)).coerceIn(0f, 1f) }
-                val startRadius = if (live != null) {
-                    lerp(if (index == 0) fullRadius else InnerCorner, fullRadius, live)
-                } else {
-                    animatedStart
+            }
+            .clip(
+                RoundedCornerShape(
+                    topStart = startRadius,
+                    topEnd = endRadius,
+                    bottomEnd = endRadius,
+                    bottomStart = startRadius,
+                ),
+            )
+            .background(background)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides content) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                item.icon?.let {
+                    Icon(imageVector = it, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
                 }
-                val endRadius = if (live != null) {
-                    lerp(if (index == items.lastIndex) fullRadius else InnerCorner, fullRadius, live)
-                } else {
-                    animatedEnd
-                }
-                val background = if (live != null) lerp(idleColor, selectedColor, live) else animatedBackground
-                val content = if (live != null) {
-                    lerp(idleContent, colors.onPrimary, live)
-                } else {
-                    animatedContent
-                }
-                Box(
-                    modifier = Modifier
-                        .then(if (fixedWidth) Modifier.weight(1f) else Modifier)
-                        .height(chipHeight)
-                        .widthIn(min = minChipWidth)
-                        .onGloballyPositioned {
-                            val position = it.positionInParent()
-                            val rect = Rect(
-                                left = position.x,
-                                top = position.y,
-                                right = position.x + it.size.width,
-                                bottom = position.y + it.size.height,
-                            )
-                            if (bounds[index] != rect) bounds[index] = rect
-                        }
-                        .clip(
-                            RoundedCornerShape(
-                                topStart = startRadius,
-                                topEnd = endRadius,
-                                bottomEnd = endRadius,
-                                bottomStart = startRadius,
-                            ),
+                Text(
+                    text = item.title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    // Equal-width chips: the title gives way, so the count is never squeezed to nothing
+                    modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
+                )
+                item.badge?.let {
+                    Spacer(Modifier.width(8.dp))
+                    if (badgeBackground) {
+                        TabBadge(count = it, selected = selected)
+                    } else {
+                        Text(
+                            text = "$it",
+                            maxLines = 1,
+                            softWrap = false,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Medium,
                         )
-                        .background(background)
-                        .clickable { onTabClick(index) }
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CompositionLocalProvider(LocalContentColor provides content) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            item.icon?.let {
-                                Icon(imageVector = it, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(8.dp))
-                            }
-                            Text(
-                                text = item.title,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Medium,
-                                // Equal-width chips: the title gives way, so the count is never squeezed to nothing
-                                modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
-                            )
-                            item.badge?.let {
-                                Spacer(Modifier.width(8.dp))
-                                if (badgeBackground) {
-                                    TabBadge(count = it, selected = selected)
-                                } else {
-                                    Text(
-                                        text = "$it",
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Medium,
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
             }
