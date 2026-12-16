@@ -639,12 +639,19 @@ val LocalToolbarGradient = compositionLocalOf { true }
  * @param height height of the toolbar plus the tab row
  */
 @Composable
-fun TopBarsScrim(height: Dp, modifier: Modifier = Modifier) {
+fun TopBarsScrim(
+    height: Dp,
+    modifier: Modifier = Modifier,
+    // Mango: the part that stays fully opaque (status bar + toolbar). Default: the whole bar.
+    solidHeight: Dp = height,
+    // Mango: 0..1, how visible the soft tail below the bar is (0 = not scrolled yet)
+    tailProgress: () -> Float = { 1f },
+) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .topBarScrim(toolbarFadeColor()),
+            .topBarScrim(toolbarFadeColor(), solidHeight, tailProgress),
     )
 }
 

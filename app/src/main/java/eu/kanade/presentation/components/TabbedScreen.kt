@@ -125,7 +125,11 @@ fun TabbedScreen(
                 )
             }
 
-            TopBarsScrim(height = toolbarHeight + tabsHeight, modifier = Modifier.align(Alignment.TopCenter))
+            TopBarsScrim(
+                height = toolbarHeight + tabsHeight,
+                modifier = Modifier.align(Alignment.TopCenter),
+                solidHeight = toolbarHeight, // Mango
+            )
 
             // Fixed width floating bar: the tabs share the full width equally
             FloatingTabBar(

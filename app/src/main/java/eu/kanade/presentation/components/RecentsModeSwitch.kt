@@ -60,7 +60,11 @@ fun RecentsFloatingTabs(
                 bottom = contentPadding.calculateBottomPadding(),
             ),
         )
-        TopBarsScrim(height = toolbarHeight + host.tabsHeight, modifier = Modifier.align(Alignment.TopCenter))
+        TopBarsScrim(
+            height = toolbarHeight + host.tabsHeight,
+            modifier = Modifier.align(Alignment.TopCenter),
+            solidHeight = toolbarHeight, // Mango
+        )
     }
 }
 // Mango <--

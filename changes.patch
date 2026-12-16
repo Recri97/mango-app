@@ -1,0 +1,295 @@
+diff --git a/app/src/main/java/eu/kanade/presentation/components/RecentsModeSwitch.kt b/app/src/main/java/eu/kanade/presentation/components/RecentsModeSwitch.kt
+--- a/app/src/main/java/eu/kanade/presentation/components/RecentsModeSwitch.kt	2026-12-16 04:59:07.478720040 +0000
++++ b/app/src/main/java/eu/kanade/presentation/components/RecentsModeSwitch.kt	2026-12-16 04:59:07.569675637 +0000
+@@ -60,7 +60,11 @@
+                 bottom = contentPadding.calculateBottomPadding(),
+             ),
+         )
+-        TopBarsScrim(height = toolbarHeight + host.tabsHeight, modifier = Modifier.align(Alignment.TopCenter))
++        TopBarsScrim(
++            height = toolbarHeight + host.tabsHeight,
++            modifier = Modifier.align(Alignment.TopCenter),
++            solidHeight = toolbarHeight, // Mango
++        )
+     }
+ }
+ // Mango <--
+diff --git a/app/src/main/java/eu/kanade/presentation/components/RevealDropdownMenu.kt b/app/src/main/java/eu/kanade/presentation/components/RevealDropdownMenu.kt
+--- a/app/src/main/java/eu/kanade/presentation/components/RevealDropdownMenu.kt	2026-12-16 04:59:07.478729936 +0000
++++ b/app/src/main/java/eu/kanade/presentation/components/RevealDropdownMenu.kt	2026-12-16 04:59:07.569376918 +0000
+@@ -639,12 +639,19 @@
+  * @param height height of the toolbar plus the tab row
+  */
+ @Composable
+-fun TopBarsScrim(height: Dp, modifier: Modifier = Modifier) {
++fun TopBarsScrim(
++    height: Dp,
++    modifier: Modifier = Modifier,
++    // Mango: the part that stays fully opaque (status bar + toolbar). Default: the whole bar.
++    solidHeight: Dp = height,
++    // Mango: 0..1, how visible the soft tail below the bar is (0 = not scrolled yet)
++    tailProgress: () -> Float = { 1f },
++) {
+     Box(
+         modifier = modifier
+             .fillMaxWidth()
+             .height(height)
+-            .topBarScrim(toolbarFadeColor()),
++            .topBarScrim(toolbarFadeColor(), solidHeight, tailProgress),
+     )
+ }
+ 
+diff --git a/app/src/main/java/eu/kanade/presentation/components/StatusBarScrim.kt b/app/src/main/java/eu/kanade/presentation/components/StatusBarScrim.kt
+--- a/app/src/main/java/eu/kanade/presentation/components/StatusBarScrim.kt	2026-12-16 04:59:07.478798754 +0000
++++ b/app/src/main/java/eu/kanade/presentation/components/StatusBarScrim.kt	2026-12-16 04:59:07.569201705 +0000
+@@ -2,9 +2,11 @@
+ 
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.drawBehind
++import androidx.compose.ui.geometry.Offset
+ import androidx.compose.ui.geometry.Size
+ import androidx.compose.ui.graphics.Brush
+ import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.unit.dp
+ 
+ /**
+@@ -40,13 +42,60 @@
+ }
+ 
+ /**
+- * Scrim for a whole top bar: strong over this element (status bar, toolbar, chips), then a 56dp
+- * soft tail below it. Draws behind the content.
++ * Scrim for a whole top bar. Draws behind the content.
++ *
++ * Without [solidHeight]: the old gradient (strong over this element, then a 56dp soft tail).
++ *
++ * With [solidHeight] (Mango, from LibraryM3E.kt):
++ * - the first [solidHeight] (status bar + toolbar) is fully opaque, so covers never show through
++ *   the title and the buttons;
++ * - the rest of the element (the chips) is slightly see-through (94% -> 84%);
++ * - the 56dp tail below it is scaled by [tailProgress] (0..1), so at the start position, before
++ *   scrolling, nothing covers the first row of covers.
+  */
+-fun Modifier.topBarScrim(color: Color): Modifier = drawBehind {
+-    val total = size.height + StatusBarScrim.TAIL.toPx()
+-    drawRect(
+-        brush = StatusBarScrim.brush(color, size.height, total),
+-        size = Size(size.width, total),
+-    )
++fun Modifier.topBarScrim(
++    color: Color,
++    solidHeight: Dp? = null,
++    tailProgress: () -> Float = { 1f },
++): Modifier = if (solidHeight == null) {
++    drawBehind {
++        val total = size.height + StatusBarScrim.TAIL.toPx()
++        drawRect(
++            brush = StatusBarScrim.brush(color, size.height, total),
++            size = Size(size.width, total),
++        )
++    }
++} else {
++    drawBehind {
++        val h = size.height
++        val w = size.width
++        val solid = solidHeight.toPx().coerceIn(0f, h)
++        val base = color.alpha
++        drawRect(color, size = Size(w, solid))
++        if (solid < h) {
++            drawRect(
++                brush = Brush.verticalGradient(
++                    listOf(color.copy(alpha = base * 0.94f), color.copy(alpha = base * 0.84f)),
++                    startY = solid,
++                    endY = h,
++                ),
++                topLeft = Offset(0f, solid),
++                size = Size(w, h - solid),
++            )
++        }
++        val progress = tailProgress().coerceIn(0f, 1f)
++        if (progress > 0f) {
++            val tail = StatusBarScrim.TAIL.toPx()
++            val start = if (solid < h) 0.84f else 1f
++            drawRect(
++                brush = Brush.verticalGradient(
++                    listOf(color.copy(alpha = base * start * progress), Color.Transparent),
++                    startY = h,
++                    endY = h + tail,
++                ),
++                topLeft = Offset(0f, h),
++                size = Size(w, tail),
++            )
++        }
++    }
+ }
+diff --git a/app/src/main/java/eu/kanade/presentation/components/TabbedScreen.kt b/app/src/main/java/eu/kanade/presentation/components/TabbedScreen.kt
+--- a/app/src/main/java/eu/kanade/presentation/components/TabbedScreen.kt	2026-12-16 04:59:07.478817477 +0000
++++ b/app/src/main/java/eu/kanade/presentation/components/TabbedScreen.kt	2026-12-16 04:59:07.569560010 +0000
+@@ -125,7 +125,11 @@
+                 )
+             }
+ 
+-            TopBarsScrim(height = toolbarHeight + tabsHeight, modifier = Modifier.align(Alignment.TopCenter))
++            TopBarsScrim(
++                height = toolbarHeight + tabsHeight,
++                modifier = Modifier.align(Alignment.TopCenter),
++                solidHeight = toolbarHeight, // Mango
++            )
+ 
+             // Fixed width floating bar: the tabs share the full width equally
+             FloatingTabBar(
+diff --git a/app/src/main/java/eu/kanade/presentation/library/components/LibraryContent.kt b/app/src/main/java/eu/kanade/presentation/library/components/LibraryContent.kt
+--- a/app/src/main/java/eu/kanade/presentation/library/components/LibraryContent.kt	2026-12-16 04:59:07.479162203 +0000
++++ b/app/src/main/java/eu/kanade/presentation/library/components/LibraryContent.kt	2026-12-16 04:59:07.570130849 +0000
+@@ -9,6 +9,7 @@
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableFloatStateOf
+ import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.remember
+@@ -62,6 +63,8 @@
+     val showTabs = showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)
+     val tabsHeight = if (showTabs) with(density) { tabsHeightPx.toDp() } else 0.dp
+     val toolbarHeight = contentPadding.calculateTopPadding()
++    // Mango: 0 at the start position, 1 once the grid scrolled a little (drives the scrim tail)
++    val scrollFade = remember { mutableFloatStateOf(0f) }
+ 
+     Box(
+         modifier = Modifier.padding(
+@@ -110,6 +113,7 @@
+         ) {
+             LibraryPager(
+                 state = pagerState,
++                scrollFade = scrollFade, // Mango
+                 contentPadding = PaddingValues(
+                     top = toolbarHeight + tabsHeight,
+                     bottom = contentPadding.calculateBottomPadding() + floatingNavPadding,
+@@ -135,7 +139,12 @@
+         }
+ 
+         // One gradient over the toolbar and the tab row, the content shows through below it.
+-        TopBarsScrim(height = toolbarHeight + tabsHeight, modifier = Modifier.align(Alignment.TopCenter))
++        TopBarsScrim(
++            height = toolbarHeight + tabsHeight,
++            modifier = Modifier.align(Alignment.TopCenter),
++            solidHeight = toolbarHeight, // Mango: title and buttons never show covers through
++            tailProgress = { scrollFade.floatValue }, // Mango: no gradient over the first row before scrolling
++        )
+ 
+         if (showTabs) {
+             Box(
+diff --git a/app/src/main/java/eu/kanade/presentation/library/components/LibraryPager.kt b/app/src/main/java/eu/kanade/presentation/library/components/LibraryPager.kt
+--- a/app/src/main/java/eu/kanade/presentation/library/components/LibraryPager.kt	2026-12-16 04:59:07.479198718 +0000
++++ b/app/src/main/java/eu/kanade/presentation/library/components/LibraryPager.kt	2026-12-16 04:59:07.570905908 +0000
+@@ -14,6 +14,7 @@
+ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
++import androidx.compose.runtime.MutableFloatState
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.runtime.remember
+@@ -21,6 +22,7 @@
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalConfiguration
++import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.unit.dp
+ import eu.kanade.core.preference.PreferenceMutableState
+ import eu.kanade.tachiyomi.ui.library.LibraryItem
+@@ -34,6 +36,8 @@
+ @Composable
+ fun LibraryPager(
+     state: PagerState,
++    // Mango: receives 0..1 scroll progress of the current page (see TopBarsScrim)
++    scrollFade: MutableFloatState? = null,
+     contentPadding: PaddingValues,
+     hasActiveFilters: Boolean,
+     selection: Set<Long>,
+@@ -84,6 +88,22 @@
+         val gridState = gridStates.getOrPut(page) { LazyGridState() }
+         val listState = listStates.getOrPut(page) { LazyListState() }
+         val items = getItemsForCategory(category)
++        val displayMode by getDisplayMode(page)
++
++        // Mango: report how far the current page is scrolled, over the height of the scrim tail
++        if (scrollFade != null && page == state.currentPage) {
++            val tailPx = with(LocalDensity.current) { 56.dp.toPx() }
++            val isEmpty = items.isEmpty()
++            LaunchedEffect(gridState, listState, displayMode, isEmpty, tailPx) {
++                snapshotFlow {
++                    when {
++                        isEmpty -> 0f
++                        displayMode == LibraryDisplayMode.List -> listState.scrollFadeProgress(tailPx)
++                        else -> gridState.scrollFadeProgress(tailPx)
++                    }
++                }.collect { scrollFade.floatValue = it }
++            }
++        }
+ 
+         if (items.isEmpty()) {
+             LibraryPagerEmptyScreen(
+@@ -95,7 +115,6 @@
+             return@HorizontalPager
+         }
+ 
+-        val displayMode by getDisplayMode(page)
+         val columns by if (displayMode != LibraryDisplayMode.List) {
+             val configuration = LocalConfiguration.current
+             val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+@@ -207,3 +226,9 @@
+         )
+     }
+ }
++
++private fun LazyGridState.scrollFadeProgress(distancePx: Float): Float =
++    if (firstVisibleItemIndex > 0) 1f else (firstVisibleItemScrollOffset / distancePx).coerceIn(0f, 1f)
++
++private fun LazyListState.scrollFadeProgress(distancePx: Float): Float =
++    if (firstVisibleItemIndex > 0) 1f else (firstVisibleItemScrollOffset / distancePx).coerceIn(0f, 1f)
+diff --git a/app/src/main/java/eu/kanade/tachiyomi/ui/home/FloatingNavBar.kt b/app/src/main/java/eu/kanade/tachiyomi/ui/home/FloatingNavBar.kt
+--- a/app/src/main/java/eu/kanade/tachiyomi/ui/home/FloatingNavBar.kt	2026-12-16 04:59:07.486704344 +0000
++++ b/app/src/main/java/eu/kanade/tachiyomi/ui/home/FloatingNavBar.kt	2026-12-16 04:59:07.571409493 +0000
+@@ -156,7 +156,7 @@
+             .fillMaxWidth()
+             // Mango: no gradient behind the bar any more (the bar has its own shadow)
+             .navigationBarsPadding()
+-            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 24.dp),
++            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 20.dp),
+         contentAlignment = Alignment.Center,
+     ) {
+         Box(
+@@ -182,9 +182,9 @@
+                 modifier = Modifier
+                     // At large display sizes the tabs no longer fit: the bar scrolls sideways
+                     .horizontalScroll(navScroll)
+-                    // Mango: lower bar (was min 62dp, items 48dp)
+-                    .heightIn(min = 68.dp)
+-                    .padding(horizontal = 10.dp, vertical = 8.dp)
++                    // Mango: lower bar (was min 62dp, items 48dp; now 56dp pill, 44dp items)
++                    .heightIn(min = 56.dp)
++                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                     .drawBehind {
+                         val count = entries.size
+                         if (count == 0 || bounds.isEmpty()) return@drawBehind
+@@ -247,7 +247,7 @@
+ 
+     Box(
+         modifier = modifier
+-            .height(52.dp)
++            .height(44.dp)
+             .clickable(
+                 interactionSource = interactionSource,
+                 indication = null,
+@@ -272,7 +272,7 @@
+                     painter = entry.icon,
+                     contentDescription = null,
+                     tint = contentColor,
+-                    modifier = Modifier.size(25.dp),
++                    modifier = Modifier.size(23.dp),
+                 )
+             }
+             AnimatedVisibility(

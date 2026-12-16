@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.tachiyomi.ui.library.LibraryItem
@@ -34,6 +36,8 @@ import tachiyomi.presentation.core.util.plus
 @Composable
 fun LibraryPager(
     state: PagerState,
+    // Mango: receives 0..1 scroll progress of the current page (see TopBarsScrim)
+    scrollFade: MutableFloatState? = null,
     contentPadding: PaddingValues,
     hasActiveFilters: Boolean,
     selection: Set<Long>,
@@ -84,6 +88,22 @@ fun LibraryPager(
         val gridState = gridStates.getOrPut(page) { LazyGridState() }
         val listState = listStates.getOrPut(page) { LazyListState() }
         val items = getItemsForCategory(category)
+        val displayMode by getDisplayMode(page)
+
+        // Mango: report how far the current page is scrolled, over the height of the scrim tail
+        if (scrollFade != null && page == state.currentPage) {
+            val tailPx = with(LocalDensity.current) { 56.dp.toPx() }
+            val isEmpty = items.isEmpty()
+            LaunchedEffect(gridState, listState, displayMode, isEmpty, tailPx) {
+                snapshotFlow {
+                    when {
+                        isEmpty -> 0f
+                        displayMode == LibraryDisplayMode.List -> listState.scrollFadeProgress(tailPx)
+                        else -> gridState.scrollFadeProgress(tailPx)
+                    }
+                }.collect { scrollFade.floatValue = it }
+            }
+        }
 
         if (items.isEmpty()) {
             LibraryPagerEmptyScreen(
@@ -95,7 +115,6 @@ fun LibraryPager(
             return@HorizontalPager
         }
 
-        val displayMode by getDisplayMode(page)
         val columns by if (displayMode != LibraryDisplayMode.List) {
             val configuration = LocalConfiguration.current
             val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -207,3 +226,9 @@ private fun LibraryPagerEmptyScreen(
         )
     }
 }
+
+private fun LazyGridState.scrollFadeProgress(distancePx: Float): Float =
+    if (firstVisibleItemIndex > 0) 1f else (firstVisibleItemScrollOffset / distancePx).coerceIn(0f, 1f)
+
+private fun LazyListState.scrollFadeProgress(distancePx: Float): Float =
+    if (firstVisibleItemIndex > 0) 1f else (firstVisibleItemScrollOffset / distancePx).coerceIn(0f, 1f)

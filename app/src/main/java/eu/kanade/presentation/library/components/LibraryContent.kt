@@ -9,6 +9,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +63,8 @@ fun LibraryContent(
     val showTabs = showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)
     val tabsHeight = if (showTabs) with(density) { tabsHeightPx.toDp() } else 0.dp
     val toolbarHeight = contentPadding.calculateTopPadding()
+    // Mango: 0 at the start position, 1 once the grid scrolled a little (drives the scrim tail)
+    val scrollFade = remember { mutableFloatStateOf(0f) }
 
     Box(
         modifier = Modifier.padding(
@@ -110,6 +113,7 @@ fun LibraryContent(
         ) {
             LibraryPager(
                 state = pagerState,
+                scrollFade = scrollFade, // Mango
                 contentPadding = PaddingValues(
                     top = toolbarHeight + tabsHeight,
                     bottom = contentPadding.calculateBottomPadding() + floatingNavPadding,
@@ -135,7 +139,12 @@ fun LibraryContent(
         }
 
         // One gradient over the toolbar and the tab row, the content shows through below it.
-        TopBarsScrim(height = toolbarHeight + tabsHeight, modifier = Modifier.align(Alignment.TopCenter))
+        TopBarsScrim(
+            height = toolbarHeight + tabsHeight,
+            modifier = Modifier.align(Alignment.TopCenter),
+            solidHeight = toolbarHeight, // Mango: title and buttons never show covers through
+            tailProgress = { scrollFade.floatValue }, // Mango: no gradient over the first row before scrolling
+        )
 
         if (showTabs) {
             Box(
