@@ -35,13 +35,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -50,9 +54,9 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -210,19 +214,48 @@ private fun FloatingChip(
             derivedStateOf { (1f - abs(position() - index)).coerceIn(0f, 1f) }
         }
     }
-    val live = liveState?.value
-    val startRadius = if (live != null) {
-        lerp(if (index == 0) fullRadius else InnerCorner, fullRadius, live)
+    // Mango: text colour changes once, when the selected page changes. The shape and colour of the background
+    // follow the finger in the DRAW phase (like the sliding pill of v1.15.9): no recomposition, no relayout.
+    val content = animatedContent
+    val backgroundModifier = if (liveState != null) {
+        Modifier
+            .clip(RoundedCornerShape(fullRadius)) // only for the ripple
+            .drawBehind {
+                val live = liveState.value
+                val full = size.height / 2f
+                val inner = InnerCorner.toPx()
+                val startR = lerp(if (index == 0) full else inner, full, live)
+                val endR = lerp(if (index == lastIndex) full else inner, full, live)
+                val color = lerp(idleColor, selectedColor, live)
+                if (startR == endR) {
+                    drawRoundRect(color, cornerRadius = CornerRadius(startR))
+                } else {
+                    val path = Path().apply {
+                        addRoundRect(
+                            RoundRect(
+                                rect = Rect(0f, 0f, size.width, size.height),
+                                topLeft = CornerRadius(startR),
+                                topRight = CornerRadius(endR),
+                                bottomRight = CornerRadius(endR),
+                                bottomLeft = CornerRadius(startR),
+                            ),
+                        )
+                    }
+                    drawPath(path, color)
+                }
+            }
     } else {
-        animatedStart
+        Modifier
+            .clip(
+                RoundedCornerShape(
+                    topStart = animatedStart,
+                    topEnd = animatedEnd,
+                    bottomEnd = animatedEnd,
+                    bottomStart = animatedStart,
+                ),
+            )
+            .background(animatedBackground)
     }
-    val endRadius = if (live != null) {
-        lerp(if (index == lastIndex) fullRadius else InnerCorner, fullRadius, live)
-    } else {
-        animatedEnd
-    }
-    val background = if (live != null) lerp(idleColor, selectedColor, live) else animatedBackground
-    val content = if (live != null) lerp(idleContent, colors.onPrimary, live) else animatedContent
 
     Box(
         modifier = modifier
@@ -239,15 +272,7 @@ private fun FloatingChip(
                     ),
                 )
             }
-            .clip(
-                RoundedCornerShape(
-                    topStart = startRadius,
-                    topEnd = endRadius,
-                    bottomEnd = endRadius,
-                    bottomStart = startRadius,
-                ),
-            )
-            .background(background)
+            .then(backgroundModifier)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,

@@ -19,6 +19,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -33,6 +35,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.util.plus
 
+@OptIn(FlowPreview::class)
 @Composable
 fun LibraryPager(
     state: PagerState,
@@ -56,24 +59,40 @@ fun LibraryPager(
     val gridStates = remember { HashMap<Int, LazyGridState>() }
     val listStates = remember { HashMap<Int, LazyListState>() }
     LaunchedEffect(state) {
-        snapshotFlow { state.isScrollInProgress }.collect { moving ->
-            if (!moving) return@collect
+        // Mango: done when scrolling is idle. Doing it at the start of a swipe made the neighbouring
+        // grids measure and load covers during the swipe, and that was the lag.
+        snapshotFlow {
             val current = state.currentPage
-            listOf(current - 1, current + 1).forEach { target ->
-                gridStates[current]?.let { source ->
-                    gridStates[target]?.requestScrollToItem(
-                        source.firstVisibleItemIndex,
-                        source.firstVisibleItemScrollOffset,
-                    )
-                }
-                listStates[current]?.let { source ->
-                    listStates[target]?.requestScrollToItem(
-                        source.firstVisibleItemIndex,
-                        source.firstVisibleItemScrollOffset,
-                    )
+            val grid = gridStates[current]
+            val list = listStates[current]
+            listOf(
+                state.isScrollInProgress,
+                current,
+                grid?.firstVisibleItemIndex,
+                grid?.firstVisibleItemScrollOffset,
+                list?.firstVisibleItemIndex,
+                list?.firstVisibleItemScrollOffset,
+            )
+        }
+            .debounce(250)
+            .collect {
+                if (state.isScrollInProgress) return@collect
+                val current = state.currentPage
+                listOf(current - 1, current + 1).forEach { target ->
+                    gridStates[current]?.let { source ->
+                        gridStates[target]?.requestScrollToItem(
+                            source.firstVisibleItemIndex,
+                            source.firstVisibleItemScrollOffset,
+                        )
+                    }
+                    listStates[current]?.let { source ->
+                        listStates[target]?.requestScrollToItem(
+                            source.firstVisibleItemIndex,
+                            source.firstVisibleItemScrollOffset,
+                        )
+                    }
                 }
             }
-        }
     }
     HorizontalPager(
         modifier = Modifier.fillMaxSize(),
@@ -82,7 +101,8 @@ fun LibraryPager(
         beyondViewportPageCount = 1,
         verticalAlignment = Alignment.Top,
     ) { page ->
-        if (page !in ((state.currentPage - 1)..(state.currentPage + 1))) {
+        // Mango: around the SETTLED page, so nothing new is composed half-way through a swipe
+        if (page !in ((state.settledPage - 1)..(state.settledPage + 1))) {
             // To make sure only one offscreen page is being composed
             return@HorizontalPager
         }
