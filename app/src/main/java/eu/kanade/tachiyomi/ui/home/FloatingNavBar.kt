@@ -102,8 +102,9 @@ fun FloatingNavBar(
     showLabels: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
-    val pillColor = colors.primaryContainer
-    val barColor = colors.surfaceContainerHigh
+    // Mango: colours from LibraryM3E.kt
+    val pillColor = colors.primary
+    val barColor = colors.surfaceContainerHighest
 
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
     val navScroll = rememberScrollState()
@@ -155,7 +156,7 @@ fun FloatingNavBar(
             .fillMaxWidth()
             // Mango: no gradient behind the bar any more (the bar has its own shadow)
             .navigationBarsPadding()
-            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 8.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -182,8 +183,8 @@ fun FloatingNavBar(
                     // At large display sizes the tabs no longer fit: the bar scrolls sideways
                     .horizontalScroll(navScroll)
                     // Mango: lower bar (was min 62dp, items 48dp)
-                    .heightIn(min = 54.dp)
-                    .padding(horizontal = 7.dp, vertical = 6.dp)
+                    .heightIn(min = 68.dp)
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
                     .drawBehind {
                         val count = entries.size
                         if (count == 0 || bounds.isEmpty()) return@drawBehind
@@ -206,7 +207,7 @@ fun FloatingNavBar(
                             cornerRadius = CornerRadius(height / 2f, height / 2f),
                         )
                     },
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 entries.forEachIndexed { index, entry ->
@@ -238,7 +239,7 @@ private fun FloatingNavItem(
 ) {
     val colors = MaterialTheme.colorScheme
     val contentColor by animateColorAsState(
-        targetValue = if (entry.selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+        targetValue = if (entry.selected) colors.onPrimary else colors.onSurfaceVariant,
         animationSpec = tween(durationMillis = 300, easing = SmoothFadeInEasing),
         label = "navItemContent",
     )
@@ -246,7 +247,7 @@ private fun FloatingNavItem(
 
     Box(
         modifier = modifier
-            .height(42.dp)
+            .height(52.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -289,6 +290,7 @@ private fun FloatingNavItem(
                     text = entry.title,
                     color = contentColor,
                     style = MaterialTheme.typography.labelLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
                     modifier = Modifier.padding(start = 8.dp), // Mango: wider gap between icon and label

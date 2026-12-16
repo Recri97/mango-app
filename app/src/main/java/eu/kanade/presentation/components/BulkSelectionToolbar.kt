@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.outlined.FlipToBack
 import tachiyomi.presentation.core.screens.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,7 +26,7 @@ fun BulkSelectionToolbar(
     onReverseSelection: (() -> Unit)? = null,
 ) {
     AppBar(
-        titleContent = { Text(text = "$selectedCount") },
+        titleContent = { AppBarTitle("$selectedCount") }, // Mango: bold like other titles
         actions = {
             AppBarActions(
                 actions = persistentListOf<AppBar.AppBarAction>().builder().apply {

@@ -271,7 +271,7 @@ private fun HistorySelectionToolbar(
     onClickClearHistory: () -> Unit,
 ) {
     AppBar(
-        titleContent = { Text(text = "$selectedCount") },
+        titleContent = { AppBarTitle("$selectedCount") }, // Mango: bold like other titles
         actions = {
             AppBarActions(
                 persistentListOf(

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,12 +18,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,9 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -53,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -63,8 +61,8 @@ data class FloatingTabItem(
     val icon: ImageVector? = null,
 )
 
-private val InnerCorner = 8.dp
-private val EdgeFade = 36.dp
+private val InnerCorner = 10.dp
+private val EdgeFade = 28.dp
 
 /**
  * Row of separate chips (Material 3 Expressive style): the selected chip is a full pill, the others
@@ -92,7 +90,8 @@ fun FloatingTabBar(
     selectionPosition: (() -> Float)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val selectedColor = colors.primaryContainer
+    // Mango: colours from LibraryM3E.kt
+    val selectedColor = colors.primary
     val scrollState = rememberScrollState()
     // Bounds of every chip inside the (scrolling) row
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
@@ -114,35 +113,21 @@ fun FloatingTabBar(
                 if (fixedWidth) {
                     Modifier
                 } else {
-                    // Fade out the chips on the side that can still be scrolled
+                    // Mango: fade on both edges, from LibraryM3E.kt (horizontalFade)
                     Modifier
                         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                         .drawWithContent {
                             drawContent()
-                            val fade = EdgeFade.toPx()
-                            if (scrollState.canScrollBackward) {
-                                drawRect(
-                                    brush = Brush.horizontalGradient(
-                                        colors = listOf(Color.Transparent, Color.Black),
-                                        startX = 0f,
-                                        endX = fade,
-                                    ),
-                                    size = Size(fade, size.height),
-                                    blendMode = BlendMode.DstIn,
-                                )
-                            }
-                            if (scrollState.canScrollForward) {
-                                drawRect(
-                                    brush = Brush.horizontalGradient(
-                                        colors = listOf(Color.Black, Color.Transparent),
-                                        startX = size.width - fade,
-                                        endX = size.width,
-                                    ),
-                                    topLeft = Offset(size.width - fade, 0f),
-                                    size = Size(fade, size.height),
-                                    blendMode = BlendMode.DstIn,
-                                )
-                            }
+                            val f = (EdgeFade.toPx().coerceAtMost(size.width / 2)) / size.width
+                            drawRect(
+                                brush = Brush.horizontalGradient(
+                                    0f to Color.Transparent,
+                                    f to Color.Black,
+                                    1f - f to Color.Black,
+                                    1f to Color.Transparent,
+                                ),
+                                blendMode = BlendMode.DstIn,
+                            )
                         }
                 },
             ),
@@ -160,8 +145,8 @@ fun FloatingTabBar(
             items.forEachIndexed { index, item ->
                 val selected = index == selectedIndex
                 val fullRadius = chipHeight / 2
-                val idleColor = toolbarButtonColor()
-                val idleContent = toolbarButtonContentColor()
+                val idleColor = colors.surfaceContainerHighest
+                val idleContent = colors.onSurface
                 val animatedStart by animateDpAsState(
                     targetValue = if (selected || index == 0) fullRadius else InnerCorner,
                     animationSpec = tween(250),
@@ -177,7 +162,7 @@ fun FloatingTabBar(
                     label = "chipBackground",
                 )
                 val animatedContent by animateColorAsState(
-                    targetValue = if (selected) colors.onPrimaryContainer else idleContent,
+                    targetValue = if (selected) colors.onPrimary else idleContent,
                     label = "chipContent",
                 )
                 // 0..1: how much this chip is "the selected one" right now (follows the finger)
@@ -194,7 +179,7 @@ fun FloatingTabBar(
                 }
                 val background = if (live != null) lerp(idleColor, selectedColor, live) else animatedBackground
                 val content = if (live != null) {
-                    lerp(idleContent, colors.onPrimaryContainer, live)
+                    lerp(idleContent, colors.onPrimary, live)
                 } else {
                     animatedContent
                 }
@@ -242,7 +227,7 @@ fun FloatingTabBar(
                                 modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
                             )
                             item.badge?.let {
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(8.dp))
                                 if (badgeBackground) {
                                     TabBadge(count = it, selected = selected)
                                 } else {
@@ -263,29 +248,33 @@ fun FloatingTabBar(
     }
 }
 
-/** Count on its own background: inverted on the selected chip, a lighter chip on the others. */
+/** Count on its own rounded background (LibraryM3E.kt): inverted on the selected chip. */
 @Composable
 private fun TabBadge(count: Int, selected: Boolean) {
     val colors = MaterialTheme.colorScheme
     val background by animateColorAsState(
-        targetValue = if (selected) colors.onPrimaryContainer else colors.surfaceContainerHighest,
+        targetValue = if (selected) colors.onPrimary else colors.secondaryContainer,
         label = "tabBadgeBackground",
     )
     val content by animateColorAsState(
-        targetValue = if (selected) colors.primaryContainer else colors.onSurface,
+        targetValue = if (selected) colors.primary else colors.onSecondaryContainer,
         label = "tabBadgeContent",
     )
-    Surface(
-        shape = CircleShape,
-        color = background,
-        contentColor = content,
+    Box(
+        modifier = Modifier
+            .defaultMinSize(minWidth = 22.dp)
+            .height(20.dp)
+            .background(background, RoundedCornerShape(8.dp))
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = "$count",
+            color = content,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             softWrap = false,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
         )
     }
 }

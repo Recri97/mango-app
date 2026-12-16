@@ -29,7 +29,9 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.asFrameworkPaint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.Layout
@@ -396,9 +398,9 @@ fun Modifier.topBarGradient(
     drawBehind {
         val a = alpha()
         if (a <= 0.001f) return@drawBehind
-        val total = maxOf(size.height + extend.toPx(), StatusBarScrim.HEIGHT.toPx())
+        val total = size.height + StatusBarScrim.TAIL.toPx()
         drawRect(
-            brush = StatusBarScrim.brush(color.copy(alpha = a)),
+            brush = StatusBarScrim.brush(color.copy(alpha = a), size.height, total),
             size = androidx.compose.ui.geometry.Size(size.width, total),
         )
     }
@@ -572,14 +574,29 @@ fun SelectionTopBar(
 }
 
 /** Floating pill (no selection animation) over a soft bottom gradient. */
-@Composable
-/** Mango: shadow from shadow_nav_pill.kt (10dp, black 55%), shared by the nav pill and action pills. */
-fun Modifier.pillShadow(shape: androidx.compose.ui.graphics.Shape): Modifier = shadow(
-    elevation = 10.dp,
-    shape = shape,
-    ambientColor = Color.Black.copy(alpha = 0.55f),
-    spotColor = Color.Black.copy(alpha = 0.55f),
-)
+/**
+ * Mango: soft, adjustable shadow from LibraryM3E.kt (works on Android 11). Put it BEFORE the
+ * background. Shared by the nav pill and the action pills.
+ */
+fun Modifier.softShadow(
+    shape: androidx.compose.ui.graphics.Shape,
+    color: Color = Color.Black.copy(alpha = 0.7f),
+    blur: Dp = 28.dp,
+    offsetY: Dp = 10.dp,
+): Modifier = drawBehind {
+    drawIntoCanvas { canvas ->
+        val paint = androidx.compose.ui.graphics.Paint().apply {
+            asFrameworkPaint().apply {
+                isAntiAlias = true
+                this.color = android.graphics.Color.TRANSPARENT
+                setShadowLayer(blur.toPx(), 0f, offsetY.toPx(), color.toArgb())
+            }
+        }
+        canvas.drawOutline(shape.createOutline(size, layoutDirection, this), paint)
+    }
+}
+
+fun Modifier.pillShadow(shape: androidx.compose.ui.graphics.Shape): Modifier = softShadow(shape)
 
 @Composable
 fun FloatingToolbarPill(
