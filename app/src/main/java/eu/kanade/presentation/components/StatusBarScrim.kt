@@ -49,7 +49,7 @@ fun Modifier.statusBarScrim(color: Color): Modifier = drawBehind {
  * With [solidHeight] (Mango, from LibraryM3E.kt):
  * - the first [solidHeight] (status bar + toolbar) is fully opaque, so covers never show through
  *   the title and the buttons;
- * - the rest of the element (the chips) is slightly see-through (94% -> 84%);
+ * - the rest of the element (the chips) is see-through only gradually (100% -> 84%, no visible edge where the solid part ends);
  * - the 56dp tail below it is scaled by [tailProgress] (0..1), so at the start position, before
  *   scrolling, nothing covers the first row of covers.
  */
@@ -75,7 +75,7 @@ fun Modifier.topBarScrim(
         if (solid < h) {
             drawRect(
                 brush = Brush.verticalGradient(
-                    listOf(color.copy(alpha = base * 0.94f), color.copy(alpha = base * 0.84f)),
+                    listOf(color.copy(alpha = base), color.copy(alpha = base * 0.84f)),
                     startY = solid,
                     endY = h,
                 ),
