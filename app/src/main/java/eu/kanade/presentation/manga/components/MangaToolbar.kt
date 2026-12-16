@@ -278,7 +278,7 @@ fun MangaToolbar(
             Text(
                 text = title,
                 style = titleStyle,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, // Mango
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal, // Mango
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier

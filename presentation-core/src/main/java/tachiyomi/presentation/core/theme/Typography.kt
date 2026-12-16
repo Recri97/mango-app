@@ -10,5 +10,5 @@ val Typography.header: TextStyle
     @Composable
     get() = bodyMedium.copy(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
     )

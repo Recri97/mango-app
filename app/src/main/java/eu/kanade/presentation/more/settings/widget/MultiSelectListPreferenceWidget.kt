@@ -55,6 +55,7 @@ fun MultiSelectListPreferenceWidget(
                             eu.kanade.presentation.components.DialogOptionRow(
                                 index = index,
                                 count = preference.entries.size,
+                                selected = isSelected,
                                 onClick = { toggle() },
                             ) {
                                 androidx.compose.material3.Checkbox(checked = isSelected, onCheckedChange = null)

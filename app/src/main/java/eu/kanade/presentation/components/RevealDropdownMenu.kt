@@ -578,7 +578,7 @@ fun SelectionTopBar(
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, // Mango
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal, // Mango
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 16.dp),

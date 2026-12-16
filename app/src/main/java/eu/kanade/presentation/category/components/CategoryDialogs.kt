@@ -307,6 +307,8 @@ fun ChangeCategoryDialog(
                     eu.kanade.presentation.components.DialogOptionRow(
                         index = index,
                         count = selection.size,
+                        selected = checkbox is CheckboxState.State.Checked ||
+                            checkbox is CheckboxState.TriState.Include,
                         onClick = { onChange(checkbox) },
                     ) {
                         when (checkbox) {

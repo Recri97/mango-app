@@ -85,7 +85,8 @@ fun ScanlatorFilterDialog(
                                     Icons.Rounded.CheckBoxOutlineBlank
                                 },
                                 tint = if (isExcluded) {
-                                    MaterialTheme.colorScheme.primary
+                                    // Mango: "exclude" is shown with the error colour, "include" stays primary
+                                    MaterialTheme.colorScheme.error
                                 } else {
                                     LocalContentColor.current
                                 },

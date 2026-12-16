@@ -81,6 +81,7 @@ fun <T> TriStateListDialog(
                             eu.kanade.presentation.components.DialogOptionRow(
                                 index = index,
                                 count = items.size,
+                                selected = state == State.CHECKED,
                                 onClick = {
                                     selected[index] = when (state) {
                                         State.UNCHECKED -> State.CHECKED
@@ -96,10 +97,11 @@ fun <T> TriStateListDialog(
                                         State.CHECKED -> Icons.Rounded.CheckBox
                                         State.INVERSED -> Icons.Rounded.DisabledByDefault
                                     },
-                                    tint = if (state == State.UNCHECKED) {
-                                        LocalContentColor.current
-                                    } else {
-                                        MaterialTheme.colorScheme.primary
+                                    tint = when (state) {
+                                        State.UNCHECKED -> LocalContentColor.current
+                                        // Mango: "exclude" uses the error colour
+                                        State.INVERSED -> MaterialTheme.colorScheme.error
+                                        State.CHECKED -> MaterialTheme.colorScheme.primary
                                     },
                                     contentDescription = stringResource(
                                         when (state) {
