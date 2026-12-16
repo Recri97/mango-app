@@ -2,11 +2,9 @@ package eu.kanade.presentation.components
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -42,60 +40,13 @@ fun Modifier.statusBarScrim(color: Color): Modifier = drawBehind {
 }
 
 /**
- * Scrim for a whole top bar. Draws behind the content.
- *
- * Without [solidHeight]: the old gradient (strong over this element, then a 56dp soft tail).
- *
- * With [solidHeight] (Mango, from LibraryM3E.kt):
- * - the first [solidHeight] (status bar + toolbar) is fully opaque, so covers never show through
- *   the title and the buttons;
- * - the rest of the element (the chips) is see-through only gradually (100% -> 84%, no visible edge where the solid part ends);
- * - the 56dp tail below it is scaled by [tailProgress] (0..1), so at the start position, before
- *   scrolling, nothing covers the first row of covers.
+ * Scrim for a whole top bar: strong over this element (status bar, toolbar, chips), then a 56dp
+ * soft tail below it. Draws behind the content.
  */
-fun Modifier.topBarScrim(
-    color: Color,
-    solidHeight: Dp? = null,
-    tailProgress: () -> Float = { 1f },
-): Modifier = if (solidHeight == null) {
-    drawBehind {
-        val total = size.height + StatusBarScrim.TAIL.toPx()
-        drawRect(
-            brush = StatusBarScrim.brush(color, size.height, total),
-            size = Size(size.width, total),
-        )
-    }
-} else {
-    drawBehind {
-        val h = size.height
-        val w = size.width
-        val solid = solidHeight.toPx().coerceIn(0f, h)
-        val base = color.alpha
-        drawRect(color, size = Size(w, solid))
-        if (solid < h) {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    listOf(color.copy(alpha = base), color.copy(alpha = base * 0.84f)),
-                    startY = solid,
-                    endY = h,
-                ),
-                topLeft = Offset(0f, solid),
-                size = Size(w, h - solid),
-            )
-        }
-        val progress = tailProgress().coerceIn(0f, 1f)
-        if (progress > 0f) {
-            val tail = StatusBarScrim.TAIL.toPx()
-            val start = if (solid < h) 0.84f else 1f
-            drawRect(
-                brush = Brush.verticalGradient(
-                    listOf(color.copy(alpha = base * start * progress), Color.Transparent),
-                    startY = h,
-                    endY = h + tail,
-                ),
-                topLeft = Offset(0f, h),
-                size = Size(w, tail),
-            )
-        }
-    }
+fun Modifier.topBarScrim(color: Color): Modifier = drawBehind {
+    val total = size.height + StatusBarScrim.TAIL.toPx()
+    drawRect(
+        brush = StatusBarScrim.brush(color, size.height, total),
+        size = Size(size.width, total),
+    )
 }

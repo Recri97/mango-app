@@ -156,7 +156,7 @@ fun FloatingNavBar(
             .fillMaxWidth()
             // Mango: no gradient behind the bar any more (the bar has its own shadow)
             .navigationBarsPadding()
-            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 20.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -182,9 +182,9 @@ fun FloatingNavBar(
                 modifier = Modifier
                     // At large display sizes the tabs no longer fit: the bar scrolls sideways
                     .horizontalScroll(navScroll)
-                    // Mango: lower bar (was min 62dp, items 48dp; now 56dp pill, 44dp items)
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    // Mango: lower bar (was min 62dp, items 48dp)
+                    .heightIn(min = 68.dp)
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
                     .drawBehind {
                         val count = entries.size
                         if (count == 0 || bounds.isEmpty()) return@drawBehind
@@ -247,7 +247,7 @@ private fun FloatingNavItem(
 
     Box(
         modifier = modifier
-            .height(44.dp)
+            .height(52.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -272,7 +272,7 @@ private fun FloatingNavItem(
                     painter = entry.icon,
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.size(23.dp),
+                    modifier = Modifier.size(25.dp),
                 )
             }
             AnimatedVisibility(

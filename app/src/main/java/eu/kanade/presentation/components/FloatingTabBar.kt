@@ -1,7 +1,7 @@
 package eu.kanade.presentation.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -38,15 +37,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.drawscope.drawOutline
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -56,7 +55,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -95,8 +93,9 @@ fun FloatingTabBar(
     selectionPosition: (() -> Float)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    // Mango: colours from LibraryM3E.kt
     val selectedColor = colors.primary
+    val idleColor = colors.surfaceContainerHighest
+    val fadeColor = colors.background
     val scrollState = rememberScrollState()
     // Bounds of every chip inside the (scrolling) row
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
@@ -118,22 +117,36 @@ fun FloatingTabBar(
                 if (fixedWidth) {
                     Modifier
                 } else {
-                    // Mango: fade on both edges, from LibraryM3E.kt (horizontalFade)
-                    Modifier
-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            val f = (EdgeFade.toPx().coerceAtMost(size.width / 2)) / size.width
+                    // Mango: edge fade drawn as a plain overlay (no offscreen layer, so it is cheap) and
+                    // only on the side that still has chips behind it. Read in the draw phase only.
+                    Modifier.drawWithContent {
+                        drawContent()
+                        val fade = EdgeFade.toPx()
+                        val left = (scrollState.value / fade).coerceIn(0f, 1f)
+                        val right = ((scrollState.maxValue - scrollState.value) / fade).coerceIn(0f, 1f)
+                        if (left > 0f) {
+                            drawRect(
+                                brush = Brush.horizontalGradient(
+                                    0f to fadeColor.copy(alpha = left),
+                                    1f to Color.Transparent,
+                                    endX = fade,
+                                ),
+                                size = Size(fade, size.height),
+                            )
+                        }
+                        if (right > 0f) {
                             drawRect(
                                 brush = Brush.horizontalGradient(
                                     0f to Color.Transparent,
-                                    f to Color.Black,
-                                    1f - f to Color.Black,
-                                    1f to Color.Transparent,
+                                    1f to fadeColor.copy(alpha = right),
+                                    startX = size.width - fade,
+                                    endX = size.width,
                                 ),
-                                blendMode = BlendMode.DstIn,
+                                topLeft = Offset(size.width - fade, 0f),
+                                size = Size(fade, size.height),
                             )
                         }
+                    }
                 },
             ),
         contentAlignment = Alignment.CenterStart,
@@ -148,162 +161,98 @@ fun FloatingTabBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEachIndexed { index, item ->
-                // Mango: one composable per chip. While swiping, only the two chips next to the finger
-                // recompose; before, the whole row recomposed on every frame and made the swipe lag.
-                FloatingChip(
-                    item = item,
-                    index = index,
-                    lastIndex = items.lastIndex,
-                    selected = index == selectedIndex,
-                    fixedWidth = fixedWidth,
-                    chipHeight = chipHeight,
-                    minChipWidth = minChipWidth,
-                    badgeBackground = badgeBackground,
-                    selectionPosition = selectionPosition,
-                    onClick = { onTabClick(index) },
-                    onBounds = { rect -> if (bounds[index] != rect) bounds[index] = rect },
-                    modifier = if (fixedWidth) Modifier.weight(1f) else Modifier,
+                val selected = index == selectedIndex
+                val content by animateColorAsState(
+                    targetValue = if (selected) colors.onPrimary else colors.onSurface,
+                    label = "chipContent",
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FloatingChip(
-    item: FloatingTabItem,
-    index: Int,
-    lastIndex: Int,
-    selected: Boolean,
-    fixedWidth: Boolean,
-    chipHeight: Dp,
-    minChipWidth: Dp,
-    badgeBackground: Boolean,
-    selectionPosition: (() -> Float)?,
-    onClick: () -> Unit,
-    onBounds: (Rect) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val selectedColor = colors.primary
-    val fullRadius = chipHeight / 2
-    val idleColor = colors.surfaceContainerHighest
-    val idleContent = colors.onSurface
-    val animatedStart by animateDpAsState(
-        targetValue = if (selected || index == 0) fullRadius else InnerCorner,
-        animationSpec = tween(250),
-        label = "chipStartRadius",
-    )
-    val animatedEnd by animateDpAsState(
-        targetValue = if (selected || index == lastIndex) fullRadius else InnerCorner,
-        animationSpec = tween(250),
-        label = "chipEndRadius",
-    )
-    val animatedBackground by animateColorAsState(
-        targetValue = if (selected) selectedColor else idleColor,
-        label = "chipBackground",
-    )
-    val animatedContent by animateColorAsState(
-        targetValue = if (selected) colors.onPrimary else idleContent,
-        label = "chipContent",
-    )
-    // 0..1: how much this chip is "the selected one" right now (follows the finger).
-    // derivedStateOf: chips further than one page away keep 0 and are not recomposed at all.
-    val liveState = remember(selectionPosition, index) {
-        selectionPosition?.let { position ->
-            derivedStateOf { (1f - abs(position() - index)).coerceIn(0f, 1f) }
-        }
-    }
-    // Mango: text colour changes once, when the selected page changes. The shape and colour of the background
-    // follow the finger in the DRAW phase (like the sliding pill of v1.15.9): no recomposition, no relayout.
-    val content = animatedContent
-    val backgroundModifier = if (liveState != null) {
-        Modifier
-            .clip(RoundedCornerShape(fullRadius)) // only for the ripple
-            .drawBehind {
-                val live = liveState.value
-                val full = size.height / 2f
-                val inner = InnerCorner.toPx()
-                val startR = lerp(if (index == 0) full else inner, full, live)
-                val endR = lerp(if (index == lastIndex) full else inner, full, live)
-                val color = lerp(idleColor, selectedColor, live)
-                if (startR == endR) {
-                    drawRoundRect(color, cornerRadius = CornerRadius(startR))
-                } else {
-                    val path = Path().apply {
-                        addRoundRect(
-                            RoundRect(
-                                rect = Rect(0f, 0f, size.width, size.height),
-                                topLeft = CornerRadius(startR),
-                                topRight = CornerRadius(endR),
-                                bottomRight = CornerRadius(endR),
-                                bottomLeft = CornerRadius(startR),
-                            ),
-                        )
-                    }
-                    drawPath(path, color)
-                }
-            }
-    } else {
-        Modifier
-            .clip(
-                RoundedCornerShape(
-                    topStart = animatedStart,
-                    topEnd = animatedEnd,
-                    bottomEnd = animatedEnd,
-                    bottomStart = animatedStart,
-                ),
-            )
-            .background(animatedBackground)
-    }
-
-    Box(
-        modifier = modifier
-            .height(chipHeight)
-            .widthIn(min = minChipWidth)
-            .onGloballyPositioned {
-                val position = it.positionInParent()
-                onBounds(
-                    Rect(
-                        left = position.x,
-                        top = position.y,
-                        right = position.x + it.size.width,
-                        bottom = position.y + it.size.height,
-                    ),
+                // Used when there is no live swipe position (Browse, Recents)
+                val tapProgress = animateFloatAsState(
+                    targetValue = if (selected) 1f else 0f,
+                    animationSpec = tween(250),
+                    label = "chipSelection",
                 )
-            }
-            .then(backgroundModifier)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides content) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                item.icon?.let {
-                    Icon(imageVector = it, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                }
-                Text(
-                    text = item.title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                    // Equal-width chips: the title gives way, so the count is never squeezed to nothing
-                    modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
-                )
-                item.badge?.let {
-                    Spacer(Modifier.width(8.dp))
-                    if (badgeBackground) {
-                        TabBadge(count = it, selected = selected)
-                    } else {
-                        Text(
-                            text = "$it",
-                            maxLines = 1,
-                            softWrap = false,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Medium,
-                        )
+                val isFirst = index == 0
+                val isLast = index == items.lastIndex
+                Box(
+                    modifier = Modifier
+                        .then(if (fixedWidth) Modifier.weight(1f) else Modifier)
+                        .height(chipHeight)
+                        .widthIn(min = minChipWidth)
+                        .onGloballyPositioned {
+                            val position = it.positionInParent()
+                            val rect = Rect(
+                                left = position.x,
+                                top = position.y,
+                                right = position.x + it.size.width,
+                                bottom = position.y + it.size.height,
+                            )
+                            if (bounds[index] != rect) bounds[index] = rect
+                        }
+                        // The ripple stays inside a full pill
+                        .clip(RoundedCornerShape(50))
+                        // Mango: shape and colour are drawn here, in the draw phase, so following the
+                        // finger while swiping does not recompose the chips on every frame.
+                        .drawBehind {
+                            val p = if (selectionPosition != null) {
+                                (1f - abs(selectionPosition() - index)).coerceIn(0f, 1f)
+                            } else {
+                                tapProgress.value
+                            }
+                            val full = size.height / 2f
+                            val inner = InnerCorner.toPx()
+                            val start = (if (isFirst) full else inner) + (full - (if (isFirst) full else inner)) * p
+                            val end = (if (isLast) full else inner) + (full - (if (isLast) full else inner)) * p
+                            drawOutline(
+                                outline = Outline.Rounded(
+                                    RoundRect(
+                                        left = 0f,
+                                        top = 0f,
+                                        right = size.width,
+                                        bottom = size.height,
+                                        topLeftCornerRadius = CornerRadius(start),
+                                        topRightCornerRadius = CornerRadius(end),
+                                        bottomRightCornerRadius = CornerRadius(end),
+                                        bottomLeftCornerRadius = CornerRadius(start),
+                                    ),
+                                ),
+                                color = lerp(idleColor, selectedColor, p),
+                            )
+                        }
+                        .clickable { onTabClick(index) }
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CompositionLocalProvider(LocalContentColor provides content) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            item.icon?.let {
+                                Icon(imageVector = it, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                            }
+                            Text(
+                                text = item.title,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Medium,
+                                // Equal-width chips: the title gives way, so the count is never squeezed to nothing
+                                modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
+                            )
+                            item.badge?.let {
+                                Spacer(Modifier.width(8.dp))
+                                if (badgeBackground) {
+                                    TabBadge(count = it, selected = selected)
+                                } else {
+                                    Text(
+                                        text = "$it",
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Medium,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

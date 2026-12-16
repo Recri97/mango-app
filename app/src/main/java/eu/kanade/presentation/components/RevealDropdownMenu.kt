@@ -395,40 +395,15 @@ fun Modifier.topBarGradient(
     steps: Int = GradientSteps,
     smoother: Boolean = false,
     alpha: () -> Float = { 1f },
-    // Mango: 0..1, how visible the soft tail below the bar is (0 = nothing scrolled under the bar yet)
-    tailProgress: () -> Float = { 1f },
 ): Modifier =
     drawBehind {
         val a = alpha()
         if (a <= 0.001f) return@drawBehind
-        val h = size.height
-        val w = size.width
-        val c = color.copy(alpha = color.alpha * a)
+        val total = size.height + StatusBarScrim.TAIL.toPx()
         drawRect(
-            brush = Brush.verticalGradient(
-                colorStops = arrayOf(
-                    0.0f to c,
-                    0.8f to c.copy(alpha = c.alpha * 0.96f),
-                    1.0f to c.copy(alpha = c.alpha * 0.80f),
-                ),
-                startY = 0f,
-                endY = h,
-            ),
-            size = androidx.compose.ui.geometry.Size(w, h),
+            brush = StatusBarScrim.brush(color.copy(alpha = a), size.height, total),
+            size = androidx.compose.ui.geometry.Size(size.width, total),
         )
-        val progress = tailProgress().coerceIn(0f, 1f)
-        if (progress > 0f) {
-            val tail = StatusBarScrim.TAIL.toPx()
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(c.copy(alpha = c.alpha * 0.80f * progress), Color.Transparent),
-                    startY = h,
-                    endY = h + tail,
-                ),
-                topLeft = Offset(0f, h),
-                size = androidx.compose.ui.geometry.Size(w, tail),
-            )
-        }
     }
 
 /** Soft bottom gradient (transparent at the top, solid at the very bottom). */
@@ -561,8 +536,7 @@ fun SelectionTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Mango: screens with their own scrim (Library) turn this gradient off, it dimmed the chips
-            .then(if (LocalToolbarGradient.current) Modifier.topBarGradient(toolbarFadeColor()) else Modifier)
+            .topBarGradient(toolbarFadeColor())
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -665,19 +639,12 @@ val LocalToolbarGradient = compositionLocalOf { true }
  * @param height height of the toolbar plus the tab row
  */
 @Composable
-fun TopBarsScrim(
-    height: Dp,
-    modifier: Modifier = Modifier,
-    // Mango: the part that stays fully opaque (status bar + toolbar). Default: the whole bar.
-    solidHeight: Dp = height,
-    // Mango: 0..1, how visible the soft tail below the bar is (0 = not scrolled yet)
-    tailProgress: () -> Float = { 1f },
-) {
+fun TopBarsScrim(height: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .topBarScrim(toolbarFadeColor(), solidHeight, tailProgress),
+            .topBarScrim(toolbarFadeColor()),
     )
 }
 

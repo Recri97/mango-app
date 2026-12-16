@@ -11,8 +11,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.runtime.remember
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 
@@ -52,11 +50,8 @@ fun RecentsFloatingTabs(
     val direction = LocalLayoutDirection.current
     val toolbarHeight = contentPadding.calculateTopPadding()
     SideEffect { host.onToolbarHeight(toolbarHeight) }
-    // Mango: the scrim tail only shows after this page scrolled
-    val scrollFade = remember { ScrollFadeTracker() }
-    val fadeDistance = rememberScrollFadeDistance()
 
-    Box(modifier = Modifier.fillMaxSize().nestedScroll(scrollFade.connection)) {
+    Box(modifier = Modifier.fillMaxSize()) {
         content(
             PaddingValues(
                 start = contentPadding.calculateStartPadding(direction),
@@ -65,12 +60,7 @@ fun RecentsFloatingTabs(
                 bottom = contentPadding.calculateBottomPadding(),
             ),
         )
-        TopBarsScrim(
-            height = toolbarHeight + host.tabsHeight,
-            modifier = Modifier.align(Alignment.TopCenter),
-            solidHeight = toolbarHeight, // Mango
-            tailProgress = { scrollFade.progress(fadeDistance) }, // Mango
-        )
+        TopBarsScrim(height = toolbarHeight + host.tabsHeight, modifier = Modifier.align(Alignment.TopCenter))
     }
 }
 // Mango <--
