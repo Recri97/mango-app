@@ -525,7 +525,11 @@ fun detailChipColor(): Color =
     lerp(detailCardColor(), MaterialTheme.colorScheme.primary, 0.20f)
 
 @Composable
-fun cardContainerColor(): Color =
+fun cardContainerColor(): Color = MaterialTheme.colorScheme.surfaceContainer // Mango: like the mockups
+
+/** Background of dialogs: the previous card colour (a bit lighter than the cards). */
+@Composable
+fun popupContainerColor(): Color =
     lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, 0.07f)
 
 @Composable

@@ -143,6 +143,7 @@ fun SetIntervalDialog(
     }
 
     AlertDialog(
+        showCloseButton = false, // Mango
         onDismissRequest = onDismissRequest,
         title = { Text(stringResource(MR.strings.pref_library_update_smart_update)) },
         text = {

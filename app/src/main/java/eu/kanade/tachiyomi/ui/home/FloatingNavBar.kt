@@ -156,7 +156,7 @@ fun FloatingNavBar(
             .fillMaxWidth()
             // Mango: no gradient behind the bar any more (the bar has its own shadow)
             .navigationBarsPadding()
-            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 20.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 8.dp), // Mango: lowered (was 20dp)
         contentAlignment = Alignment.Center,
     ) {
         Box(

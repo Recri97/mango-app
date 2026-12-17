@@ -38,7 +38,7 @@ fun AlertDialog(
     title: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
     shape: Shape = ExpressiveDialogShape,
-    containerColor: Color = cardContainerColor(),
+    containerColor: Color = popupContainerColor(),
     iconContentColor: Color = AlertDialogDefaults.iconContentColor,
     titleContentColor: Color = AlertDialogDefaults.titleContentColor,
     textContentColor: Color = AlertDialogDefaults.textContentColor,

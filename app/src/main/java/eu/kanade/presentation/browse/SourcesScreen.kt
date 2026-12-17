@@ -1,5 +1,6 @@
 package eu.kanade.presentation.browse
 
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.foundation.layout.size
@@ -206,6 +207,9 @@ private fun SourceHeader(
         modifier = modifier
             .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
         style = MaterialTheme.typography.header,
+        // Mango: same weight as the headers of Recents, in the primary colour
+        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
     )
 }
 
@@ -263,7 +267,11 @@ private fun SourcePinButton(
             .offset(x = 8.dp)
             .size(44.dp),
         colors = IconButtonDefaults.iconButtonColors(
-            containerColor = if (isPinned) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+            containerColor = if (isPinned) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            },
             contentColor = if (isPinned) {
                 MaterialTheme.colorScheme.onSecondaryContainer
             } else {
@@ -274,6 +282,8 @@ private fun SourcePinButton(
         Icon(
             imageVector = icon,
             contentDescription = stringResource(description),
+            // Mango: the pin lies at 45 degrees, like the mockup
+            modifier = Modifier.rotate(45f),
         )
     }
 }

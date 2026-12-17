@@ -102,6 +102,8 @@ value class SearchMetadataChips(
 fun NamespaceTags(
     tags: SearchMetadataChips,
     onClick: (item: String) -> Unit,
+    // Mango: the tag whose menu is open
+    activeTag: String? = null,
     // KMK -->
     pureDarkMode: Boolean = false,
     // KMK <--
@@ -128,6 +130,7 @@ fun NamespaceTags(
                         TagsChip(
                             modifier = Modifier.padding(vertical = 4.dp),
                             text = text,
+                            active = activeTag != null && activeTag == search,
                             onClick = { onClick(search) },
                             border = borderDp?.let {
                                 SuggestionChipDefaults.suggestionChipBorder(
@@ -168,6 +171,8 @@ fun TagsChip(
     text: String,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    // Mango: true while the long-press / tap menu of this chip is open: same look as pressed
+    active: Boolean = false,
     border: ChipBorder? = SuggestionChipDefaults.suggestionChipBorder(),
     // KMK -->
     // borderM3: BorderStroke? = SuggestionChipDefaultsM3.suggestionChipBorder(enabled = true),
@@ -179,7 +184,7 @@ fun TagsChip(
         // Mango: 14dp corners (the mockup). While pressed the chip turns primary and becomes a full pill,
         // like the selected category chip in the library.
         val interactionSource = remember { MutableInteractionSource() }
-        val pressed = interactionSource.collectIsPressedAsState().value
+        val pressed = interactionSource.collectIsPressedAsState().value || active
         val corner = animateDpAsState(if (pressed) 18.dp else 14.dp, label = "tagCorner").value
         val chipContainer = animateColorAsState(
             if (pressed) MaterialTheme.colorScheme.primary else eu.kanade.presentation.components.detailChipColor(),

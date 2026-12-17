@@ -66,7 +66,7 @@ fun ExpressiveDialogCard(
     icon: (@Composable () -> Unit)? = null,
     cornerAction: DialogCornerAction? = null,
     shape: Shape = ExpressiveDialogShape,
-    containerColor: androidx.compose.ui.graphics.Color = cardContainerColor(),
+    containerColor: androidx.compose.ui.graphics.Color = popupContainerColor(),
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     body: (@Composable ColumnScope.() -> Unit)? = null,
 ) {

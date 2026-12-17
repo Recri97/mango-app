@@ -586,6 +586,9 @@ private fun ExtensionHeader(
                 .padding(vertical = 8.dp)
                 .weight(1f),
             style = MaterialTheme.typography.header,
+            // Mango: same weight as the headers of Recents, in the primary colour
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
         )
         action()
     }

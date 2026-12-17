@@ -552,6 +552,7 @@ fun ExpandableMangaDescription(
                             if (searchMetadataChips != null) {
                                 NamespaceTags(
                                     tags = searchMetadataChips,
+                                    activeTag = if (showMenu) tagSelected else null, // Mango
                                     onClick = {
                                         tagSelected = it
                                         showMenu = true
@@ -570,6 +571,7 @@ fun ExpandableMangaDescription(
                                         TagsChip(
                                             modifier = DefaultTagChipModifier,
                                             text = it,
+                                            active = showMenu && tagSelected == it, // Mango
                                             onClick = {
                                                 tagSelected = it
                                                 showMenu = true
@@ -591,6 +593,7 @@ fun ExpandableMangaDescription(
                                     TagsChip(
                                         modifier = DefaultTagChipModifier,
                                         text = it,
+                                        active = showMenu && tagSelected == it, // Mango
                                         onClick = {
                                             tagSelected = it
                                             showMenu = true
@@ -1436,7 +1439,8 @@ private fun TextActionsDialog(
                 .heightIn(max = maxHeight),
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = floatingBorder(),
+            // Mango: same border as the other popup menus
+            border = eu.kanade.presentation.components.popupBorder(),
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),
