@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.StatusBarScrim
 import eu.kanade.presentation.components.pillShadow
 import eu.kanade.presentation.libraryUpdateError.components.LibraryUpdateErrorUiModel
 import eu.kanade.presentation.libraryUpdateError.components.libraryUpdateErrorUiItems
@@ -172,13 +173,12 @@ fun LibraryUpdateErrorScreen(
 
             else -> {
                 FastScrollLazyColumn(
-                    // Using modifier instead of contentPadding so we can use stickyHeader
-                    // Mango: only the top/sides go in the modifier; the list scrolls behind the floating bar,
-                    // with the bar's height as bottom content padding
-                    modifier = Modifier.padding(
-                        top = contentPadding.calculateTopPadding(),
+                    // Mango: the list scrolls under the bar. The sticky header sticks below the soft tail of the
+                    // bar's gradient (TAIL), otherwise the tail would dim its text while scrolling.
+                    contentPadding = PaddingValues(
+                        top = contentPadding.calculateTopPadding() + StatusBarScrim.TAIL,
+                        bottom = contentPadding.calculateBottomPadding(),
                     ),
-                    contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                     state = listState,
                 ) {
                     libraryUpdateErrorUiItems(

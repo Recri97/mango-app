@@ -165,12 +165,15 @@ fun AppBar(
     // KMK <--
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    // Mango: own 0..1 progress of the soft tail, for lists where the scroll offset alone does not say
+    // whether content went under the bar (default: taken from the scroll behavior)
+    tailProgressOverride: (() -> Float)? = null,
 ) {
     val fade = toolbarFadeColor()
     // Transparent bar with a soft gradient behind it (unless a colour was asked for explicitly).
     val barColor = backgroundColor ?: Color.Transparent
     // Mango: the soft tail under the bar only shows once the content scrolled under it
-    val tailProgress = rememberScrollFade(scrollBehavior)
+    val tailProgress = tailProgressOverride ?: rememberScrollFade(scrollBehavior)
     Column(
         modifier = if (backgroundColor == null && LocalToolbarGradient.current) {
             modifier.topBarGradient(fade, tailProgress = tailProgress)

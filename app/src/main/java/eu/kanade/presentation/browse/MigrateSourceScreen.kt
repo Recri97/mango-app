@@ -42,6 +42,7 @@ import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.SourceIcon
 import eu.kanade.presentation.components.AnimatedFloatingSearchBox
 import eu.kanade.presentation.components.SOURCE_SEARCH_BOX_HEIGHT
+import eu.kanade.presentation.components.StatusBarScrim
 import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.tachiyomi.ui.browse.migration.sources.MigrateSourceScreenModel
 import eu.kanade.tachiyomi.util.system.copyToClipboard
@@ -147,7 +148,7 @@ private fun MigrateSourceList(
             FastScrollLazyColumn(
                 state = lazyListState,
                 contentPadding = PaddingValues(
-                    top = toolbarTop + headerHeight + searchBoxHeight,
+                    top = toolbarTop + StatusBarScrim.TAIL + headerHeight + searchBoxHeight,
                     bottom = contentPadding.calculateBottomPadding(),
                 ),
                 // KMK <--
@@ -185,7 +186,8 @@ private fun MigrateSourceList(
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = toolbarTop),
+                // Mango: below the soft tail of the bar's gradient, so its text is never dimmed
+                .padding(top = toolbarTop + StatusBarScrim.TAIL),
         ) {
         Row(
             modifier = Modifier

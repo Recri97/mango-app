@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.layout.layout
+import eu.kanade.presentation.components.rememberTitleListScrollFade
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
@@ -45,6 +46,7 @@ fun PreferenceScaffold(
     // KMK -->
     val listState = rememberLazyListState()
     val collapsed = rememberTitleCollapsed(listState)
+    val tailProgress = rememberTitleListScrollFade(listState)
     val title = stringResource(titleRes)
     // KMK <--
     Box {
@@ -55,6 +57,7 @@ fun PreferenceScaffold(
                 navigateUp = onBackPressed,
                 actions = actions,
                 scrollBehavior = it,
+                tailProgressOverride = tailProgress,
             )
         },
         content = { contentPadding ->

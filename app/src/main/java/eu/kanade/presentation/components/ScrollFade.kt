@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -34,6 +35,27 @@ fun rememberScrollFade(scrollBehavior: TopAppBarScrollBehavior?): () -> Float {
                 1f
             } else {
                 (-scrollBehavior.state.contentOffset / distance).coerceIn(0f, 1f)
+            }
+        }
+    }
+}
+
+/**
+ * Tail progress for settings-like lists whose first item is only the invisible large-title placeholder.
+ * Scrolling that placeholder away moves nothing under the bar, so the tail stays off until the first real
+ * item starts to go under it (and it then fades in over the same distance as everywhere else).
+ */
+@Composable
+fun rememberTitleListScrollFade(state: LazyListState): () -> Float {
+    val distance = rememberScrollFadeDistance()
+    return remember(state, distance) {
+        {
+            when (state.firstVisibleItemIndex) {
+                // The placeholder is still (partly) visible
+                0 -> 0f
+                // First real item is leaving
+                1 -> (state.firstVisibleItemScrollOffset / distance).coerceIn(0f, 1f)
+                else -> 1f
             }
         }
     }

@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
+import eu.kanade.presentation.components.rememberTitleListScrollFade
 import eu.kanade.presentation.more.settings.SettingsTitleOverlay
 import eu.kanade.presentation.more.settings.SettingsLargeTitle
 import eu.kanade.presentation.more.settings.rememberTitleCollapsed
@@ -104,6 +105,7 @@ object SettingsMainScreen : Screen() {
         // KMK -->
         val state = rememberLazyListState()
         val collapsed = rememberTitleCollapsed(state)
+        val tailProgress = rememberTitleListScrollFade(state)
         val screenTitle = stringResource(MR.strings.label_settings)
         // KMK <--
 
@@ -128,6 +130,7 @@ object SettingsMainScreen : Screen() {
                         )
                     },
                     scrollBehavior = scrollBehavior,
+                    tailProgressOverride = tailProgress,
                 )
             },
             containerColor = containerColor,
