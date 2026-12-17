@@ -6,26 +6,23 @@ import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.QrCodeScanner
-import eu.kanade.presentation.components.AlertDialog
-import eu.kanade.presentation.components.DialogOptionRow
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MultiChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,8 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -49,6 +48,8 @@ import com.hippo.unifile.UniFile
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import eu.kanade.domain.sync.SyncPreferences
+import eu.kanade.presentation.components.AlertDialog
+import eu.kanade.presentation.components.DialogOptionRow
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.SettingsSecurityScreen.PasswordDialog
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
@@ -265,24 +266,35 @@ object SettingsDataScreen : SearchableSettings {
                 ) {
                     BasePreferenceWidget(
                         subcomponent = {
-                            MultiChoiceSegmentedButtonRow(
+                            // Mango: two round pill buttons in the popup button style (Create filled, Restore tonal)
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(intrinsicSize = IntrinsicSize.Min)
                                     .padding(horizontal = PrefsHorizontalPadding),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                SegmentedButton(
-                                    modifier = Modifier.fillMaxHeight(),
-                                    checked = false,
-                                    onCheckedChange = { navigator.push(CreateBackupScreen()) },
-                                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                                Button(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp),
+                                    onClick = { navigator.push(CreateBackupScreen()) },
+                                    shape = CircleShape,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    ),
+                                    elevation = null,
                                 ) {
-                                    Text(stringResource(MR.strings.pref_create_backup))
+                                    Text(
+                                        text = stringResource(MR.strings.pref_create_backup),
+                                        fontWeight = FontWeight.Medium,
+                                    )
                                 }
-                                SegmentedButton(
-                                    modifier = Modifier.fillMaxHeight(),
-                                    checked = false,
-                                    onCheckedChange = {
+                                Button(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp),
+                                    onClick = {
                                         if (!BackupRestoreJob.isRunning(context)) {
                                             if (DeviceUtil.isMiui && DeviceUtil.isMiuiOptimizationDisabled()) {
                                                 context.toast(MR.strings.restore_miui_warning)
@@ -294,9 +306,17 @@ object SettingsDataScreen : SearchableSettings {
                                             context.toast(MR.strings.restore_in_progress)
                                         }
                                     },
-                                    shape = SegmentedButtonDefaults.itemShape(1, 2),
+                                    shape = CircleShape,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                    ),
+                                    elevation = null,
                                 ) {
-                                    Text(stringResource(MR.strings.pref_restore_backup))
+                                    Text(
+                                        text = stringResource(MR.strings.pref_restore_backup),
+                                        fontWeight = FontWeight.Medium,
+                                    )
                                 }
                             }
                         },

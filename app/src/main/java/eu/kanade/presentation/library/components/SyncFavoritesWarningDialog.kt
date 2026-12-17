@@ -48,5 +48,7 @@ fun SyncFavoritesWarningDialog(
             }
         },
         properties = DialogProperties(dismissOnClickOutside = false),
+        // Mango: no corner X, the dialog is closed with OK
+        showCloseButton = false,
     )
 }
