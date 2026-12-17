@@ -70,6 +70,8 @@ internal fun Screen.MigrateMangaDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
+        // Mango: the buttons draw their own backgrounds (no shared pill behind them)
+        confirmPlain = true,
         title = {
             Text(text = stringResource(MR.strings.migration_dialog_what_to_include))
         },

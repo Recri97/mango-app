@@ -39,7 +39,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.StatusBarScrim
+import eu.kanade.presentation.components.rememberScrollFadeDistance
 import eu.kanade.presentation.components.pillShadow
 import eu.kanade.presentation.libraryUpdateError.components.LibraryUpdateErrorUiModel
 import eu.kanade.presentation.libraryUpdateError.components.libraryUpdateErrorUiItems
@@ -108,6 +108,18 @@ fun LibraryUpdateErrorScreen(
         }
     }
 
+    // Mango: soft gradient tail under the bar only after the list scrolled, so the first header is never dimmed
+    val fadeDistance = rememberScrollFadeDistance()
+    val tailProgress = remember(listState, fadeDistance) {
+        {
+            if (listState.firstVisibleItemIndex > 0) {
+                1f
+            } else {
+                (listState.firstVisibleItemScrollOffset / fadeDistance).coerceIn(0f, 1f)
+            }
+        }
+    }
+
     Scaffold(
         topBar = { scrollBehavior ->
             LibraryUpdateErrorAppBar(
@@ -123,6 +135,7 @@ fun LibraryUpdateErrorScreen(
                 onClickInvertSelection = onInvertSelection,
                 onClickDeleteErrors = onErrorsDelete,
                 scrollBehavior = scrollBehavior,
+                tailProgress = tailProgress,
             )
         },
         bottomBar = {
@@ -173,10 +186,9 @@ fun LibraryUpdateErrorScreen(
 
             else -> {
                 FastScrollLazyColumn(
-                    // Mango: the list scrolls under the bar. The sticky header sticks below the soft tail of the
-                    // bar's gradient (TAIL), otherwise the tail would dim its text while scrolling.
+                    // Mango: the list scrolls under the bar; the header sits right below it
                     contentPadding = PaddingValues(
-                        top = contentPadding.calculateTopPadding() + StatusBarScrim.TAIL,
+                        top = contentPadding.calculateTopPadding(),
                         bottom = contentPadding.calculateBottomPadding(),
                     ),
                     state = listState,
@@ -319,6 +331,7 @@ private fun LibraryUpdateErrorAppBar(
     onClickInvertSelection: () -> Unit,
     onClickDeleteErrors: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
+    tailProgress: () -> Float,
 ) {
     AppBar(
         title = title,
@@ -360,5 +373,6 @@ private fun LibraryUpdateErrorAppBar(
             )
         },
         scrollBehavior = scrollBehavior,
+        tailProgressOverride = tailProgress,
     )
 }
