@@ -90,6 +90,8 @@ fun FloatingTabBar(
     minChipWidth: Dp = 0.dp,
     badgeBackground: Boolean = false,
     selectionPosition: (() -> Float)? = null,
+    // Mango: several chips can be selected at once (global search filters); selectedIndex is then ignored
+    selectedIndices: Set<Int>? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val selectedColor = colors.primary
@@ -160,7 +162,7 @@ fun FloatingTabBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEachIndexed { index, item ->
-                val selected = index == selectedIndex
+                val selected = if (selectedIndices != null) index in selectedIndices else index == selectedIndex
                 val content by animateColorAsState(
                     targetValue = if (selected) colors.onPrimary else colors.onSurface,
                     label = "chipContent",

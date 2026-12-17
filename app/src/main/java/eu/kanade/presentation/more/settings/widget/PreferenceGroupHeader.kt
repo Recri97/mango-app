@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -19,8 +20,9 @@ fun PreferenceGroupHeader(title: String) {
             .padding(bottom = 8.dp, top = 14.dp),
     ) {
         Text(
-            text = title.uppercase(),
-            color = MaterialTheme.colorScheme.secondary,
+            text = title,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 24.dp),
             style = MaterialTheme.typography.bodyMedium,
         )

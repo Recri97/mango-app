@@ -1,6 +1,7 @@
 package eu.kanade.presentation.browse
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -24,6 +26,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,16 +35,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.domain.source.model.installedExtension
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.SourceIcon
 import eu.kanade.presentation.components.AnimatedFloatingSearchBox
 import eu.kanade.presentation.components.SOURCE_SEARCH_BOX_HEIGHT
+import eu.kanade.presentation.components.StatusBarScrim
+import eu.kanade.presentation.components.rememberScrollFadeDistance
 import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.tachiyomi.ui.browse.migration.sources.MigrateSourceScreenModel
 import eu.kanade.tachiyomi.util.system.copyToClipboard
@@ -61,6 +69,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import kotlin.math.roundToInt
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -142,6 +151,17 @@ private fun MigrateSourceList(
         val density = LocalDensity.current
         val searchBoxHeight = androidx.compose.ui.unit.Dp(0f)
         var headerHeightPx by remember { mutableIntStateOf(0) }
+        // Mango: same progress as the bar's gradient tail (0 before scrolling, 1 after TAIL of scrolling)
+        val fadeDistance = rememberScrollFadeDistance()
+        val tailProgress by remember(lazyListState, fadeDistance) {
+            derivedStateOf {
+                if (lazyListState.firstVisibleItemIndex > 0) {
+                    1f
+                } else {
+                    (lazyListState.firstVisibleItemScrollOffset / fadeDistance).coerceIn(0f, 1f)
+                }
+            }
+        }
         val headerHeight = with(density) { headerHeightPx.toDp() }
 
             FastScrollLazyColumn(
@@ -185,12 +205,22 @@ private fun MigrateSourceList(
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                // Mango: right under the bar; the gradient tail is off before scrolling (TabbedScreen)
-                .padding(top = toolbarTop),
+                // Mango: right under the bar before scrolling; while scrolling it slides down below the bar's
+                // gradient tail so the text and the icons are never covered by it
+                .padding(top = toolbarTop)
+                .offset { IntOffset(0, (StatusBarScrim.TAIL.toPx() * tailProgress).roundToInt()) },
         ) {
         Row(
             modifier = Modifier
                 .onSizeChanged { headerHeightPx = it.height }
+                // Mango: soft page-coloured backdrop (only once scrolled) so the rows do not show through the text
+                .background(
+                    Brush.verticalGradient(
+                        0f to MaterialTheme.colorScheme.background.copy(alpha = 0.96f * tailProgress),
+                        0.8f to MaterialTheme.colorScheme.background.copy(alpha = 0.9f * tailProgress),
+                        1f to Color.Transparent,
+                    ),
+                )
                 .padding(start = MaterialTheme.padding.medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {

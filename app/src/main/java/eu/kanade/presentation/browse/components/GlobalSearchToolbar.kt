@@ -1,36 +1,28 @@
 package eu.kanade.presentation.browse.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.FloatingTabBar
+import eu.kanade.presentation.components.FloatingTabItem
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -82,68 +74,51 @@ fun GlobalSearchToolbar(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = MaterialTheme.padding.small),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-        ) {
-            // TODO: make this UX better; it only applies when triggering a new search
+        // Mango: same chips as Popular / Latest / Filter in a source
+        val chips = buildList {
             if (!hideSourceFilter) {
-                // KMK -->
                 if (hasPinnedSources) {
-                    // KMK <--
-                    FilterChip(
-                        selected = sourceFilter == SourceFilter.PinnedOnly,
-                        onClick = { onChangeSearchFilter(SourceFilter.PinnedOnly) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.PushPin,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(FilterChipDefaults.IconSize),
-                            )
-                        },
-                        label = {
-                            Text(text = stringResource(MR.strings.pinned_sources))
-                        },
+                    add(
+                        SearchChip(
+                            item = FloatingTabItem(
+                                title = stringResource(MR.strings.pinned_sources),
+                                icon = Icons.Outlined.PushPin,
+                            ),
+                            selected = sourceFilter == SourceFilter.PinnedOnly,
+                            onClick = { onChangeSearchFilter(SourceFilter.PinnedOnly) },
+                        ),
                     )
                 }
-                FilterChip(
-                    selected = sourceFilter == SourceFilter.All,
-                    onClick = { onChangeSearchFilter(SourceFilter.All) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.DoneAll,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(FilterChipDefaults.IconSize),
-                        )
-                    },
-                    label = {
-                        Text(text = stringResource(MR.strings.all))
-                    },
+                add(
+                    SearchChip(
+                        item = FloatingTabItem(title = stringResource(MR.strings.all), icon = Icons.Outlined.DoneAll),
+                        selected = sourceFilter == SourceFilter.All,
+                        onClick = { onChangeSearchFilter(SourceFilter.All) },
+                    ),
                 )
-
-                VerticalDivider()
             }
-
-            FilterChip(
-                selected = onlyShowHasResults,
-                onClick = { onToggleResults() },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.FilterList,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(FilterChipDefaults.IconSize),
-                    )
-                },
-                label = {
-                    Text(text = stringResource(MR.strings.has_results))
-                },
+            add(
+                SearchChip(
+                    item = FloatingTabItem(
+                        title = stringResource(MR.strings.has_results),
+                        icon = Icons.Outlined.FilterList,
+                    ),
+                    selected = onlyShowHasResults,
+                    onClick = { onToggleResults() },
+                ),
             )
         }
-
+        FloatingTabBar(
+            items = chips.map { it.item },
+            selectedIndex = -1,
+            selectedIndices = chips.withIndex().filter { it.value.selected }.map { it.index }.toSet(),
+            onTabClick = { chips[it].onClick() },
+        )
     }
 }
+
+private class SearchChip(
+    val item: FloatingTabItem,
+    val selected: Boolean,
+    val onClick: () -> Unit,
+)

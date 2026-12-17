@@ -525,18 +525,10 @@ fun detailCardColor(): Color =
 fun detailChipColor(): Color =
     lerp(detailCardColor(), MaterialTheme.colorScheme.primary, 0.20f)
 
+/** Mango: same card colour as v1.15.9 (surface container nudged 7% towards the content colour). */
 @Composable
-fun cardContainerColor(): Color {
-    val colors = MaterialTheme.colorScheme
-    val card = colors.surfaceContainer
-    // Mango: in themes where the card is almost the same as the (pure black) page, the card is tinted with
-    // the theme's own primary colour so it can be seen. Themes whose cards already show are left as they are.
-    return if (colors.background.luminance() < 0.1f && card.luminance() - colors.background.luminance() < 0.015f) {
-        lerp(card, colors.primary, 0.14f)
-    } else {
-        card
-    }
-}
+fun cardContainerColor(): Color =
+    lerp(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface, 0.07f)
 
 /** Background of dialogs: the previous card colour (a bit lighter than the cards). */
 @Composable

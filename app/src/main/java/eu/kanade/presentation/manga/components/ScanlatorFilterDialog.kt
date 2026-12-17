@@ -98,8 +98,13 @@ fun ScanlatorFilterDialog(
         ),
         confirmButton = {
             if (sortedAvailableScanlators.isEmpty()) {
-                TextButton(onClick = onDismissRequest) {
-                    Text(text = stringResource(MR.strings.action_cancel))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
+                ) {
+                    eu.kanade.presentation.components.DialogTextButton(onClick = onDismissRequest) {
+                        Text(text = stringResource(MR.strings.action_cancel))
+                    }
                 }
             } else {
                 // Mango: Reset / OK filled, Cancel plain

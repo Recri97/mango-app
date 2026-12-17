@@ -102,7 +102,7 @@ fun ExpressiveDialogCard(
                                     MaterialTheme.typography.titleLarge.copy(
                                         fontSize = 23.sp,
                                         lineHeight = 30.sp,
-                                        fontWeight = FontWeight.Normal,
+                                        fontWeight = FontWeight.SemiBold,
                                         lineHeightStyle = LineHeightStyle(
                                             LineHeightStyle.Alignment.Center,
                                             LineHeightStyle.Trim.None,
