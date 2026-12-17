@@ -26,6 +26,7 @@ fun HistoryDeleteDialog(
     var removeEverything by remember { mutableStateOf(false) }
 
     AlertDialog(
+        showCloseButton = false, // Mango: confirm popups have no X
         title = {
             Text(text = stringResource(MR.strings.action_remove))
         },
@@ -65,6 +66,7 @@ fun HistoryDeleteAllDialog(
     onDelete: () -> Unit,
 ) {
     AlertDialog(
+        showCloseButton = false, // Mango: confirm popups have no X
         title = {
             Text(text = stringResource(MR.strings.action_remove_everything))
         },

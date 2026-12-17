@@ -91,7 +91,11 @@ fun GlobalSearchToolbar(
                 }
                 add(
                     SearchChip(
-                        item = FloatingTabItem(title = stringResource(MR.strings.all), icon = Icons.Outlined.DoneAll),
+                        item = FloatingTabItem(
+                            title = stringResource(MR.strings.all),
+                            icon = Icons.Outlined.DoneAll,
+                            weight = 0.6f, // Mango: narrower, so "Has results" is not cut off
+                        ),
                         selected = sourceFilter == SourceFilter.All,
                         onClick = { onChangeSearchFilter(SourceFilter.All) },
                     ),

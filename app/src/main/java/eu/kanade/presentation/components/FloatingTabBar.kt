@@ -61,6 +61,8 @@ data class FloatingTabItem(
     val title: String,
     val badge: Int? = null,
     val icon: ImageVector? = null,
+    // Mango: relative width of the chip when fixedWidth (1 = equal share)
+    val weight: Float = 1f,
 )
 
 private val InnerCorner = 10.dp
@@ -177,7 +179,7 @@ fun FloatingTabBar(
                 val isLast = index == items.lastIndex
                 Box(
                     modifier = Modifier
-                        .then(if (fixedWidth) Modifier.weight(1f) else Modifier)
+                        .then(if (fixedWidth) Modifier.weight(item.weight) else Modifier)
                         .height(chipHeight - 4.dp) // Mango: slightly smaller, still centred in the 56dp row
                         .widthIn(min = minChipWidth)
                         .onGloballyPositioned {

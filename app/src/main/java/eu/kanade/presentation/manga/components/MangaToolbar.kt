@@ -151,50 +151,64 @@ fun MangaToolbar(
         return
     }
 
-    val overflowItems = buildList<Pair<String, () -> Unit>> {
-                    add(stringResource(MR.strings.action_webview_refresh) to onClickRefresh)
-                    if (onClickEditCategory != null) {
-                        add(stringResource(MR.strings.action_edit_categories) to onClickEditCategory)
-                    }
-                    if (onClickMigrate != null) {
-                        add(stringResource(MR.strings.action_migrate) to onClickMigrate)
-                    }
-                    if (onClickShare != null) {
-                        add(stringResource(MR.strings.action_share) to onClickShare)
-                    }
-                    add(stringResource(MR.strings.action_notes) to onClickEditNotes)
-                    // SY -->
-                    if (onClickMerge != null) {
-                        add(stringResource(SYMR.strings.merge) to onClickMerge)
-                    }
-                    if (onClickEditInfo != null) {
-                        add(stringResource(SYMR.strings.action_edit_info) to onClickEditInfo)
-                    }
-                    // KMK -->
-                    if (onClickRelatedMangas != null) {
-                        add(stringResource(KMR.strings.pref_source_related_mangas) to onClickRelatedMangas)
-                    }
-                    // KMK <--
-                    if (onClickRecommend != null) {
-                        add(stringResource(SYMR.strings.az_recommends) to onClickRecommend)
-                    }
-                    if (onClickMergedSettings != null) {
-                        add(stringResource(SYMR.strings.merge_settings) to onClickMergedSettings)
-                    }
-                    // SY <--
-                    // KMK -->
-                    if (onOpenMangaFolder != null) {
-                        add(stringResource(KMR.strings.action_open_folder) to onOpenMangaFolder)
-                    }
-                    add(stringResource(KMR.strings.action_clear_manga) to onClearManga)
-                    if (onClickSourceSettings != null) {
-                        add(stringResource(MR.strings.source_settings) to onClickSourceSettings)
-                    }
-                    if (isDebugBuildType) {
-                        add("Colors Palette" to onPaletteScreenClick)
-                    }
-                    // KMK <--
-    }
+    // Mango: grouped with dividers. Refresh (pull to refresh) and Edit categories (category button) are
+    // not in the menu any more.
+    val overflowGroups = buildList<List<OverflowEntry>> {
+        add(
+            buildList {
+                if (onClickMigrate != null) {
+                    add(OverflowEntry(stringResource(MR.strings.action_migrate), onClickMigrate))
+                }
+                if (onClickShare != null) {
+                    add(OverflowEntry(stringResource(MR.strings.action_share), onClickShare))
+                }
+                add(OverflowEntry(stringResource(MR.strings.action_notes), onClickEditNotes))
+            },
+        )
+        add(
+            buildList {
+                // SY -->
+                if (onClickMerge != null) {
+                    add(OverflowEntry(stringResource(SYMR.strings.merge), onClickMerge))
+                }
+                if (onClickEditInfo != null) {
+                    add(OverflowEntry(stringResource(SYMR.strings.action_edit_info), onClickEditInfo))
+                }
+                if (onClickMergedSettings != null) {
+                    add(OverflowEntry(stringResource(SYMR.strings.merge_settings), onClickMergedSettings))
+                }
+                // SY <--
+            },
+        )
+        add(
+            buildList {
+                // KMK -->
+                if (onClickRelatedMangas != null) {
+                    add(OverflowEntry(stringResource(KMR.strings.pref_source_related_mangas), onClickRelatedMangas))
+                }
+                // KMK <--
+                if (onClickRecommend != null) {
+                    add(OverflowEntry(stringResource(SYMR.strings.az_recommends), onClickRecommend))
+                }
+            },
+        )
+        add(
+            buildList {
+                // KMK -->
+                if (onOpenMangaFolder != null) {
+                    add(OverflowEntry(stringResource(KMR.strings.action_open_folder), onOpenMangaFolder))
+                }
+                if (onClickSourceSettings != null) {
+                    add(OverflowEntry(stringResource(MR.strings.source_settings), onClickSourceSettings))
+                }
+                if (isDebugBuildType) {
+                    add(OverflowEntry("Colors Palette", onPaletteScreenClick))
+                }
+                // KMK <--
+            },
+        )
+        add(listOf(OverflowEntry(stringResource(KMR.strings.action_clear_manga), onClearManga, destructive = true)))
+    }.filter { it.isNotEmpty() }
 
     val goHome: (() -> Boolean?)? = { onHomeClicked() }.takeIf {
         isHomeEnabled &&
@@ -337,14 +351,32 @@ fun MangaToolbar(
                     expanded = overflowExpanded,
                     onDismissRequest = { overflowExpanded = false },
                 ) {
-                    overflowItems.forEach { (itemTitle, itemClick) ->
-                        DropdownMenuItem(
-                            text = { Text(text = itemTitle) },
-                            onClick = {
-                                overflowExpanded = false
-                                itemClick()
-                            },
-                        )
+                    overflowGroups.forEachIndexed { groupIndex, group ->
+                        if (groupIndex > 0) {
+                            androidx.compose.material3.HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 4.dp, horizontal = 12.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                            )
+                        }
+                        group.forEach { entry ->
+                            DropdownMenuItem(
+                                modifier = Modifier.height(40.dp), // Mango: tighter rows
+                                text = {
+                                    Text(
+                                        text = entry.title,
+                                        color = if (entry.destructive) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            androidx.compose.ui.graphics.Color.Unspecified
+                                        },
+                                    )
+                                },
+                                onClick = {
+                                    overflowExpanded = false
+                                    entry.onClick()
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -485,3 +517,9 @@ private fun MangaSearchPill(
         }
     }
 }
+
+private class OverflowEntry(
+    val title: String,
+    val onClick: () -> Unit,
+    val destructive: Boolean = false,
+)

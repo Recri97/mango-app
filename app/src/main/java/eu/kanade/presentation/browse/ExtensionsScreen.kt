@@ -490,7 +490,7 @@ private fun ExtensionItemActions(
     ) {
         when {
             !isIdle -> {
-                IconButton(onClick = { onClickItemCancel(extension) }) {
+                TonalIconButton(onClick = { onClickItemCancel(extension) }) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
                         contentDescription = stringResource(MR.strings.action_cancel),
@@ -498,7 +498,7 @@ private fun ExtensionItemActions(
                 }
             }
               installStep == InstallStep.Error -> {
-                IconButton(onClick = { onClickItemAction(extension) }) {
+                TonalIconButton(onClick = { onClickItemAction(extension) }) {
                     Icon(
                         imageVector = Icons.Outlined.Refresh,
                         contentDescription = stringResource(MR.strings.action_retry),
@@ -508,7 +508,7 @@ private fun ExtensionItemActions(
             installStep == InstallStep.Idle -> {
                 when (extension) {
                     is Extension.Installed -> {
-                        IconButton(onClick = { onClickItemSecondaryAction(extension) }) {
+                        TonalIconButton(onClick = { onClickItemSecondaryAction(extension) }) {
                             Icon(
                                 imageVector = Icons.Outlined.Settings,
                                 contentDescription = stringResource(MR.strings.action_settings),
@@ -516,7 +516,7 @@ private fun ExtensionItemActions(
                         }
 
                         if (extension.hasUpdate) {
-                            IconButton(onClick = { onClickItemAction(extension) }) {
+                            TonalIconButton(onClick = { onClickItemAction(extension) }) {
                                 Icon(
                                     imageVector = Icons.Outlined.GetApp,
                                     contentDescription = stringResource(MR.strings.ext_update),
@@ -525,7 +525,7 @@ private fun ExtensionItemActions(
                         }
                     }
                     is Extension.Untrusted -> {
-                        IconButton(onClick = { onClickItemAction(extension) }) {
+                        TonalIconButton(onClick = { onClickItemAction(extension) }) {
                             Icon(
                                 imageVector = Icons.Outlined.VerifiedUser,
                                 contentDescription = stringResource(MR.strings.ext_trust),
@@ -534,7 +534,7 @@ private fun ExtensionItemActions(
                     }
                     is Extension.Available -> {
                         if (extension.sources.isNotEmpty()) {
-                            IconButton(
+                            TonalIconButton(
                                 onClick = { onClickItemSecondaryAction(extension) },
                             ) {
                                 Icon(
@@ -544,7 +544,7 @@ private fun ExtensionItemActions(
                             }
                         }
 
-                        IconButton(onClick = { onClickItemAction(extension) }) {
+                        TonalIconButton(onClick = { onClickItemAction(extension) }) {
                             Icon(
                                 imageVector = Icons.Outlined.GetApp,
                                 contentDescription = stringResource(MR.strings.ext_install),
@@ -555,6 +555,23 @@ private fun ExtensionItemActions(
             }
         }
     }
+}
+
+/** Mango: tappable action buttons get a round tonal background, like the pin button of the sources list. */
+@Composable
+private fun TonalIconButton(
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(44.dp),
+        colors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+        content = content,
+    )
 }
 
 @Composable
