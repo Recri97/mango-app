@@ -246,4 +246,26 @@ fun DialogOptionRow(
         content = content,
     )
 }
+
+/** [DialogOptionRow] with the rounded checkbox and a label (accent colour while checked). */
+@Composable
+fun DialogCheckboxRow(
+    index: Int,
+    count: Int,
+    label: String,
+    checked: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DialogOptionRow(index = index, count = count, modifier = modifier, onClick = onClick) {
+        RoundedCheckbox(
+            state = if (checked) RoundedCheckboxState.Checked else RoundedCheckboxState.Unchecked,
+        )
+        Text(
+            text = label,
+            modifier = Modifier.padding(start = 12.dp),
+            color = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
 // Mango <--

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,6 +32,7 @@ import androidx.preference.EditTextPreference
 import androidx.preference.PreferenceFragmentCompat
 import eu.kanade.presentation.theme.addCardRows
 import androidx.preference.PreferenceScreen
+import androidx.recyclerview.widget.RecyclerView
 import androidx.preference.forEach
 import androidx.preference.getOnBindEditTextListener
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -39,6 +41,7 @@ import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.LocalToolbarGradient
 import eu.kanade.presentation.components.TopBarsScrim
+import eu.kanade.presentation.components.rememberScrollFadeDistance
 import eu.kanade.presentation.theme.VIEW_COLORS_THEME_OVERLAY
 import eu.kanade.presentation.theme.applyViewColors
 import eu.kanade.presentation.theme.themePreferenceDialogs
@@ -93,7 +96,13 @@ class SourcePreferencesScreen(val sourceId: Long) : Screen() {
                 ) {
                     add(it, SourcePreferencesFragment.getInstance(sourceId, viewColors, topPx, bottomPx), null)
                 }
-                TopBarsScrim(height = topPadding, modifier = Modifier.align(Alignment.TopCenter))
+                // Mango: no gradient over the first rows before the list is scrolled
+                val fadeDistance = rememberScrollFadeDistance()
+                TopBarsScrim(
+                    height = topPadding,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                    tailProgress = { (SourcePreferencesFragment.scrolledPx / fadeDistance).coerceIn(0f, 1f) },
+                )
             }
         }
     }
@@ -171,6 +180,13 @@ class SourcePreferencesFragment : PreferenceFragmentCompat() {
             val pref = adapter?.getItem(position)
             pref != null && pref !is androidx.preference.PreferenceCategory
         }
+        // Mango: report how far the list scrolled, so the top gradient only shows once content is under the bar
+        scrolledPx = 0f
+        listView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                scrolledPx = recyclerView.computeVerticalScrollOffset().toFloat()
+            }
+        })
         listView.setPadding(
             listView.paddingLeft,
             args.getInt(PADDING_TOP),
@@ -229,6 +245,9 @@ class SourcePreferencesFragment : PreferenceFragmentCompat() {
     }
 
     companion object {
+        // Mango: vertical scroll offset of the preference list, read by the screen for the top gradient
+        var scrolledPx by mutableFloatStateOf(0f)
+
         private const val SOURCE_ID = "source_id"
         private const val VIEW_COLORS = "view_colors"
         private const val PADDING_TOP = "padding_top"

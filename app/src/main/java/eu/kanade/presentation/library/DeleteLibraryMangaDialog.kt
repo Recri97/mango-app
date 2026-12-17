@@ -2,6 +2,7 @@ package eu.kanade.presentation.library
 
 import androidx.compose.foundation.layout.Column
 import eu.kanade.presentation.components.AlertDialog
+import eu.kanade.presentation.components.DialogCheckboxRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -12,7 +13,6 @@ import androidx.compose.runtime.setValue
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -32,6 +32,7 @@ fun DeleteLibraryMangaDialog(
         )
     }
     AlertDialog(
+        showCloseButton = false, // Mango: confirm popups have no X
         onDismissRequest = onDismissRequest,
         dismissButton = {
             TextButton(onClick = onDismissRequest) {
@@ -58,10 +59,13 @@ fun DeleteLibraryMangaDialog(
         text = {
             Column {
                 list.forEachIndexed { index, state ->
-                    LabeledCheckbox(
+                    // Mango: same rounded checkbox row as the other popups
+                    DialogCheckboxRow(
+                        index = index,
+                        count = list.size,
                         label = stringResource(state.value),
                         checked = state.isChecked,
-                        onCheckedChange = {
+                        onClick = {
                             val mutableList = list.toMutableList()
                             mutableList[index] = state.next() as CheckboxState.State<StringResource>
                             list = mutableList.toList()

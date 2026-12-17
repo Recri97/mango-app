@@ -2,7 +2,13 @@ package eu.kanade.presentation.history.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AlertDialog
+import eu.kanade.presentation.components.DialogOptionRow
+import eu.kanade.presentation.components.RoundedCheckbox
+import eu.kanade.presentation.components.RoundedCheckboxState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -14,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -36,11 +41,29 @@ fun HistoryDeleteDialog(
             ) {
                 Text(text = stringResource(MR.strings.dialog_with_checkbox_remove_description))
 
-                LabeledCheckbox(
-                    label = stringResource(MR.strings.dialog_with_checkbox_reset),
-                    checked = removeEverything,
-                    onCheckedChange = { removeEverything = it },
-                )
+                // Mango: same rounded checkbox row as the other popups
+                DialogOptionRow(
+                    index = 0,
+                    count = 1,
+                    onClick = { removeEverything = !removeEverything },
+                ) {
+                    RoundedCheckbox(
+                        state = if (removeEverything) {
+                            RoundedCheckboxState.Checked
+                        } else {
+                            RoundedCheckboxState.Unchecked
+                        },
+                    )
+                    Text(
+                        text = stringResource(MR.strings.dialog_with_checkbox_reset),
+                        modifier = Modifier.padding(start = 12.dp),
+                        color = if (removeEverything) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    )
+                }
             }
         },
         onDismissRequest = onDismissRequest,

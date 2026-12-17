@@ -17,6 +17,7 @@ fun MigrationMangaDialog(
     onMigrate: () -> Unit,
 ) {
     AlertDialog(
+        showCloseButton = false, // Mango: confirm popups have no X
         onDismissRequest = onDismissRequest,
         title = {
             Text(
