@@ -81,7 +81,6 @@ fun <T> TriStateListDialog(
                             eu.kanade.presentation.components.DialogOptionRow(
                                 index = index,
                                 count = items.size,
-                                selected = state == State.CHECKED,
                                 onClick = {
                                     selected[index] = when (state) {
                                         State.UNCHECKED -> State.CHECKED
@@ -90,18 +89,13 @@ fun <T> TriStateListDialog(
                                     }
                                 },
                             ) {
-                                Icon(
+                                // Mango: rounded checkbox, "exclude" in the error colour
+                                eu.kanade.presentation.components.RoundedCheckbox(
                                     modifier = Modifier.padding(end = 16.dp),
-                                    imageVector = when (state) {
-                                        State.UNCHECKED -> Icons.Rounded.CheckBoxOutlineBlank
-                                        State.CHECKED -> Icons.Rounded.CheckBox
-                                        State.INVERSED -> Icons.Rounded.DisabledByDefault
-                                    },
-                                    tint = when (state) {
-                                        State.UNCHECKED -> LocalContentColor.current
-                                        // Mango: "exclude" uses the error colour
-                                        State.INVERSED -> MaterialTheme.colorScheme.error
-                                        State.CHECKED -> MaterialTheme.colorScheme.primary
+                                    state = when (state) {
+                                        State.UNCHECKED -> eu.kanade.presentation.components.RoundedCheckboxState.Unchecked
+                                        State.CHECKED -> eu.kanade.presentation.components.RoundedCheckboxState.Checked
+                                        State.INVERSED -> eu.kanade.presentation.components.RoundedCheckboxState.Excluded
                                     },
                                     contentDescription = stringResource(
                                         when (state) {

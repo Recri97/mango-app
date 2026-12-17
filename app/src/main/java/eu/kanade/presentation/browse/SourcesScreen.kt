@@ -1,5 +1,9 @@
 package eu.kanade.presentation.browse
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -251,18 +255,24 @@ private fun SourcePinButton(
     onClick: () -> Unit,
 ) {
     val icon = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin
-    val tint = if (isPinned) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onBackground.copy(
-            alpha = SECONDARY_ALPHA,
-        )
-    }
     val description = if (isPinned) MR.strings.action_unpin else MR.strings.action_pin
-    IconButton(onClick = onClick) {
+    // Mango: round tonal background when pinned, and moved 8dp closer to the edge (the mockup)
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .offset(x = 8.dp)
+            .size(44.dp),
+        colors = IconButtonDefaults.iconButtonColors(
+            containerColor = if (isPinned) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+            contentColor = if (isPinned) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        ),
+    ) {
         Icon(
             imageVector = icon,
-            tint = tint,
             contentDescription = stringResource(description),
         )
     }

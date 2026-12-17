@@ -307,24 +307,16 @@ fun ChangeCategoryDialog(
                     eu.kanade.presentation.components.DialogOptionRow(
                         index = index,
                         count = selection.size,
-                        selected = checkbox is CheckboxState.State.Checked ||
-                            checkbox is CheckboxState.TriState.Include,
                         onClick = { onChange(checkbox) },
                     ) {
-                        when (checkbox) {
-                            is CheckboxState.TriState -> {
-                                TriStateCheckbox(
-                                    state = checkbox.asToggleableState(),
-                                    onClick = null,
-                                )
-                            }
-                            is CheckboxState.State -> {
-                                Checkbox(
-                                    checked = checkbox.isChecked,
-                                    onCheckedChange = null,
-                                )
-                            }
-                        }
+                        // Mango: rounded checkbox like the mockups
+                        eu.kanade.presentation.components.RoundedCheckbox(
+                            state = when (checkbox) {
+                                is CheckboxState.TriState.Include, is CheckboxState.State.Checked -> eu.kanade.presentation.components.RoundedCheckboxState.Checked
+                                is CheckboxState.TriState.Exclude -> eu.kanade.presentation.components.RoundedCheckboxState.Excluded
+                                else -> eu.kanade.presentation.components.RoundedCheckboxState.Unchecked
+                            },
+                        )
                         val checked = checkbox is CheckboxState.State.Checked ||
                             checkbox is CheckboxState.TriState.Include
                         Text(

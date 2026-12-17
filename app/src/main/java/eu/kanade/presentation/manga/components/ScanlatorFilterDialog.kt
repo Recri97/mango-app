@@ -78,19 +78,8 @@ fun ScanlatorFilterDialog(
                                 }
                             },
                         ) {
-                            Icon(
-                                imageVector = if (isExcluded) {
-                                    Icons.Rounded.DisabledByDefault
-                                } else {
-                                    Icons.Rounded.CheckBoxOutlineBlank
-                                },
-                                tint = if (isExcluded) {
-                                    // Mango: "exclude" is shown with the error colour, "include" stays primary
-                                    MaterialTheme.colorScheme.error
-                                } else {
-                                    LocalContentColor.current
-                                },
-                                contentDescription = null,
+                            eu.kanade.presentation.components.RoundedCheckbox(
+                                state = if (isExcluded) eu.kanade.presentation.components.RoundedCheckboxState.Excluded else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked,
                             )
                             Text(
                                 text = scanlator,

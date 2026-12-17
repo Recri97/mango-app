@@ -97,7 +97,6 @@ private fun DialogRow(
     eu.kanade.presentation.components.DialogOptionRow(
         index = index,
         count = count,
-        selected = isSelected,
         onClick = { if (!isSelected) onSelected() },
     ) {
         RadioButton(

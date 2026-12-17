@@ -222,8 +222,6 @@ fun DialogOptionRow(
     index: Int,
     count: Int,
     modifier: Modifier = Modifier,
-    // Mango: the chosen row gets the secondary container colour (M3 selected list item)
-    selected: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -241,25 +239,11 @@ fun DialogOptionRow(
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .clip(shape)
-            .background(optionRowColor(selected))
+            .background(MaterialTheme.colorScheme.background)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )
-}
-
-/**
- * Row colour inside a popup: one tonal step away from the card (lighter on dark themes), so the rows no longer
- * look like black holes. The chosen row uses the secondary container.
- */
-@Composable
-private fun optionRowColor(selected: Boolean): androidx.compose.ui.graphics.Color {
-    val colors = MaterialTheme.colorScheme
-    return if (selected) {
-        colors.secondaryContainer
-    } else {
-        androidx.compose.ui.graphics.lerp(cardContainerColor(), colors.onSurface, 0.06f)
-    }
 }
 // Mango <--

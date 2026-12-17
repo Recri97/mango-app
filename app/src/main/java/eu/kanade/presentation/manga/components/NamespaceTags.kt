@@ -1,5 +1,10 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -171,14 +176,30 @@ fun TagsChip(
     // KMK <--
 ) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        // Mango: 14dp corners (the mockup). While pressed the chip turns primary and becomes a full pill,
+        // like the selected category chip in the library.
+        val interactionSource = remember { MutableInteractionSource() }
+        val pressed = interactionSource.collectIsPressedAsState().value
+        val corner = animateDpAsState(if (pressed) 18.dp else 14.dp, label = "tagCorner").value
+        val chipContainer = animateColorAsState(
+            if (pressed) MaterialTheme.colorScheme.primary else eu.kanade.presentation.components.detailChipColor(),
+            label = "tagContainer",
+        ).value
+        val chipLabel = animateColorAsState(
+            if (pressed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+            label = "tagLabel",
+        ).value
+        val chipShape = RoundedCornerShape(corner)
+        val chipModifier = modifier.height(36.dp)
         if (onClick != null) {
             // KMK -->
             if (borderM3 != null || pureDarkMode) {
                 // KMK <--
                 SuggestionChip(
-                    modifier = modifier,
+                    modifier = chipModifier,
                     onClick = onClick,
-                    shape = RoundedCornerShape(50),
+                    interactionSource = interactionSource,
+                    shape = chipShape,
                     label = {
                         Text(
                             text = text,
@@ -194,15 +215,16 @@ fun TagsChip(
                             borderColor = MaterialTheme.colorScheme.primary,
                         ),
                     colors = SuggestionChipDefaultsM3.suggestionChipColors(
-                        containerColor = eu.kanade.presentation.components.detailChipColor(),
-                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        containerColor = chipContainer,
+                        labelColor = chipLabel,
                     ),
                 )
             } else {
                 ElevatedSuggestionChip(
-                    modifier = modifier,
+                    modifier = chipModifier,
                     onClick = onClick,
-                    shape = RoundedCornerShape(50),
+                    interactionSource = interactionSource,
+                    shape = chipShape,
                     label = {
                         Text(
                             text = text,
@@ -212,15 +234,16 @@ fun TagsChip(
                         )
                     },
                     colors = SuggestionChipDefaultsM3.elevatedSuggestionChipColors(
-                        containerColor = eu.kanade.presentation.components.detailChipColor(),
-                        labelColor = MaterialTheme.colorScheme.onSurface,
+                        containerColor = chipContainer,
+                        labelColor = chipLabel,
                     ),
                 )
             }
             // KMK <--
         } else {
             SuggestionChip(
-                modifier = modifier,
+                modifier = chipModifier,
+                shape = RoundedCornerShape(14.dp),
                 label = {
                     Text(
                         text = text,
