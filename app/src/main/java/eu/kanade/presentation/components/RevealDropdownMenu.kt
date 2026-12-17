@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -525,7 +526,17 @@ fun detailChipColor(): Color =
     lerp(detailCardColor(), MaterialTheme.colorScheme.primary, 0.20f)
 
 @Composable
-fun cardContainerColor(): Color = MaterialTheme.colorScheme.surfaceContainer // Mango: like the mockups
+fun cardContainerColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    val card = colors.surfaceContainer
+    // Mango: in themes where the card is almost the same as the (pure black) page, the card is tinted with
+    // the theme's own primary colour so it can be seen. Themes whose cards already show are left as they are.
+    return if (colors.background.luminance() < 0.1f && card.luminance() - colors.background.luminance() < 0.015f) {
+        lerp(card, colors.primary, 0.14f)
+    } else {
+        card
+    }
+}
 
 /** Background of dialogs: the previous card colour (a bit lighter than the cards). */
 @Composable

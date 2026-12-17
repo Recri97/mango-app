@@ -189,11 +189,11 @@ object SettingsMainScreen : Screen() {
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            // Mango: icon on a rounded square background (the mockup)
+                            // Mango: icon on a circle background (the mockup)
                             Box(
                                 modifier = Modifier
                                     .size(48.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(androidx.compose.foundation.shape.CircleShape)
                                     .background(
                                         if (selected) {
                                             MaterialTheme.colorScheme.primary

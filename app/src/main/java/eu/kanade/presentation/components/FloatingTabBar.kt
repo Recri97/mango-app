@@ -232,8 +232,8 @@ fun FloatingTabBar(
                                 text = item.title,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                                fontWeight = FontWeight.Medium,
                                 // Equal-width chips: the title gives way, so the count is never squeezed to nothing
                                 modifier = if (fixedWidth) Modifier.weight(1f, fill = false) else Modifier,
                             )
@@ -247,7 +247,7 @@ fun FloatingTabBar(
                                         maxLines = 1,
                                         softWrap = false,
                                         style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Medium,
                                     )
                                 }
                             }
@@ -281,7 +281,7 @@ private fun TabBadge(count: Int, selected: Boolean) {
             maxLines = 1,
             softWrap = false,
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
         )
     }
