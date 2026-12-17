@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import eu.kanade.presentation.components.AlertDialog
 import eu.kanade.presentation.components.DialogOptionRow
 import androidx.compose.material3.Checkbox
+import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MultiChoiceSegmentedButtonRow
@@ -505,7 +506,7 @@ object SettingsDataScreen : SearchableSettings {
                             }
                         },
                     ) {
-                        Checkbox(checked = titleSelected, onCheckedChange = null)
+                        eu.kanade.presentation.components.RoundedCheckbox(state = if (titleSelected) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked)
                         Text(text = stringResource(MR.strings.title), modifier = Modifier.padding(start = 12.dp))
                     }
                     DialogOptionRow(
@@ -517,7 +518,7 @@ object SettingsDataScreen : SearchableSettings {
                             null
                         },
                     ) {
-                        Checkbox(checked = authorSelected, onCheckedChange = null, enabled = titleSelected)
+                        eu.kanade.presentation.components.RoundedCheckbox(state = if (authorSelected) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked, modifier = Modifier.alpha(if (titleSelected) 1f else 0.38f))
                         Text(text = stringResource(MR.strings.author), modifier = Modifier.padding(start = 12.dp))
                     }
                     DialogOptionRow(
@@ -529,7 +530,7 @@ object SettingsDataScreen : SearchableSettings {
                             null
                         },
                     ) {
-                        Checkbox(checked = artistSelected, onCheckedChange = null, enabled = titleSelected)
+                        eu.kanade.presentation.components.RoundedCheckbox(state = if (artistSelected) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked, modifier = Modifier.alpha(if (titleSelected) 1f else 0.38f))
                         Text(text = stringResource(MR.strings.artist), modifier = Modifier.padding(start = 12.dp))
                     }
                 }

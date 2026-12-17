@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.model.ThemeMode
 import tachiyomi.i18n.MR
@@ -71,7 +73,14 @@ private fun ThemeModeButton(
     val start by animateDpAsState(if (selected || isFirst) height / 2 else 8.dp, label = "themeStart")
     val end by animateDpAsState(if (selected || isLast) height / 2 else 8.dp, label = "themeEnd")
     val container by animateColorAsState(
-        if (selected) colors.primary else colors.surfaceContainerHighest,
+        if (selected) {
+            colors.primary
+        } else if (colors.background.luminance() < 0.5f) {
+            // Mango: clearly darker than the (tinted) card it sits on
+            lerp(eu.kanade.presentation.components.cardContainerColor(), colors.background, 0.6f)
+        } else {
+            lerp(eu.kanade.presentation.components.cardContainerColor(), colors.onSurface, 0.10f)
+        },
         label = "themeContainer",
     )
     val content by animateColorAsState(

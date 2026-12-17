@@ -7,17 +7,20 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.padding
 import eu.kanade.presentation.components.AlertDialog
+import eu.kanade.presentation.components.DialogOptionRow
+import eu.kanade.presentation.components.DialogTextButton
+import eu.kanade.presentation.components.RoundedCheckbox
+import eu.kanade.presentation.components.RoundedCheckboxState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.util.fastForEach
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
@@ -33,7 +36,6 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -74,12 +76,30 @@ internal fun Screen.MigrateMangaDialog(
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
-                state.applicableFlags.fastForEach { flag ->
-                    LabeledCheckbox(
-                        label = stringResource(flag.getLabel()),
-                        checked = flag in state.selectedFlags,
-                        onCheckedChange = { screenModel.toggleSelection(flag) },
-                    )
+                // Mango: rows with their own background and the rounded checkbox, like the other popups
+                state.applicableFlags.forEachIndexed { index, flag ->
+                    DialogOptionRow(
+                        index = index,
+                        count = state.applicableFlags.size,
+                        onClick = { screenModel.toggleSelection(flag) },
+                    ) {
+                        RoundedCheckbox(
+                            state = if (flag in state.selectedFlags) {
+                                RoundedCheckboxState.Checked
+                            } else {
+                                RoundedCheckboxState.Unchecked
+                            },
+                        )
+                        Text(
+                            text = stringResource(flag.getLabel()),
+                            modifier = Modifier.padding(start = 12.dp),
+                            color = if (flag in state.selectedFlags) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                    }
                 }
             }
         },
@@ -87,7 +107,7 @@ internal fun Screen.MigrateMangaDialog(
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
             ) {
-                TextButton(
+                DialogTextButton(
                     onClick = {
                         // KMK -->
                         // Allow `migrate` mangas when using `Bulk-favorite`
@@ -101,7 +121,7 @@ internal fun Screen.MigrateMangaDialog(
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                TextButton(
+                DialogTextButton(
                     onClick = {
                         scope.launchIO {
                             screenModel.migrateManga(replace = false)
@@ -111,7 +131,8 @@ internal fun Screen.MigrateMangaDialog(
                 ) {
                     Text(text = stringResource(MR.strings.copy))
                 }
-                TextButton(
+                DialogTextButton(
+                    filled = true,
                     onClick = {
                         scope.launchIO {
                             screenModel.migrateManga(replace = true)
