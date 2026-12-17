@@ -260,11 +260,11 @@ private fun SourcePinButton(
 ) {
     val icon = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin
     val description = if (isPinned) MR.strings.action_unpin else MR.strings.action_pin
-    // Mango: round tonal background when pinned, and moved 8dp closer to the edge (the mockup)
+    // Mango: round tonal background when pinned; moved left so it does not sit under the page slider
     IconButton(
         onClick = onClick,
         modifier = Modifier
-            .offset(x = 8.dp)
+            .offset(x = (-6).dp)
             .size(44.dp),
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = if (isPinned) {

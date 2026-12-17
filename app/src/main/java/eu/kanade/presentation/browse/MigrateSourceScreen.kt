@@ -197,6 +197,9 @@ private fun MigrateSourceList(
                 text = stringResource(MR.strings.migration_selection_prompt),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.header,
+                // Mango: same weight and colour as the other headers
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
             )
 
             // KMK -->

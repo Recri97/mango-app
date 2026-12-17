@@ -57,7 +57,13 @@ fun MultiSelectListPreferenceWidget(
                                 count = preference.entries.size,
                                 onClick = { toggle() },
                             ) {
-                                androidx.compose.material3.Checkbox(checked = isSelected, onCheckedChange = null)
+                                eu.kanade.presentation.components.RoundedCheckbox(
+                                    state = if (isSelected) {
+                                        eu.kanade.presentation.components.RoundedCheckboxState.Checked
+                                    } else {
+                                        eu.kanade.presentation.components.RoundedCheckboxState.Unchecked
+                                    },
+                                )
                                 Text(
                                     text = current.value,
                                     style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,

@@ -192,7 +192,7 @@ internal fun DateHeading(
             modifier = Modifier
                 .padding(MaterialTheme.padding.small)
                 .padding(start = MaterialTheme.padding.small),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.primary, // Mango: like the other headers
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyMedium,
         )

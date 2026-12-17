@@ -265,7 +265,7 @@ private fun LibraryRegularToolbar(
                                 Text(
                                     text = "${title.numberOfManga}",
                                     fontSize = 13.sp,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
                             }
