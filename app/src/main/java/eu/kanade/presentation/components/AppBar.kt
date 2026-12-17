@@ -111,6 +111,8 @@ fun AppBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     // Mango: replaces the title text (merged Recents tab shows its switch here)
     titleOverride: (@Composable () -> Unit)? = null,
+    // Mango: own 0..1 progress of the soft tail under the bar (see the titleContent overload)
+    tailProgressOverride: (() -> Float)? = null,
 ) {
     val isActionMode by remember(actionModeCounter) {
         derivedStateOf { actionModeCounter > 0 }
@@ -140,6 +142,7 @@ fun AppBar(
         isActionMode = isActionMode,
         onCancelActionMode = onCancelActionMode,
         scrollBehavior = scrollBehavior,
+        tailProgressOverride = tailProgressOverride,
     )
 }
 
