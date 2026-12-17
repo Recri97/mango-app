@@ -135,7 +135,13 @@ fun TabbedScreen(
                 height = toolbarHeight + tabsHeight,
                 modifier = Modifier.align(Alignment.TopCenter),
                 solidHeight = toolbarHeight, // Mango
-                tailProgress = { scrollFades.getOrNull(state.currentPage)?.progress(fadeDistance) ?: 1f }, // Mango
+                tailProgress = {
+                    if (tabs.getOrNull(state.currentPage)?.scrimTail == false) {
+                        0f
+                    } else {
+                        scrollFades.getOrNull(state.currentPage)?.progress(fadeDistance) ?: 1f
+                    }
+                }, // Mango
             )
 
             // Fixed width floating bar: the tabs share the full width equally
@@ -160,5 +166,7 @@ data class TabContent(
     val searchQuery: String? = null,
     val onChangeSearchQuery: ((String?) -> Unit)? = null,
     val actions: ImmutableList<AppBar.AppBarAction> = persistentListOf(),
+    // Mango: false for tabs that keep their own floating header right under the chips (no gradient tail over it)
+    val scrimTail: Boolean = true,
     val content: @Composable (contentPadding: PaddingValues, snackbarHostState: SnackbarHostState) -> Unit,
 )

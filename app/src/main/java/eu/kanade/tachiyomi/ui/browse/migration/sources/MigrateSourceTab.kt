@@ -26,6 +26,7 @@ fun Screen.migrateSourceTab(): TabContent {
     val state by screenModel.state.collectAsState()
 
     return TabContent(
+        scrimTail = false, // Mango: the header sits right under the chips, no gradient over it
         titleRes = MR.strings.label_migration,
         // The search sits in the toolbar next to the help button
         searchEnabled = true,

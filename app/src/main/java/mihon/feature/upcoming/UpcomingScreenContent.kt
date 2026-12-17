@@ -197,8 +197,8 @@ internal fun DateHeading(
             style = MaterialTheme.typography.bodyMedium,
         )
         Badge(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ) {
             Text("$mangaCount")
         }

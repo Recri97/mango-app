@@ -137,15 +137,18 @@ fun SourcesScreen(
                             }
                         }
                         is SourceUiModel.Item -> {
+                            val first = state.items.getOrNull(index - 1) !is SourceUiModel.Item
+                            val last = state.items.getOrNull(index + 1) !is SourceUiModel.Item
                             item(
-                                key = "source-${model.source.key()}",
+                                // Mango: the card shape is part of the key, so it is rebuilt when a source is pinned/unpinned
+                                key = "source-${model.source.key()}-$first-$last",
                                 contentType = "item",
                             ) {
                                 SourceItem(
                                     modifier = Modifier.animateItemFastScroll().then(
                                         eu.kanade.presentation.components.cardItemModifier(
-                                            first = state.items.getOrNull(index - 1) !is SourceUiModel.Item,
-                                            last = state.items.getOrNull(index + 1) !is SourceUiModel.Item,
+                                            first = first,
+                                            last = last,
                                         ),
                                     ),
                                     source = model.source,

@@ -445,6 +445,7 @@ private fun UpdatesUiItem(
             ChapterDownloadIndicator(
                 enabled = onDownloadChapter != null,
                 modifier = Modifier.padding(start = 4.dp),
+                tonalBackground = true, // Mango
                 downloadStateProvider = downloadStateProvider,
                 downloadProgressProvider = downloadProgressProvider,
                 onClick = { onDownloadChapter?.invoke(it) },

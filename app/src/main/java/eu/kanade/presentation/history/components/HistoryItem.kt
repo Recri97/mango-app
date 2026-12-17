@@ -217,7 +217,12 @@ fun HistoryItem(
         }
 
         if (!history.coverData.isMangaFavorite) {
-            IconButton(onClick = onClickFavorite) {
+            IconButton(
+                onClick = onClickFavorite,
+                colors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, // Mango: tonal circle
+                ),
+            ) {
                 Icon(
                     imageVector = Icons.Outlined.FavoriteBorder,
                     contentDescription = stringResource(MR.strings.add_to_library),
@@ -226,7 +231,12 @@ fun HistoryItem(
             }
         }
 
-        IconButton(onClick = onClickDelete) {
+        IconButton(
+            onClick = onClickDelete,
+            colors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, // Mango: tonal circle
+            ),
+        ) {
             Icon(
                 imageVector = Icons.Outlined.Delete,
                 contentDescription = stringResource(MR.strings.action_delete),

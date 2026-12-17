@@ -111,6 +111,7 @@ fun GlobalSearchToolbar(
         FloatingTabBar(
             items = chips.map { it.item },
             selectedIndex = -1,
+            fixedWidth = true, // Mango: chips share the full width
             selectedIndices = chips.withIndex().filter { it.value.selected }.map { it.index }.toSet(),
             onTabClick = { chips[it].onClick() },
         )
