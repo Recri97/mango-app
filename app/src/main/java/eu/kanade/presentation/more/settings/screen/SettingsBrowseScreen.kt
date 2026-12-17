@@ -53,6 +53,7 @@ object SettingsBrowseScreen : SearchableSettings {
         val uiPreferences = remember { Injekt.get<UiPreferences>() }
         // SY <--
         // KMK -->
+        val relatedMangas by sourcePreferences.relatedMangas.collectAsState()
         val relatedMangasInOverflow by uiPreferences.expandRelatedMangas.collectAsState()
         // KMK <--
         return listOf(
@@ -70,7 +71,7 @@ object SettingsBrowseScreen : SearchableSettings {
                         preference = uiPreferences.expandRelatedMangas,
                         title = stringResource(KMR.strings.pref_expand_related_mangas),
                         subtitle = stringResource(KMR.strings.pref_expand_related_mangas_summary),
-                        enabled = sourcePreferences.relatedMangas.get(),
+                        enabled = relatedMangas,
                     ),
                     Preference.PreferenceItem.SwitchPreference(
                         preference = uiPreferences.relatedMangasInOverflow,
@@ -82,7 +83,7 @@ object SettingsBrowseScreen : SearchableSettings {
                         preference = uiPreferences.showHomeOnRelatedMangas,
                         title = stringResource(KMR.strings.pref_show_home_on_related_mangas),
                         subtitle = stringResource(KMR.strings.pref_show_home_on_related_mangas_summary),
-                        enabled = sourcePreferences.relatedMangas.get(),
+                        enabled = relatedMangas,
                     ),
                     // KMK <--
                     run {
