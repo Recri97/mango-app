@@ -1,5 +1,11 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.MergeType
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.download
 
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Cancel
 import android.view.LayoutInflater
 import androidx.compose.foundation.isSystemInDarkTheme
