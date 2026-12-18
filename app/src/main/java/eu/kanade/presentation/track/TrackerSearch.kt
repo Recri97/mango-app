@@ -377,6 +377,7 @@ private fun SearchResultItemDropDownMenu(
     ) {
         DropdownMenuItem(
             text = { Text(stringResource(MR.strings.action_copy_to_clipboard)) },
+            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ContentCopy) }, // Mango
             onClick = {
                 onCopyName()
                 onCollapseMenu()
@@ -384,6 +385,7 @@ private fun SearchResultItemDropDownMenu(
         )
         DropdownMenuItem(
             text = { Text(stringResource(MR.strings.action_open_in_browser)) },
+            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.OpenInBrowser) }, // Mango
             onClick = {
                 onOpenInBrowser()
             },

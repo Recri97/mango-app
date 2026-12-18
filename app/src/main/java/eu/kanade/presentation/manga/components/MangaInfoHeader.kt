@@ -477,6 +477,7 @@ fun ExpandableMangaDescription(
         ) {
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_search)) },
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Search) }, // Mango
                 onClick = {
                     onTagSearch(tagSelected)
                     showMenu = false
@@ -485,6 +486,7 @@ fun ExpandableMangaDescription(
             // SY -->
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_global_search)) },
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.TravelExplore) }, // Mango
                 onClick = {
                     doSearch(tagSelected, true)
                     showMenu = false
@@ -493,6 +495,7 @@ fun ExpandableMangaDescription(
             // SY <--
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_copy_to_clipboard)) },
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ContentCopy) }, // Mango
                 onClick = {
                     onCopyTagToClipboard(tagSelected)
                     showMenu = false

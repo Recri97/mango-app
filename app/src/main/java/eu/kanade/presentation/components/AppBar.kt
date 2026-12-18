@@ -262,7 +262,7 @@ fun AppBarTitle(
         title?.let {
             Text(
                 text = it,
-                fontWeight = FontWeight.SemiBold, // Mango: titles are semibold
+                fontWeight = FontWeight.Medium, // Mango: title bar medium
                 fontSize = 26.sp, // Mango: bigger title
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

@@ -774,3 +774,18 @@ fun ToolbarActionGroup(
         }
     }
 }
+
+// Mango -->
+@androidx.compose.runtime.Composable
+fun MenuItemIcon(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: androidx.compose.ui.graphics.Color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    androidx.compose.material3.Icon(
+        imageVector = icon,
+        contentDescription = null,
+        modifier = androidx.compose.ui.Modifier.size(20.dp),
+        tint = tint,
+    )
+}
+// Mango <--

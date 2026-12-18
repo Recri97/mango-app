@@ -98,7 +98,7 @@ fun SettingsLargeTitle(text: String, progress: Float) {
     Text(
         text = text,
         style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Medium,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
@@ -140,7 +140,7 @@ fun SettingsTitleOverlay(text: String, progress: Float) {
         Text(
             text = text,
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurface,
