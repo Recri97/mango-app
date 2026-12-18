@@ -348,7 +348,8 @@ private fun RevealMenuLayer(
                     modifier = modifier.value
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .widthIn(min = 112.dp, max = 280.dp)
-                        .padding(vertical = 8.dp)
+                        // Mango: side gap so the items are not tight against the edge
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
                         .width(IntrinsicSize.Max)
                         .verticalScroll(rememberScrollState()),
                     content = content.value,
