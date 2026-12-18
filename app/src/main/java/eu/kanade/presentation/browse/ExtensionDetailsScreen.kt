@@ -1,5 +1,8 @@
 package eu.kanade.presentation.browse
 
+import androidx.compose.material.icons.outlined.DoneAll
+import androidx.compose.material.icons.outlined.Cookie
+import androidx.compose.material.icons.outlined.RemoveDone
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -126,14 +129,17 @@ fun ExtensionDetailsScreen(
                                     listOf(
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.action_enable_all),
+                                            icon = Icons.Outlined.DoneAll, // Mango
                                             onClick = onClickEnableAll,
                                         ),
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.action_disable_all),
+                                            icon = Icons.Outlined.RemoveDone, // Mango
                                             onClick = onClickDisableAll,
                                         ),
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.pref_clear_cookies),
+                                            icon = Icons.Outlined.Cookie, // Mango
                                             onClick = onClickClearCookies,
                                         ),
                                     ),

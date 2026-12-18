@@ -31,6 +31,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.MergeType
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -157,25 +169,25 @@ fun MangaToolbar(
         add(
             buildList {
                 if (onClickMigrate != null) {
-                    add(OverflowEntry(stringResource(MR.strings.action_migrate), onClickMigrate))
+                    add(OverflowEntry(stringResource(MR.strings.action_migrate), onClickMigrate, icon = Icons.Outlined.SwapHoriz))
                 }
                 if (onClickShare != null) {
-                    add(OverflowEntry(stringResource(MR.strings.action_share), onClickShare))
+                    add(OverflowEntry(stringResource(MR.strings.action_share), onClickShare, icon = Icons.Outlined.Share))
                 }
-                add(OverflowEntry(stringResource(MR.strings.action_notes), onClickEditNotes))
+                add(OverflowEntry(stringResource(MR.strings.action_notes), onClickEditNotes, icon = Icons.Outlined.EditNote))
             },
         )
         add(
             buildList {
                 // SY -->
                 if (onClickMerge != null) {
-                    add(OverflowEntry(stringResource(SYMR.strings.merge), onClickMerge))
+                    add(OverflowEntry(stringResource(SYMR.strings.merge), onClickMerge, icon = Icons.Outlined.MergeType))
                 }
                 if (onClickEditInfo != null) {
-                    add(OverflowEntry(stringResource(SYMR.strings.action_edit_info), onClickEditInfo))
+                    add(OverflowEntry(stringResource(SYMR.strings.action_edit_info), onClickEditInfo, icon = Icons.Outlined.Edit))
                 }
                 if (onClickMergedSettings != null) {
-                    add(OverflowEntry(stringResource(SYMR.strings.merge_settings), onClickMergedSettings))
+                    add(OverflowEntry(stringResource(SYMR.strings.merge_settings), onClickMergedSettings, icon = Icons.Outlined.Settings))
                 }
                 // SY <--
             },
@@ -184,11 +196,11 @@ fun MangaToolbar(
             buildList {
                 // KMK -->
                 if (onClickRelatedMangas != null) {
-                    add(OverflowEntry(stringResource(KMR.strings.pref_source_related_mangas), onClickRelatedMangas))
+                    add(OverflowEntry(stringResource(KMR.strings.pref_source_related_mangas), onClickRelatedMangas, icon = Icons.Outlined.Lightbulb))
                 }
                 // KMK <--
                 if (onClickRecommend != null) {
-                    add(OverflowEntry(stringResource(SYMR.strings.az_recommends), onClickRecommend))
+                    add(OverflowEntry(stringResource(SYMR.strings.az_recommends), onClickRecommend, icon = Icons.Outlined.ThumbUp))
                 }
             },
         )
@@ -196,18 +208,18 @@ fun MangaToolbar(
             buildList {
                 // KMK -->
                 if (onOpenMangaFolder != null) {
-                    add(OverflowEntry(stringResource(KMR.strings.action_open_folder), onOpenMangaFolder))
+                    add(OverflowEntry(stringResource(KMR.strings.action_open_folder), onOpenMangaFolder, icon = Icons.Outlined.FolderOpen))
                 }
                 if (onClickSourceSettings != null) {
-                    add(OverflowEntry(stringResource(MR.strings.source_settings), onClickSourceSettings))
+                    add(OverflowEntry(stringResource(MR.strings.source_settings), onClickSourceSettings, icon = Icons.Outlined.Tune))
                 }
                 if (isDebugBuildType) {
-                    add(OverflowEntry("Colors Palette", onPaletteScreenClick))
+                    add(OverflowEntry("Colors Palette", onPaletteScreenClick, icon = Icons.Outlined.Palette))
                 }
                 // KMK <--
             },
         )
-        add(listOf(OverflowEntry(stringResource(KMR.strings.action_clear_manga), onClearManga, destructive = true)))
+        add(listOf(OverflowEntry(stringResource(KMR.strings.action_clear_manga), onClearManga, destructive = true, icon = Icons.Outlined.Delete)))
     }.filter { it.isNotEmpty() }
 
     val goHome: (() -> Boolean?)? = { onHomeClicked() }.takeIf {
@@ -361,6 +373,20 @@ fun MangaToolbar(
                         group.forEach { entry ->
                             DropdownMenuItem(
                                 modifier = Modifier.height(40.dp), // Mango: tighter rows
+                                leadingIcon = entry.icon?.let { icon ->
+                                    {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(20.dp),
+                                            tint = if (entry.destructive) {
+                                                MaterialTheme.colorScheme.error
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                        )
+                                    }
+                                },
                                 text = {
                                     Text(
                                         text = entry.title,
@@ -522,4 +548,6 @@ private class OverflowEntry(
     val title: String,
     val onClick: () -> Unit,
     val destructive: Boolean = false,
+    // Mango: icon shown at the left of the row
+    val icon: ImageVector? = null,
 )

@@ -1,5 +1,7 @@
 package mihon.feature.migration.config
 
+import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.SelectAll
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -176,10 +178,12 @@ class MigrationConfigScreen(private val mangaIds: Collection<Long>) : Screen() {
                                 ),
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.migrationConfigScreen_selectEnabledLabel),
+                                    icon = Icons.Outlined.CheckBox, // Mango
                                     onClick = { screenModel.toggleSelection(ScreenModel.SelectionConfig.Enabled) },
                                 ),
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.migrationConfigScreen_selectAllLabel),
+                                    icon = Icons.Outlined.SelectAll, // Mango
                                     onClick = { screenModel.toggleSelection(ScreenModel.SelectionConfig.All) },
                                 ),
                             ),

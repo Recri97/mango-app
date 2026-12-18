@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.ui.browse.extension
 
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material.icons.outlined.Store
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined._18UpRating
@@ -54,15 +57,18 @@ fun extensionsTab(
             ),
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.action_webview_refresh),
+                icon = Icons.Outlined.Refresh, // Mango
                 onClick = extensionsScreenModel::findAvailableExtensions,
             ),
             // KMK <--
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.action_filter),
+                icon = Icons.Outlined.FilterList, // Mango
                 onClick = { navigator.push(ExtensionFilterScreen()) },
             ),
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.extensionStores),
+                icon = Icons.Outlined.Store, // Mango
                 onClick = { navigator.push(ExtensionStoresScreen()) },
             ),
         ),

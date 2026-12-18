@@ -1,5 +1,9 @@
 package eu.kanade.presentation.webview
 
+import androidx.compose.material.icons.outlined.OpenInBrowser
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Cookie
+import androidx.compose.material.icons.outlined.Share
 import android.app.Activity
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
@@ -291,18 +295,22 @@ fun WebViewScreenContent(
                                     ),
                                     AppBar.OverflowAction(
                                         title = stringResource(MR.strings.action_webview_refresh),
+                                        icon = Icons.Outlined.Refresh, // Mango
                                         onClick = { navigator.reload() },
                                     ),
                                     AppBar.OverflowAction(
                                         title = stringResource(MR.strings.action_share),
+                                        icon = Icons.Outlined.Share, // Mango
                                         onClick = { onShare(currentUrl) },
                                     ),
                                     AppBar.OverflowAction(
                                         title = stringResource(MR.strings.action_open_in_browser),
+                                        icon = Icons.Outlined.OpenInBrowser, // Mango
                                         onClick = { onOpenInBrowser(currentUrl) },
                                     ),
                                     AppBar.OverflowAction(
                                         title = stringResource(MR.strings.pref_clear_cookies),
+                                        icon = Icons.Outlined.Cookie, // Mango
                                         onClick = { onClearCookies(currentUrl) },
                                     ),
                                 ).builder().apply {

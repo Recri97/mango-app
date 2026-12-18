@@ -1,5 +1,8 @@
 package eu.kanade.presentation.browse
 
+import androidx.compose.material.icons.outlined.SortByAlpha
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.items
@@ -358,6 +361,7 @@ fun SourceFeedToolbar(
                     add(
                         AppBar.OverflowAction(
                             title = stringResource(MR.strings.pref_incognito_mode),
+                            icon = Icons.Outlined.VisibilityOff, // Mango
                             onClick = onToggleIncognito,
                         ),
                     )
@@ -367,6 +371,7 @@ fun SourceFeedToolbar(
                         add(
                             AppBar.OverflowAction(
                                 title = stringResource(KMR.strings.action_sort_feed),
+                                icon = Icons.Outlined.SortByAlpha, // Mango
                                 onClick = { func() },
                             ),
                         )
@@ -376,6 +381,7 @@ fun SourceFeedToolbar(
                         add(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.label_settings),
+                                icon = Icons.Outlined.Settings, // Mango
                                 onClick = { func() },
                             ),
                         )

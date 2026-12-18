@@ -5,6 +5,9 @@
 // https://github.com/saikou-app/saikou
 package eu.kanade.tachiyomi.ui.setting.connections
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Cookie
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -208,10 +211,12 @@ class DiscordLoginScreen : Screen() {
                                     persistentListOf(
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.action_webview_refresh),
+                                            icon = Icons.Outlined.Refresh, // Mango
                                             onClick = { webViewNavigator.reload() },
                                         ),
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.pref_clear_cookies),
+                                            icon = Icons.Outlined.Cookie, // Mango
                                             onClick = { clearCookies(currentUrl) },
                                         ),
                                     ),

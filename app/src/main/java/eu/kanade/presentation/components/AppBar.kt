@@ -361,6 +361,18 @@ fun AppBarActions(
                             showMenu = false
                         },
                         text = { Text(it.title, fontWeight = FontWeight.Normal) },
+                        // Mango -->
+                        leadingIcon = it.icon?.let { icon ->
+                            {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                        // Mango <--
                     )
                 }
             }
@@ -598,6 +610,8 @@ sealed interface AppBar {
     data class OverflowAction(
         val title: String,
         val onClick: () -> Unit,
+        // Mango: optional leading icon
+        val icon: ImageVector? = null,
     ) : AppBarAction
 }
 

@@ -1,5 +1,9 @@
 package eu.kanade.presentation.browse.components
 
+import androidx.compose.material.icons.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -82,6 +86,7 @@ fun BrowseSourceToolbar(
                         add(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.pref_incognito_mode),
+                                icon = Icons.Outlined.VisibilityOff, // Mango
                                 onClick = onToggleIncognito,
                             ),
                         )
@@ -90,6 +95,7 @@ fun BrowseSourceToolbar(
                             add(
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.label_help),
+                                    icon = Icons.Outlined.HelpOutline, // Mango
                                     onClick = onHelpClick,
                                 ),
                             )
@@ -97,6 +103,7 @@ fun BrowseSourceToolbar(
                             add(
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.action_open_in_web_view),
+                                    icon = Icons.Outlined.Public, // Mango
                                     onClick = onWebViewClick,
                                 ),
                             )
@@ -108,6 +115,7 @@ fun BrowseSourceToolbar(
                             add(
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.action_settings),
+                                    icon = Icons.Outlined.Settings, // Mango
                                     onClick = onSettingsClick,
                                 ),
                             )

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.download
 
+import androidx.compose.material.icons.outlined.Cancel
 import android.view.LayoutInflater
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -203,6 +204,7 @@ object DownloadQueueScreen : Screen() {
                                 persistentListOf(
                                     AppBar.OverflowAction(
                                         title = stringResource(MR.strings.action_cancel_all),
+                                        icon = Icons.Outlined.Cancel, // Mango
                                         onClick = { screenModel.clearQueue() },
                                     ),
                                 ),
