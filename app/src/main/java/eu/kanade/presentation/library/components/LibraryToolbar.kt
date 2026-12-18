@@ -1,5 +1,11 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Sync
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -179,17 +185,17 @@ private fun LibraryRegularToolbar(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else toolbarButtonContentColor()
-    val overflowItems = buildList<Pair<String, () -> Unit>> {
-        add(stringResource(MR.strings.action_update_library) to onClickGlobalUpdate)
-        add(stringResource(MR.strings.action_update_category) to onClickRefresh)
-        add(stringResource(MR.strings.action_open_random_manga) to onClickOpenRandomManga)
-        add(stringResource(MR.strings.pref_invalidate_download_cache) to { onInvalidateDownloadCache(context) })
+    val overflowItems = buildList<Triple<String, ImageVector, () -> Unit>> {
+        add(Triple(stringResource(MR.strings.action_update_library), Icons.Outlined.Refresh, onClickGlobalUpdate))
+        add(Triple(stringResource(MR.strings.action_update_category), Icons.Outlined.Sync, onClickRefresh))
+        add(Triple(stringResource(MR.strings.action_open_random_manga), Icons.Outlined.Shuffle, onClickOpenRandomManga))
+        add(Triple(stringResource(MR.strings.pref_invalidate_download_cache), Icons.Outlined.Storage, { onInvalidateDownloadCache(context) }))
         // SY -->
         if (onClickSyncExh != null) {
-            add(stringResource(SYMR.strings.sync_favorites) to onClickSyncExh)
+            add(Triple(stringResource(SYMR.strings.sync_favorites), Icons.Outlined.Favorite, onClickSyncExh))
         }
         if (isSyncEnabled) {
-            add(stringResource(SYMR.strings.sync_library) to onClickSyncNow)
+            add(Triple(stringResource(SYMR.strings.sync_library), Icons.Outlined.CloudSync, onClickSyncNow))
         }
         // SY <--
     }
@@ -244,7 +250,7 @@ private fun LibraryRegularToolbar(
                         Text(
                             text = title.text,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, // Mango
-                            fontSize = 26.sp, // Mango: bigger title
+                            fontSize = 28.sp, // Mango: bigger title
                             maxLines = 1,
                             modifier = Modifier.weight(1f, false),
                             overflow = TextOverflow.Ellipsis,
@@ -428,7 +434,7 @@ private fun ActionIconButton(
 }
 
 @Composable
-private fun OverflowMenuButton(items: List<Pair<String, () -> Unit>>) {
+private fun OverflowMenuButton(items: List<Triple<String, ImageVector, () -> Unit>>) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         ActionIconButton(
@@ -440,9 +446,10 @@ private fun OverflowMenuButton(items: List<Pair<String, () -> Unit>>) {
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            items.forEach { (title, onClick) ->
+            items.forEach { (title, icon, onClick) ->
                 DropdownMenuItem(
                     text = { Text(text = title) },
+                    leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(icon) }, // Mango
                     onClick = {
                         expanded = false
                         onClick()

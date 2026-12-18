@@ -1,5 +1,7 @@
 package mihon.feature.migration.list
 
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -361,6 +363,7 @@ private fun MigrationListItemAction(
                 ) {
                     DropdownMenuItem(
                         text = { Text(stringResource(MR.strings.migrationListScreen_searchManuallyActionLabel)) },
+                        leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Search) }, // Mango
                         onClick = {
                             closeMenu()
                             onSearchManually()
@@ -368,6 +371,7 @@ private fun MigrationListItemAction(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(MR.strings.migrationListScreen_skipActionLabel)) },
+                        leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Close) }, // Mango
                         onClick = {
                             closeMenu()
                             onSkip()
@@ -376,6 +380,7 @@ private fun MigrationListItemAction(
                     if (result is MigratingManga.SearchResult.Success) {
                         DropdownMenuItem(
                             text = { Text(stringResource(MR.strings.migrationListScreen_migrateNowActionLabel)) },
+                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.SwapHoriz) }, // Mango
                             onClick = {
                                 closeMenu()
                                 onMigrate()
@@ -383,6 +388,7 @@ private fun MigrationListItemAction(
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(MR.strings.migrationListScreen_copyNowActionLabel)) },
+                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ContentCopy) }, // Mango
                             onClick = {
                                 closeMenu()
                                 onCopy()

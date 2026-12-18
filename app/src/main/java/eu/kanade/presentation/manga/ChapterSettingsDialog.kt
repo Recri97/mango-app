@@ -1,5 +1,7 @@
 package eu.kanade.presentation.manga
 
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -78,6 +80,7 @@ fun ChapterSettingsDialog(
         tabOverflowMenuContent = { closeMenu ->
             DropdownMenuItem(
                 text = { Text(stringResource(MR.strings.set_chapter_settings_as_default)) },
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Save) }, // Mango
                 onClick = {
                     showSetAsDefaultDialog = true
                     closeMenu()
@@ -85,6 +88,7 @@ fun ChapterSettingsDialog(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(MR.strings.action_reset)) },
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Restore) }, // Mango
                 onClick = {
                     onResetToDefault()
                     closeMenu()
