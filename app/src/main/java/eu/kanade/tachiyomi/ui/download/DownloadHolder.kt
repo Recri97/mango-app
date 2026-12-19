@@ -7,7 +7,32 @@ import eu.kanade.presentation.theme.colorscheme.AndroidViewColorScheme.Companion
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.databinding.DownloadItemBinding
-import eu.kanade.tachiyomi.util.view.popupMenu
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ClearAll
+import androidx.compose.material.icons.outlined.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.outlined.KeyboardDoubleArrowUp
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.VerticalAlignBottom
+import androidx.compose.material.icons.outlined.VerticalAlignTop
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import eu.kanade.presentation.components.MenuItemIcon
+import eu.kanade.presentation.components.RevealDropdownMenu
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Class used to hold the data of a download.
@@ -23,7 +48,14 @@ class DownloadHolder(private val view: View, val adapter: DownloadAdapter) :
 
     init {
         setDragHandleView(binding.reorder)
-        binding.menu.setOnClickListener { it.post { showPopupMenu(it) } }
+        // Mango -->
+        binding.menu.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        binding.menu.setContent {
+            MaterialTheme(colorScheme = adapter.composeColorScheme) {
+                DownloadItemMenu()
+            }
+        }
+        // Mango <--
     }
 
     private lateinit var download: Download
@@ -89,17 +121,49 @@ class DownloadHolder(private val view: View, val adapter: DownloadAdapter) :
         }
     }
 
-    private fun showPopupMenu(view: View) {
-        view.popupMenu(
-            menuRes = R.menu.download_single,
-            initMenu = {
-                findItem(R.id.move_to_top).isVisible = bindingAdapterPosition > 1
-                findItem(R.id.move_to_bottom).isVisible =
-                    bindingAdapterPosition != adapter.itemCount - 1
-            },
-            onMenuItemClick = {
-                adapter.downloadItemListener.onMenuItemClick(bindingAdapterPosition, this)
-            },
-        )
+    // Mango -->
+    @androidx.compose.runtime.Composable
+    private fun DownloadItemMenu() {
+        var expanded by remember { mutableStateOf(false) }
+        var showTop by remember { mutableStateOf(true) }
+        var showBottom by remember { mutableStateOf(true) }
+        Box {
+            IconButton(
+                onClick = {
+                    showTop = bindingAdapterPosition > 1
+                    showBottom = bindingAdapterPosition != adapter.itemCount - 1
+                    expanded = true
+                },
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(MR.strings.action_menu),
+                )
+            }
+            RevealDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
+                @androidx.compose.runtime.Composable
+                fun item(title: String, icon: ImageVector, id: Int) {
+                    DropdownMenuItem(
+                        text = { Text(title) },
+                        leadingIcon = { MenuItemIcon(icon) },
+                        onClick = {
+                            expanded = false
+                            adapter.downloadItemListener.onMenuItemClick(bindingAdapterPosition, id)
+                        },
+                    )
+                }
+                if (showTop) item(stringResource(MR.strings.action_move_to_top), Icons.Outlined.VerticalAlignTop, R.id.move_to_top)
+                item(stringResource(MR.strings.action_move_to_top_all_for_series), Icons.Outlined.KeyboardDoubleArrowUp, R.id.move_to_top_series)
+                if (showBottom) item(stringResource(MR.strings.action_move_to_bottom), Icons.Outlined.VerticalAlignBottom, R.id.move_to_bottom)
+                item(stringResource(MR.strings.action_move_to_bottom_all_for_series), Icons.Outlined.KeyboardDoubleArrowDown, R.id.move_to_bottom_series)
+                item(stringResource(MR.strings.action_cancel), Icons.Outlined.Close, R.id.cancel_download)
+                item(stringResource(MR.strings.cancel_all_for_series), Icons.Outlined.ClearAll, R.id.cancel_series)
+                item(stringResource(MR.strings.action_show_manga), Icons.Outlined.OpenInNew, R.id.show_manga)
+            }
+        }
     }
+    // Mango <--
 }

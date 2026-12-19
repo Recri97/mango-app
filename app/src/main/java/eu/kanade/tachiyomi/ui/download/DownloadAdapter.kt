@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.ui.download
 
-import android.view.MenuItem
+import androidx.compose.material3.ColorScheme
 import eu.davidea.flexibleadapter.FlexibleAdapter
 import eu.davidea.flexibleadapter.items.AbstractFlexibleItem
 import eu.kanade.presentation.theme.colorscheme.AndroidViewColorScheme
@@ -15,6 +15,8 @@ class DownloadAdapter(
     // KMK -->
     val colorScheme: AndroidViewColorScheme,
     // KMK <--
+    // Mango: scheme for the Compose popup menu
+    val composeColorScheme: ColorScheme,
 ) : FlexibleAdapter<AbstractFlexibleItem<*>>(
     null,
     downloadItemListener,
@@ -28,6 +30,6 @@ class DownloadAdapter(
 
     interface DownloadItemListener {
         fun onItemReleased(position: Int)
-        fun onMenuItemClick(position: Int, menuItem: MenuItem)
+        fun onMenuItemClick(position: Int, itemId: Int)
     }
 }

@@ -271,6 +271,7 @@ object DownloadQueueScreen : Screen() {
 
             // KMK -->
             val colorScheme = AndroidViewColorScheme(MaterialTheme.colorScheme)
+            val composeColorScheme = MaterialTheme.colorScheme // Mango
             // KMK <--
 
             Box(modifier = Modifier.nestedScroll(nestedScrollConnection)) {
@@ -283,6 +284,7 @@ object DownloadQueueScreen : Screen() {
                             // KMK -->
                             colorScheme,
                             // KMK <--
+                            composeColorScheme,
                         )
                         screenModel.controllerBinding.root.adapter = screenModel.adapter
                         screenModel.adapter?.isHandleDragEnabled = true

@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.download
 
-import android.view.MenuItem
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.navigator.Navigator
@@ -70,10 +69,10 @@ class DownloadQueueScreenModel(
          * @param position The position of the item
          * @param menuItem The menu Item pressed
          */
-        override fun onMenuItemClick(position: Int, menuItem: MenuItem) {
+        override fun onMenuItemClick(position: Int, itemId: Int) {
             val item = adapter?.getItem(position) ?: return
             if (item is DownloadItem) {
-                when (menuItem.itemId) {
+                when (itemId) {
                     R.id.move_to_top, R.id.move_to_bottom -> {
                         val headerItems = adapter?.headerItems ?: return
                         val newDownloads = mutableListOf<Download>()
@@ -81,7 +80,7 @@ class DownloadQueueScreenModel(
                             headerItem as DownloadHeaderItem
                             if (headerItem == item.header) {
                                 headerItem.removeSubItem(item)
-                                if (menuItem.itemId == R.id.move_to_top) {
+                                if (itemId == R.id.move_to_top) {
                                     headerItem.addSubItem(0, item)
                                 } else {
                                     headerItem.addSubItem(item)
@@ -97,7 +96,7 @@ class DownloadQueueScreenModel(
                             ?.map(DownloadItem::download)
                             ?.partition { item.download.manga.id == it.manga.id }
                             ?: Pair(emptyList(), emptyList())
-                        if (menuItem.itemId == R.id.move_to_top_series) {
+                        if (itemId == R.id.move_to_top_series) {
                             reorder(selectedSeries + otherSeries)
                         } else {
                             reorder(otherSeries + selectedSeries)
