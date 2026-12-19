@@ -328,6 +328,12 @@ private fun ColumnScope.DisplayPage(
                 selected = displayMode == mode,
                 onClick = { screenModel.setDisplayMode(mode) },
                 label = { Text(stringResource(titleRes)) },
+                // Mango: the active chip is fully rounded
+                shape = if (displayMode == mode) {
+                    androidx.compose.foundation.shape.CircleShape
+                } else {
+                    androidx.compose.material3.FilterChipDefaults.shape
+                },
             )
         }
     }
