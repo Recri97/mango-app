@@ -151,6 +151,7 @@ fun TabbedScreen(
                 onTabClick = { scope.launch { state.animateScrollToPage(it) } },
                 fixedWidth = true,
                 badgeBackground = true, // Mango: count on its own background, like the Library chips
+                selectionPosition = { state.currentPage + state.currentPageOffsetFraction }, // Mango: pill follows the swipe
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = toolbarHeight)

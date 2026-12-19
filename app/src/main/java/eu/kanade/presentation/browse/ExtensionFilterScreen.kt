@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -92,8 +93,10 @@ private fun ExtensionFilterContent(
                     tint = Color.Unspecified,
                     contentDescription = language,
                     modifier = Modifier
+                        .padding(start = 12.dp) // Mango: not tight against the card edge
                         .width(48.dp)
-                        .height(32.dp),
+                        .height(32.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)), // Mango: rounded flag
                 )
                 // KMK <--
                 SwitchPreferenceWidget(

@@ -144,6 +144,7 @@ data object RecentsTab : Tab {
                     selectedIndex = pagerState.targetPage,
                     onTabClick = { scope.launch { pagerState.animateScrollToPage(it) } },
                     fixedWidth = true, // Mango: chips share the full width
+                    selectionPosition = { pagerState.currentPage + pagerState.currentPageOffsetFraction }, // Mango: pill follows the swipe
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .padding(top = toolbarHeight)

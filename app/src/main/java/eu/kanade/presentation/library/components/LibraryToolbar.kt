@@ -249,7 +249,7 @@ private fun LibraryRegularToolbar(
                     ) {
                         Text(
                             text = title.text,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, // Mango
+                            fontWeight = androidx.compose.ui.text.font.FontWeight(550), // Mango
                             fontSize = 28.sp, // Mango: bigger title
                             maxLines = 1,
                             modifier = Modifier.weight(1f, false),

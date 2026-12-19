@@ -68,7 +68,7 @@ fun AlertDialog(
                 title = title,
                 modifier = modifier,
                 icon = icon,
-                cornerAction = if (showCloseButton && title != null &&
+                cornerAction = if (showCloseButton && title != null && dismissButton == null && // Mango: no X when there is a Cancel button
                     (properties.dismissOnBackPress || properties.dismissOnClickOutside)
                 ) {
                     DialogCornerAction(

@@ -51,9 +51,8 @@ fun LibraryPager(
     onLongClickManga: (Category, LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
 ) {
-    // Mango: every category page keeps its own scroll state (no sync between pages, like v1.15.9)
-    val gridStates = remember { HashMap<Int, LazyGridState>() }
-    val listStates = remember { HashMap<Int, LazyListState>() }
+    // Mango: every category page keeps its own scroll state (no sync between pages, like v1.15.9).
+    // The states are saveable (rememberLazy*State), so opening a manga and coming back keeps the position.
     HorizontalPager(
         modifier = Modifier.fillMaxSize(),
         state = state,
@@ -65,8 +64,8 @@ fun LibraryPager(
             return@HorizontalPager
         }
         val category = getCategoryForPage(page)
-        val gridState = gridStates.getOrPut(page) { LazyGridState() }
-        val listState = listStates.getOrPut(page) { LazyListState() }
+        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
         val items = getItemsForCategory(category)
         val displayMode by getDisplayMode(page)
 
