@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -208,7 +207,7 @@ private fun SourcesFilterItem(
         // KMK <--
         onClickItem = { onClickItem(source) },
         action = {
-            Checkbox(checked = enabled, onCheckedChange = null)
+            eu.kanade.presentation.components.RoundedCheckbox(state = if (enabled) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked) // Mango
         },
     )
 }

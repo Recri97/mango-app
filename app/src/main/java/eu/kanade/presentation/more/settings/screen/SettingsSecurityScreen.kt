@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import eu.kanade.presentation.components.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -291,10 +290,7 @@ object SettingsSecurityScreen : SearchableSettings {
                                     .fillMaxWidth()
                                     .clickable { onSelectionChanged() },
                             ) {
-                                Checkbox(
-                                    checked = isSelected,
-                                    onCheckedChange = { onSelectionChanged() },
-                                )
+                                eu.kanade.presentation.components.RoundedCheckbox(state = if (isSelected) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked) // Mango (row is clickable)
                                 Text(
                                     text = stringResource(day.stringRes),
                                     style = MaterialTheme.typography.bodyMedium,

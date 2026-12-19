@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -329,11 +328,12 @@ private fun ColumnScope.DisplayPage(
                 onClick = { screenModel.setDisplayMode(mode) },
                 label = { Text(stringResource(titleRes)) },
                 // Mango: the active chip is fully rounded
-                shape = if (displayMode == mode) {
-                    androidx.compose.foundation.shape.CircleShape
-                } else {
-                    androidx.compose.material3.FilterChipDefaults.shape
-                },
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(
+                    androidx.compose.animation.core.animateDpAsState(
+                        targetValue = if (displayMode == mode) 24.dp else 8.dp,
+                        label = "chipCorner",
+                    ).value,
+                ),
             )
         }
     }
@@ -511,10 +511,7 @@ private fun CategoriesFilter(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        Checkbox(
-            checked = filterCategories,
-            onCheckedChange = null,
-        )
+        eu.kanade.presentation.components.RoundedCheckbox(state = if (filterCategories) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked) // Mango
         Text(
             text = stringResource(MR.strings.categories),
             style = MaterialTheme.typography.bodyMedium,

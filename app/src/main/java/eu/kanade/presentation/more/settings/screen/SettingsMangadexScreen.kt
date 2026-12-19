@@ -10,7 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PeopleAlt
 import eu.kanade.presentation.components.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -226,10 +225,7 @@ object SettingsMangadexScreen : SearchableSettings {
                                 },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Checkbox(
-                                checked = selection.getOrNull(index) ?: false,
-                                onCheckedChange = null,
-                            )
+                            eu.kanade.presentation.components.RoundedCheckbox(state = if (selection.getOrNull(index) ?: false) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked) // Mango
 
                             Text(
                                 text = followOption,

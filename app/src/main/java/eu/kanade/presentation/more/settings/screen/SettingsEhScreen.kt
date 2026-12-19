@@ -20,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Error
 import eu.kanade.presentation.components.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -532,16 +531,21 @@ object SettingsEhScreen : SearchableSettings {
         onStateChange: (LanguageDialogState.ColumnState) -> Unit,
     ) {
         if (columnState != LanguageDialogState.ColumnState.Unavailable) {
-            Checkbox(
-                checked = columnState == LanguageDialogState.ColumnState.Enabled,
-                onCheckedChange = {
-                    if (it) {
-                        onStateChange(LanguageDialogState.ColumnState.Enabled)
-                    } else {
-                        onStateChange(LanguageDialogState.ColumnState.Disabled)
-                    }
+            // Mango -->
+            val enabledNow = columnState == LanguageDialogState.ColumnState.Enabled
+            eu.kanade.presentation.components.RoundedCheckbox(
+                state = if (enabledNow) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked,
+                modifier = androidx.compose.ui.Modifier.clickable {
+                    onStateChange(
+                        if (enabledNow) {
+                            LanguageDialogState.ColumnState.Disabled
+                        } else {
+                            LanguageDialogState.ColumnState.Enabled
+                        },
+                    )
                 },
             )
+            // Mango <--
         } else {
             Box(modifier = Modifier.size(48.dp))
         }

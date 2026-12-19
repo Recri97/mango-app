@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FlipToBack
 import androidx.compose.material.icons.outlined.SelectAll
 import eu.kanade.presentation.components.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -213,10 +212,10 @@ class ClearDatabaseScreen : Screen() {
                 )
                 Text(text = stringResource(MR.strings.clear_database_source_item_count, count))
             }
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = { onClickSelect() },
-            )
+            eu.kanade.presentation.components.RoundedCheckbox(
+                state = if (isSelected) eu.kanade.presentation.components.RoundedCheckboxState.Checked else eu.kanade.presentation.components.RoundedCheckboxState.Unchecked,
+                modifier = androidx.compose.ui.Modifier.clickable { onClickSelect() },
+            ) // Mango
         }
     }
 }
