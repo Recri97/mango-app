@@ -1,15 +1,14 @@
 package tachiyomi.presentation.core.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -22,7 +21,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import kotlinx.coroutines.delay
 
 // Mango -->
 /**
@@ -38,36 +36,37 @@ private class PressMorphShape(
         val half = size.minDimension / 2f
         val rest = restCorner?.let { with(density) { it.toPx() } }?.coerceAtMost(half) ?: half
         val pressed = pressedCorner?.let { with(density) { it.toPx() } }?.coerceAtMost(half) ?: half
-        val radius = lerp(rest, pressed, progress)
+        val radius = lerp(rest, pressed, progress).coerceIn(0f, half)
         return RoundedCornerShape(topStart = radius, topEnd = radius, bottomEnd = radius, bottomStart = radius)
             .createOutline(size, layoutDirection, density)
     }
 }
 
 /**
- * Press progress 0..1: goes to 1 as soon as [pressed] and stays there for at least [MinHold] ms, so a quick tap
- * (shorter than the animation) still shows the whole morph.
+ * Press progress, same behaviour as DropSauce's chips: a fast critically damped spring takes it to 1 on press; on
+ * release, if it has not got there yet (quick tap) it first finishes, then settles back to 0 with a bouncy spring.
  */
 @Composable
 fun rememberPressProgress(pressed: Boolean): Float {
-    var shown by remember { mutableStateOf(false) }
+    val pulse = remember { Animatable(0f) }
     LaunchedEffect(pressed) {
         if (pressed) {
-            shown = true
-        } else if (shown) {
-            delay(MinHold)
-            shown = false
+            pulse.animateTo(1f, ExpandSpring)
+        } else {
+            if (pulse.value == 0f && !pulse.isRunning) return@LaunchedEffect
+            if (pulse.value < 0.9f) pulse.animateTo(1f, ExpandSpring)
+            pulse.animateTo(0f, SettleSpring)
         }
     }
-    val progress by animateFloatAsState(
-        targetValue = if (shown) 1f else 0f,
-        animationSpec = tween(110),
-        label = "pressMorph",
-    )
-    return progress
+    return pulse.value
 }
 
-private const val MinHold = 140L
+private val ExpandSpring = spring<Float>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = 2200f,
+    visibilityThreshold = 0.1f,
+)
+private val SettleSpring = spring<Float>(dampingRatio = 0.5f, stiffness = 900f)
 
 /** Animated morph of a button shape while [pressed]. A null [pressedCorner] means a pill. */
 @Composable

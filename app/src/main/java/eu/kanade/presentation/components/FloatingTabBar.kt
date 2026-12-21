@@ -69,7 +69,7 @@ data class FloatingTabItem(
 )
 
 private val InnerCorner = 10.dp
-private val PressedCorner = 6.dp // Mango: corner while the chip is held
+private val PressedCorner = 8.dp // Mango: corner while the chip is held
 private val EdgeFade = 28.dp
 
 /**
@@ -217,8 +217,8 @@ fun FloatingTabBar(
                             val toRounded = p < 0.5f && !isFirst && !isLast
                             val start0 = (if (isFirst) full else inner) + (full - (if (isFirst) full else inner)) * p
                             val end0 = (if (isLast) full else inner) + (full - (if (isLast) full else inner)) * p
-                            val start = start0 + ((if (toRounded) full else minOf(start0, pressedCorner)) - start0) * press
-                            val end = end0 + ((if (toRounded) full else minOf(end0, pressedCorner)) - end0) * press
+                            val start = (start0 + ((if (toRounded) full else minOf(start0, pressedCorner)) - start0) * press).coerceIn(0f, full)
+                            val end = (end0 + ((if (toRounded) full else minOf(end0, pressedCorner)) - end0) * press).coerceIn(0f, full)
                             drawOutline(
                                 outline = Outline.Rounded(
                                     RoundRect(
