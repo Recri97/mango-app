@@ -559,10 +559,18 @@ private fun MangaScreenSmallImpl(
             val isFABVisible = remember(chapters) {
                 chapters.fastAny { !it.chapter.read } && !isAnySelected
             }
+            // Mango: the shape morphs while pressed
+            val fabPressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             ExtendedFloatingActionButton(
                 text = { MangaReadFabText(isReading, nextChapterName) },
                 icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
                 onClick = onContinueReading,
+                interactionSource = fabPressSource,
+                shape = tachiyomi.presentation.core.components.rememberPressMorphShape(
+                    fabPressSource,
+                    pressedCorner = 6.dp,
+                    restCorner = 16.dp,
+                ),
                 expanded = chapterListState.shouldExpandFAB(),
                 // Mango: same height as the floating navigation bar (54dp)
                 modifier = Modifier.animateFloatingActionButton(
@@ -1032,10 +1040,18 @@ private fun MangaScreenLargeImpl(
             val isFABVisible = remember(chapters) {
                 chapters.fastAny { !it.chapter.read } && !isAnySelected
             }
+            // Mango: the shape morphs while pressed
+            val fabPressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             ExtendedFloatingActionButton(
                 text = { MangaReadFabText(isReading, nextChapterName) },
                 icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
                 onClick = onContinueReading,
+                interactionSource = fabPressSource,
+                shape = tachiyomi.presentation.core.components.rememberPressMorphShape(
+                    fabPressSource,
+                    pressedCorner = 6.dp,
+                    restCorner = 16.dp,
+                ),
                 expanded = chapterListState.shouldExpandFAB(),
                 // Mango: same height as the floating navigation bar (54dp)
                 modifier = Modifier.animateFloatingActionButton(

@@ -8,7 +8,10 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import tachiyomi.presentation.core.components.observePress
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -93,10 +96,15 @@ fun AlertDialog(
                             androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp,
                         ) {
                             if (dismissButton != null) {
+                                // Mango: less rounded while pressed
+                                var cancelPressed by androidx.compose.runtime.remember {
+                                    androidx.compose.runtime.mutableStateOf(false)
+                                }
                                 Box(
                                     modifier = Modifier
                                         .height(34.dp)
-                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .clip(tachiyomi.presentation.core.components.rememberPressMorphShape(cancelPressed))
+                                        .observePress { cancelPressed = it }
                                         // Barely visible background for Cancel and similar
                                         .background(
                                             androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
@@ -117,10 +125,14 @@ fun AlertDialog(
                             androidx.compose.material3.MaterialTheme(
                                 colorScheme = scheme.copy(primary = scheme.onPrimaryContainer),
                             ) {
+                                var okPressed by androidx.compose.runtime.remember {
+                                    androidx.compose.runtime.mutableStateOf(false)
+                                }
                                 Box(
                                     modifier = Modifier
                                         .height(34.dp)
-                                        .clip(androidx.compose.foundation.shape.CircleShape)
+                                        .clip(tachiyomi.presentation.core.components.rememberPressMorphShape(okPressed))
+                                        .observePress { okPressed = it }
                                         .background(scheme.primaryContainer),
                                     contentAlignment = Alignment.Center,
                                 ) {
@@ -160,7 +172,7 @@ fun DialogTextButton(
             val pressSource = androidx.compose.runtime.remember {
                 androidx.compose.foundation.interaction.MutableInteractionSource()
             }
-            val pressShape = rememberPressMorphShape(pressSource) // Mango: less rounded while held
+            val pressShape = tachiyomi.presentation.core.components.rememberPressMorphShape(pressSource) // Mango: less rounded while held
             Box(
                 modifier = modifier
                     .height(34.dp)

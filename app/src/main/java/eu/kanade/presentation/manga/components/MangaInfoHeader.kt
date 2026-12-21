@@ -399,7 +399,7 @@ private fun MangaPill(
     val pressSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() } // Mango: less rounded while held
     Surface(
         modifier = modifier,
-        shape = eu.kanade.presentation.components.rememberPressMorphShape(pressSource),
+        shape = tachiyomi.presentation.core.components.rememberPressMorphShape(pressSource),
         color = containerColor,
         contentColor = contentColor,
     ) {
@@ -857,7 +857,7 @@ private fun LibraryButton(
     modifier: Modifier = Modifier,
 ) {
     val pressSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() } // Mango: less rounded while held
-    val shape = eu.kanade.presentation.components.rememberPressMorphShape(pressSource, restCorner = 20.dp)
+    val shape = tachiyomi.presentation.core.components.rememberPressMorphShape(pressSource, restCorner = 20.dp)
     val container = if (favorite) MaterialTheme.colorScheme.primaryContainer else detailCardColor()
     val content = if (favorite) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Surface(

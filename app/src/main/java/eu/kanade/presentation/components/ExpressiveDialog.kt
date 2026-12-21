@@ -208,7 +208,7 @@ fun ExpressivePillButton(
     FilledTonalButton(
         onClick = onClick,
         interactionSource = pressSource,
-        shape = rememberPressMorphShape(pressSource),
+        shape = tachiyomi.presentation.core.components.rememberPressMorphShape(pressSource),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp),

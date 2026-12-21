@@ -184,11 +184,7 @@ fun FloatingTabBar(
                 // Mango: while held the chip gets less rounded
                 val pressSource = remember { MutableInteractionSource() }
                 val pressed by pressSource.collectIsPressedAsState()
-                val pressProgress = animateFloatAsState(
-                    targetValue = if (pressed) 1f else 0f,
-                    animationSpec = tween(120),
-                    label = "chipPress",
-                )
+                val pressProgressValue = tachiyomi.presentation.core.components.rememberPressProgress(pressed)
                 Box(
                     modifier = Modifier
                         .then(if (fixedWidth) Modifier.weight(item.weight) else Modifier)
@@ -215,11 +211,14 @@ fun FloatingTabBar(
                             val full = size.height / 2f
                             val inner = InnerCorner.toPx()
                             val pressedCorner = PressedCorner.toPx().coerceAtMost(full)
-                            val press = pressProgress.value
+                            val press = pressProgressValue
+                            // Inactive chips in the middle become rounded when pressed; the active chip and the
+                            // inactive ones at the edges become less rounded
+                            val toRounded = p < 0.5f && !isFirst && !isLast
                             val start0 = (if (isFirst) full else inner) + (full - (if (isFirst) full else inner)) * p
                             val end0 = (if (isLast) full else inner) + (full - (if (isLast) full else inner)) * p
-                            val start = start0 + (minOf(start0, pressedCorner) - start0) * press
-                            val end = end0 + (minOf(end0, pressedCorner) - end0) * press
+                            val start = start0 + ((if (toRounded) full else minOf(start0, pressedCorner)) - start0) * press
+                            val end = end0 + ((if (toRounded) full else minOf(end0, pressedCorner)) - end0) * press
                             drawOutline(
                                 outline = Outline.Rounded(
                                     RoundRect(

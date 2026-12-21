@@ -100,12 +100,15 @@ fun Button(
     val containerColor = colors.containerColor(enabled).value
     val contentColor = colors.contentColor(enabled).value
     val shadowElevation = elevation?.shadowElevation(enabled, interactionSource)?.value ?: 0.dp
+    // Mango: pill buttons (the default shape) get less rounded while pressed
+    val morphShape = tachiyomi.presentation.core.components.rememberPressMorphShape(interactionSource)
+    val finalShape = if (shape == M3ButtonDefaults.textShape) morphShape else shape
 
     Surface(
         onClick = onClick,
         modifier = modifier,
         onLongClick = onLongClick,
-        shape = shape,
+        shape = finalShape,
         color = containerColor,
         contentColor = contentColor,
         shadowElevation = shadowElevation,

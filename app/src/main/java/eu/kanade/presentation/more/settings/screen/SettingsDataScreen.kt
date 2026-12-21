@@ -286,7 +286,7 @@ object SettingsDataScreen : SearchableSettings {
                                         .height(48.dp),
                                     onClick = { navigator.push(CreateBackupScreen()) },
                                     interactionSource = createSource,
-                                    shape = eu.kanade.presentation.components.rememberPressMorphShape(createSource),
+                                    shape = tachiyomi.presentation.core.components.rememberPressMorphShape(createSource),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -315,7 +315,7 @@ object SettingsDataScreen : SearchableSettings {
                                         }
                                     },
                                     interactionSource = restoreSource,
-                                    shape = eu.kanade.presentation.components.rememberPressMorphShape(restoreSource),
+                                    shape = tachiyomi.presentation.core.components.rememberPressMorphShape(restoreSource),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
                                         contentColor = MaterialTheme.colorScheme.onSurface,
