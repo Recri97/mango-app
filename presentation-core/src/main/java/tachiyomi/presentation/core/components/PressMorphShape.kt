@@ -14,6 +14,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -118,6 +119,7 @@ fun Modifier.observePress(onPressChange: (Boolean) -> Unit): Modifier = pointerI
  * the overlay always follows the real (morphing) shape of the button. The ripple of the content is switched off,
  * because it would be clipped to the shape of the inner button instead.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun PressMorphBox(
     pressed: Boolean,
@@ -132,14 +134,19 @@ fun PressMorphBox(
     val progress = rememberPressProgress(pressed)
     val shape = remember(progress, pressedCorner, restCorner) { PressMorphShape(progress, pressedCorner, restCorner) }
     val noRipple = remember { ripple(color = Color.Transparent) }
-    CompositionLocalProvider(LocalIndication provides noRipple) {
+    // Both the indication and the Material 3 ripple are switched off: the inner button would otherwise draw its own
+    // pressed layer in its own (pill) shape on top of the morphing background
+    CompositionLocalProvider(
+        LocalIndication provides noRipple,
+        LocalRippleConfiguration provides null,
+    ) {
         Box(
             modifier = modifier
                 .clip(shape)
                 .background(color)
                 .drawWithContent {
                     drawContent()
-                    if (progress > 0f) drawRect(tint.copy(alpha = 0.12f * progress.coerceIn(0f, 1f)))
+                    if (progress > 0f) drawRect(tint.copy(alpha = 0.08f * progress.coerceIn(0f, 1f)))
                 },
             contentAlignment = contentAlignment,
             content = content,
@@ -149,7 +156,7 @@ fun PressMorphBox(
 
 /** Gets a little bigger while [pressed] (like the round corner buttons of DropSauce). */
 @Composable
-fun Modifier.pressScale(pressed: Boolean, scale: Float = 1.12f): Modifier {
+fun Modifier.pressScale(pressed: Boolean, scale: Float = 1.3f): Modifier {
     val progress = rememberPressProgress(pressed)
     return this.graphicsLayer {
         val value = 1f + (scale - 1f) * progress

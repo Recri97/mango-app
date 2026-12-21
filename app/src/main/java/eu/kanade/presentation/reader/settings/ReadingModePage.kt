@@ -1,6 +1,6 @@
 package eu.kanade.presentation.reader.settings
 
-import androidx.compose.material3.FilterChip
+import eu.kanade.presentation.components.RoundedFilterChip as FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

@@ -4,6 +4,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,12 +87,25 @@ private fun ThemeModeButton(
         if (selected) colors.onPrimary else colors.onSurface,
         label = "themeContent",
     )
+    // Mango: while held, the corners facing the neighbour get less rounded (first / last button only on their inner side)
+    val pressSource = remember { MutableInteractionSource() }
+    val pressed by pressSource.collectIsPressedAsState()
+    val press = tachiyomi.presentation.core.components.rememberPressProgress(pressed)
+    val less = 4.dp
+    val startPressed = if (isFirst && !isLast) start else minOf(start, less)
+    val endPressed = if (isLast && !isFirst) end else minOf(end, less)
+    val startNow = start + (startPressed - start) * press
+    val endNow = end + (endPressed - end) * press
     Row(
         modifier = modifier
             .height(height)
-            .clip(RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end))
+            .clip(RoundedCornerShape(topStart = startNow, bottomStart = startNow, topEnd = endNow, bottomEnd = endNow))
             .background(container)
-            .clickable(onClick = onClick),
+            .clickable(
+                interactionSource = pressSource,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                onClick = onClick,
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
