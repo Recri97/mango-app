@@ -1,18 +1,17 @@
 package eu.kanade.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import tachiyomi.presentation.core.components.observePress
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -100,16 +99,14 @@ fun AlertDialog(
                                 var cancelPressed by androidx.compose.runtime.remember {
                                     androidx.compose.runtime.mutableStateOf(false)
                                 }
-                                Box(
+                                tachiyomi.presentation.core.components.PressMorphBox(
+                                    pressed = cancelPressed,
+                                    // Barely visible background for Cancel and similar
+                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+                                    tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier
                                         .height(34.dp)
-                                        .clip(tachiyomi.presentation.core.components.rememberPressMorphShape(cancelPressed))
-                                        .observePress { cancelPressed = it }
-                                        // Barely visible background for Cancel and similar
-                                        .background(
-                                            androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
-                                        ),
-                                    contentAlignment = Alignment.Center,
+                                        .observePress { cancelPressed = it },
                                 ) {
                                     // Natural button height centred in the 34dp box (the text keeps its centre)
                                     Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
@@ -128,13 +125,13 @@ fun AlertDialog(
                                 var okPressed by androidx.compose.runtime.remember {
                                     androidx.compose.runtime.mutableStateOf(false)
                                 }
-                                Box(
+                                tachiyomi.presentation.core.components.PressMorphBox(
+                                    pressed = okPressed,
+                                    color = scheme.primaryContainer,
+                                    tint = scheme.onPrimaryContainer,
                                     modifier = Modifier
                                         .height(34.dp)
-                                        .clip(tachiyomi.presentation.core.components.rememberPressMorphShape(okPressed))
-                                        .observePress { okPressed = it }
-                                        .background(scheme.primaryContainer),
-                                    contentAlignment = Alignment.Center,
+                                        .observePress { okPressed = it },
                                 ) {
                                     Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
                                         confirmButton()
@@ -172,13 +169,12 @@ fun DialogTextButton(
             val pressSource = androidx.compose.runtime.remember {
                 androidx.compose.foundation.interaction.MutableInteractionSource()
             }
-            val pressShape = tachiyomi.presentation.core.components.rememberPressMorphShape(pressSource) // Mango: less rounded while held
-            Box(
-                modifier = modifier
-                    .height(34.dp)
-                    .clip(pressShape)
-                    .background(if (filled) scheme.primaryContainer else scheme.onSurface.copy(alpha = 0.07f)),
-                contentAlignment = Alignment.Center,
+            val isPressed by pressSource.collectIsPressedAsState() // Mango: less rounded while held
+            tachiyomi.presentation.core.components.PressMorphBox(
+                pressed = isPressed,
+                color = if (filled) scheme.primaryContainer else scheme.onSurface.copy(alpha = 0.07f),
+                tint = if (filled) scheme.onPrimaryContainer else scheme.onSurface,
+                modifier = modifier.height(34.dp),
             ) {
                 Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
                     androidx.compose.material3.TextButton(

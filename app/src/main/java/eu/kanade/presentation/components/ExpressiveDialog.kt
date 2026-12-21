@@ -3,6 +3,8 @@ package eu.kanade.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -18,7 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledTonalButton
+import tachiyomi.presentation.core.components.MorphFilledTonalButton as FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +28,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import tachiyomi.presentation.core.components.pressScale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -114,11 +119,17 @@ fun ExpressiveDialogCard(
                     }
                     if (cornerAction != null) {
                         Spacer(Modifier.width(12.dp))
+                        // Mango: gets a little bigger while held (like DropSauce)
+                        val cornerSource = remember { MutableInteractionSource() }
+                        val cornerPressed by cornerSource.collectIsPressedAsState()
                         FilledTonalIconButton(
                             onClick = cornerAction.onClick,
                             enabled = cornerAction.enabled,
                             shape = CircleShape,
-                            modifier = Modifier.size(CornerButtonSize),
+                            interactionSource = cornerSource,
+                            modifier = Modifier
+                                .size(CornerButtonSize)
+                                .pressScale(cornerPressed),
                         ) {
                             Icon(
                                 imageVector = cornerAction.icon,

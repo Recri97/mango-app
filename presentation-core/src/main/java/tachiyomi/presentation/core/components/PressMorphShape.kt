@@ -10,6 +10,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
@@ -68,11 +79,14 @@ private val ExpandSpring = spring<Float>(
 )
 private val SettleSpring = spring<Float>(dampingRatio = 0.5f, stiffness = 900f)
 
+/** Corner of a pill button while it is held. */
+val DefaultPressedCorner: Dp = 6.dp
+
 /** Animated morph of a button shape while [pressed]. A null [pressedCorner] means a pill. */
 @Composable
 fun rememberPressMorphShape(
     pressed: Boolean,
-    pressedCorner: Dp? = 12.dp,
+    pressedCorner: Dp? = DefaultPressedCorner,
     restCorner: Dp? = null,
 ): Shape {
     val progress = rememberPressProgress(pressed)
@@ -82,7 +96,7 @@ fun rememberPressMorphShape(
 @Composable
 fun rememberPressMorphShape(
     interactionSource: InteractionSource,
-    pressedCorner: Dp? = 12.dp,
+    pressedCorner: Dp? = DefaultPressedCorner,
     restCorner: Dp? = null,
 ): Shape {
     val pressed by interactionSource.collectIsPressedAsState()
@@ -96,6 +110,51 @@ fun Modifier.observePress(onPressChange: (Boolean) -> Unit): Modifier = pointerI
             val event = awaitPointerEvent(PointerEventPass.Initial)
             onPressChange(event.changes.any { it.pressed })
         }
+    }
+}
+
+/**
+ * Container that clips to the press morph shape, draws its [color] and a pressed tint ([tint]) in that same shape, so
+ * the overlay always follows the real (morphing) shape of the button. The ripple of the content is switched off,
+ * because it would be clipped to the shape of the inner button instead.
+ */
+@Composable
+fun PressMorphBox(
+    pressed: Boolean,
+    color: Color,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    pressedCorner: Dp? = DefaultPressedCorner,
+    restCorner: Dp? = null,
+    contentAlignment: Alignment = Alignment.Center,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val progress = rememberPressProgress(pressed)
+    val shape = remember(progress, pressedCorner, restCorner) { PressMorphShape(progress, pressedCorner, restCorner) }
+    val noRipple = remember { ripple(color = Color.Transparent) }
+    CompositionLocalProvider(LocalIndication provides noRipple) {
+        Box(
+            modifier = modifier
+                .clip(shape)
+                .background(color)
+                .drawWithContent {
+                    drawContent()
+                    if (progress > 0f) drawRect(tint.copy(alpha = 0.12f * progress.coerceIn(0f, 1f)))
+                },
+            contentAlignment = contentAlignment,
+            content = content,
+        )
+    }
+}
+
+/** Gets a little bigger while [pressed] (like the round corner buttons of DropSauce). */
+@Composable
+fun Modifier.pressScale(pressed: Boolean, scale: Float = 1.12f): Modifier {
+    val progress = rememberPressProgress(pressed)
+    return this.graphicsLayer {
+        val value = 1f + (scale - 1f) * progress
+        scaleX = value
+        scaleY = value
     }
 }
 // Mango <--

@@ -16,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ButtonDefaults
 import tachiyomi.presentation.core.screens.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
+import tachiyomi.presentation.core.components.MorphFilledTonalButton as FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates

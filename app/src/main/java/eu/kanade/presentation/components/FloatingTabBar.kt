@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +35,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -47,6 +45,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,7 +55,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -208,48 +210,37 @@ fun FloatingTabBar(
                             } else {
                                 tapProgress.value
                             }
-                            val full = size.height / 2f
-                            val inner = InnerCorner.toPx()
-                            val pressedCorner = PressedCorner.toPx().coerceAtMost(full)
-                            val press = pressProgressValue
-                            // Pressed (like the connected button group of DropSauce): the corners get much less
-                            // rounded, active or not; the edge chips only on the side facing their neighbour
-                            val start0 = (if (isFirst) full else inner) + (full - (if (isFirst) full else inner)) * p
-                            val end0 = (if (isLast) full else inner) + (full - (if (isLast) full else inner)) * p
-                            // Edge chips (first / last) only soften the corners on their inner side (towards the neighbour,
-                            // like the connected buttons of DropSauce); the others as described above
-                            val lessStart = minOf(start0, pressedCorner)
-                            val lessEnd = minOf(end0, pressedCorner)
-                            val targetStart = when {
-                                isLast -> lessStart
-                                isFirst -> start0
-                                else -> lessStart
-                            }
-                            val targetEnd = when {
-                                isFirst -> lessEnd
-                                isLast -> end0
-                                else -> lessEnd
-                            }
-                            val start = (start0 + (targetStart - start0) * press).coerceIn(0f, full)
-                            val end = (end0 + (targetEnd - end0) * press).coerceIn(0f, full)
+                            val chipShape = ChipShape(
+                                isFirst = isFirst,
+                                isLast = isLast,
+                                p = p,
+                                press = pressProgressValue,
+                                innerPx = InnerCorner.toPx(),
+                                pressedPx = PressedCorner.toPx(),
+                            )
                             drawOutline(
-                                outline = Outline.Rounded(
-                                    RoundRect(
-                                        left = 0f,
-                                        top = 0f,
-                                        right = size.width,
-                                        bottom = size.height,
-                                        topLeftCornerRadius = CornerRadius(start),
-                                        topRightCornerRadius = CornerRadius(end),
-                                        bottomRightCornerRadius = CornerRadius(end),
-                                        bottomLeftCornerRadius = CornerRadius(start),
-                                    ),
-                                ),
+                                outline = chipShape.createOutline(size, layoutDirection, this),
                                 color = lerp(idleColor, selectedColor, p),
                             )
                         }
                         // Clip only the ripple (after the background was drawn, so the shape is not cut)
-                        .clip(RoundedCornerShape(InnerCorner))
+                        .graphicsLayer {
+                            val p = if (selectionPosition != null) {
+                                (1f - abs(selectionPosition() - index)).coerceIn(0f, 1f)
+                            } else {
+                                tapProgress.value
+                            }
+                            // The ripple / pressed tint follows the same morphing shape as the chip
+                            shape = ChipShape(
+                                isFirst = isFirst,
+                                isLast = isLast,
+                                p = p,
+                                press = pressProgressValue,
+                                innerPx = InnerCorner.toPx(),
+                                pressedPx = PressedCorner.toPx(),
+                            )
+                            clip = true
+                        }
                         .clickable(
                             interactionSource = pressSource,
                             indication = LocalIndication.current,
@@ -321,3 +312,43 @@ private fun TabBadge(count: Int, selected: Boolean) {
         )
     }
 }
+
+// Mango -->
+/**
+ * Shape of a chip of the floating tab bar: [p] 0..1 is how selected it is (towards a pill), [press] 0..1 how far it is
+ * pressed (less rounded, only on the side facing the neighbour for the first / last chip).
+ */
+private class ChipShape(
+    private val isFirst: Boolean,
+    private val isLast: Boolean,
+    private val p: Float,
+    private val press: Float,
+    private val innerPx: Float,
+    private val pressedPx: Float,
+) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val full = size.height / 2f
+        val pressedCorner = pressedPx.coerceAtMost(full)
+        val start0 = (if (isFirst) full else innerPx) + (full - (if (isFirst) full else innerPx)) * p
+        val end0 = (if (isLast) full else innerPx) + (full - (if (isLast) full else innerPx)) * p
+        val lessStart = minOf(start0, pressedCorner)
+        val lessEnd = minOf(end0, pressedCorner)
+        val targetStart = if (isFirst && !isLast) start0 else lessStart
+        val targetEnd = if (isLast && !isFirst) end0 else lessEnd
+        val start = (start0 + (targetStart - start0) * press).coerceIn(0f, full)
+        val end = (end0 + (targetEnd - end0) * press).coerceIn(0f, full)
+        return Outline.Rounded(
+            RoundRect(
+                left = 0f,
+                top = 0f,
+                right = size.width,
+                bottom = size.height,
+                topLeftCornerRadius = CornerRadius(start),
+                topRightCornerRadius = CornerRadius(end),
+                bottomRightCornerRadius = CornerRadius(end),
+                bottomLeftCornerRadius = CornerRadius(start),
+            ),
+        )
+    }
+}
+// Mango <--
