@@ -259,37 +259,8 @@ private fun UpdatesUiItem(
     val haptic = LocalHapticFeedback.current
     val textAlpha = if (update.read) DISABLED_ALPHA else 1f
 
-    // KMK -->
-    val swipeBackground = MaterialTheme.colorScheme.primaryContainer
-    val swipeStart = remember(updateSwipeStartAction, update.read, update.bookmark, downloadStateProvider()) {
-        getSwipeAction(
-            action = updateSwipeStartAction,
-            read = update.read,
-            bookmark = update.bookmark,
-            downloadState = downloadStateProvider(),
-            background = swipeBackground,
-            onSwipe = { onUpdateSwipe(updateSwipeStartAction) },
-        )
-    }
-    val swipeEnd = remember(updateSwipeEndAction, update.read, update.bookmark, downloadStateProvider()) {
-        getSwipeAction(
-            action = updateSwipeEndAction,
-            read = update.read,
-            bookmark = update.bookmark,
-            downloadState = downloadStateProvider(),
-            background = swipeBackground,
-            onSwipe = { onUpdateSwipe(updateSwipeEndAction) },
-        )
-    }
-
-    SwipeableActionsBox(
-        modifier = modifier.clipToBounds(),
-        startActions = listOfNotNull(swipeStart),
-        endActions = listOfNotNull(swipeEnd),
-        swipeThreshold = swipeActionThreshold,
-        backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceContainerLowest,
-    ) {
-        // KMK <--
+    // Horizontal gestures are reserved for switching between Updates and History.
+    // Keep the row tap/long-press actions, but do not attach chapter swipe actions.
         Row(
             modifier = Modifier
                 .selectedBackground(selected)
@@ -452,7 +423,6 @@ private fun UpdatesUiItem(
                 onClick = { onDownloadChapter?.invoke(it) },
             )
         }
-    }
 }
 
 // KMK -->

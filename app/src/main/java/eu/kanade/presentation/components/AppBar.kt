@@ -171,6 +171,8 @@ fun AppBar(
     // Mango: own 0..1 progress of the soft tail, for lists where the scroll offset alone does not say
     // whether content went under the bar (default: taken from the scroll behavior)
     tailProgressOverride: (() -> Float)? = null,
+    // Mango: lets the Library title bar reveal a little of the scrolling content behind it.
+    gradientAlpha: Float = 1f,
 ) {
     val fade = toolbarFadeColor()
     // Transparent bar with a soft gradient behind it (unless a colour was asked for explicitly).
@@ -179,7 +181,7 @@ fun AppBar(
     val tailProgress = tailProgressOverride ?: rememberScrollFade(scrollBehavior)
     Column(
         modifier = if (backgroundColor == null && LocalToolbarGradient.current) {
-            modifier.topBarGradient(fade, tailProgress = tailProgress)
+            modifier.topBarGradient(fade.copy(alpha = fade.alpha * gradientAlpha), tailProgress = tailProgress)
         } else {
             modifier
         },
