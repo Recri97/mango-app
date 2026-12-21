@@ -86,7 +86,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableFloatState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -322,12 +321,9 @@ fun MangaActionRow(
         modifier = modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Mango: the three pills are one connected group (like the chips of Browse)
-        val lastPillIndex = if (onWebViewClicked != null) 2 else 1
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Mango: three separate rounded pills, each one gets less rounded while pressed / held
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             MangaPill(
-                pillIndex = 0,
-                lastPillIndex = lastPillIndex,
                 modifier = Modifier
                     .weight(1f)
                     .height(34.dp),
@@ -358,8 +354,6 @@ fun MangaActionRow(
                 onClick = { onEditIntervalClicked?.invoke() },
             )
             MangaPill(
-                pillIndex = 1,
-                lastPillIndex = lastPillIndex,
                 modifier = Modifier
                     .weight(1f)
                     .height(34.dp),
@@ -376,8 +370,6 @@ fun MangaActionRow(
             )
             if (onWebViewClicked != null) {
                 MangaPill(
-                    pillIndex = 2,
-                    lastPillIndex = lastPillIndex,
                     modifier = Modifier
                         .weight(1f)
                         .height(34.dp),
@@ -396,8 +388,6 @@ fun MangaActionRow(
 
 @Composable
 private fun MangaPill(
-    pillIndex: Int,
-    lastPillIndex: Int,
     text: String,
     icon: ImageVector,
     containerColor: Color,
@@ -408,18 +398,7 @@ private fun MangaPill(
     onLongClick: (() -> Unit)? = null,
 ) {
     val pressSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() } // Mango: less rounded while held
-    val pillPressed by pressSource.collectIsPressedAsState()
-    val pillPress = tachiyomi.presentation.core.components.rememberPressProgress(pillPressed)
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val pillShape = remember(pillIndex, lastPillIndex, pillPress, density) {
-        ConnectedPillShape(
-            isFirst = pillIndex == 0,
-            isLast = pillIndex == lastPillIndex,
-            press = pillPress,
-            innerPx = with(density) { 10.dp.toPx() },
-            pressedPx = with(density) { 4.dp.toPx() },
-        )
-    }
+    val pillShape = tachiyomi.presentation.core.components.rememberPressMorphShape(pressSource)
     Surface(
         modifier = modifier,
         shape = pillShape,
@@ -1531,43 +1510,3 @@ private fun TextActionsDialog(
         }
     }
 }
-
-// Mango -->
-/** Shape of a pill of a connected group: pill on the outer side, 10dp towards the neighbour, 4dp while pressed. */
-private class ConnectedPillShape(
-    private val isFirst: Boolean,
-    private val isLast: Boolean,
-    private val press: Float,
-    private val innerPx: Float,
-    private val pressedPx: Float,
-) : androidx.compose.ui.graphics.Shape {
-    override fun createOutline(
-        size: androidx.compose.ui.geometry.Size,
-        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
-        density: androidx.compose.ui.unit.Density,
-    ): androidx.compose.ui.graphics.Outline {
-        val full = size.height / 2f
-        val rest = innerPx.coerceAtMost(full)
-        val less = pressedPx.coerceAtMost(rest)
-        // Left / right side: the outer side of the first / last pill stays a pill
-        val startRest = if (isFirst) full else rest
-        val endRest = if (isLast) full else rest
-        val startPressed = if (isFirst && !isLast) startRest else less
-        val endPressed = if (isLast && !isFirst) endRest else less
-        val start = startRest + (startPressed - startRest) * press
-        val end = endRest + (endPressed - endRest) * press
-        return androidx.compose.ui.graphics.Outline.Rounded(
-            androidx.compose.ui.geometry.RoundRect(
-                left = 0f,
-                top = 0f,
-                right = size.width,
-                bottom = size.height,
-                topLeftCornerRadius = androidx.compose.ui.geometry.CornerRadius(start),
-                topRightCornerRadius = androidx.compose.ui.geometry.CornerRadius(end),
-                bottomRightCornerRadius = androidx.compose.ui.geometry.CornerRadius(end),
-                bottomLeftCornerRadius = androidx.compose.ui.geometry.CornerRadius(start),
-            ),
-        )
-    }
-}
-// Mango <--

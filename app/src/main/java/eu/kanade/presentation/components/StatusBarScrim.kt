@@ -71,11 +71,25 @@ fun Modifier.topBarScrim(
         val w = size.width
         val solid = solidHeight.toPx().coerceIn(0f, h)
         val base = color.alpha
-        drawRect(color, size = Size(w, solid))
+        // Mango: the status bar + toolbar part is no longer 100% opaque: the covers scrolling under it stay faintly
+        // visible, while 90% -> 82% is still enough to keep the title and the buttons easy to read
+        val topAlpha = base * TITLE_BAR_TOP_ALPHA
+        val solidEndAlpha = base * TITLE_BAR_END_ALPHA
+        drawRect(
+            brush = Brush.verticalGradient(
+                listOf(color.copy(alpha = topAlpha), color.copy(alpha = solidEndAlpha)),
+                startY = 0f,
+                endY = solid,
+            ),
+            size = Size(w, solid),
+        )
         if (solid < h) {
             drawRect(
                 brush = Brush.verticalGradient(
-                    listOf(color.copy(alpha = base), color.copy(alpha = base * 0.84f)),
+                    listOf(
+                        color.copy(alpha = solidEndAlpha),
+                        color.copy(alpha = solidEndAlpha * 0.84f),
+                    ),
                     startY = solid,
                     endY = h,
                 ),
@@ -89,7 +103,7 @@ fun Modifier.topBarScrim(
             val start = if (solid < h) 0.84f else 1f
             drawRect(
                 brush = Brush.verticalGradient(
-                    listOf(color.copy(alpha = base * start * progress), Color.Transparent),
+                    listOf(color.copy(alpha = solidEndAlpha * start * progress), Color.Transparent),
                     startY = h,
                     endY = h + tail,
                 ),
@@ -99,3 +113,7 @@ fun Modifier.topBarScrim(
         }
     }
 }
+
+// Mango: opacity of the title bar scrim (status bar + toolbar), top and bottom of that part
+private const val TITLE_BAR_TOP_ALPHA = 0.90f
+private const val TITLE_BAR_END_ALPHA = 0.82f

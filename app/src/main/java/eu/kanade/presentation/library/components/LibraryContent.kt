@@ -142,7 +142,7 @@ fun LibraryContent(
         TopBarsScrim(
             height = toolbarHeight + tabsHeight,
             modifier = Modifier.align(Alignment.TopCenter),
-            solidHeight = toolbarHeight, // Mango: title and buttons never show covers through
+            solidHeight = toolbarHeight, // Mango: covers show faintly through the title bar (see topBarScrim)
             tailProgress = { scrollFade.floatValue }, // Mango: no gradient over the first row before scrolling
         )
 

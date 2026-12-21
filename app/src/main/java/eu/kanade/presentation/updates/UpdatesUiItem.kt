@@ -282,10 +282,12 @@ private fun UpdatesUiItem(
         )
     }
 
+    // Mango: no chapter swipe inside Recents, it kept getting triggered when swiping to History
+    val inRecents = eu.kanade.presentation.components.LocalRecents.current != null
     SwipeableActionsBox(
         modifier = modifier.clipToBounds(),
-        startActions = listOfNotNull(swipeStart),
-        endActions = listOfNotNull(swipeEnd),
+        startActions = if (inRecents) emptyList() else listOfNotNull(swipeStart),
+        endActions = if (inRecents) emptyList() else listOfNotNull(swipeEnd),
         swipeThreshold = swipeActionThreshold,
         backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
