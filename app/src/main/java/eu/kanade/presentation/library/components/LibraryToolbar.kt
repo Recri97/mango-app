@@ -314,7 +314,6 @@ private fun LibraryRegularToolbar(
             }
         },
         scrollBehavior = scrollBehavior,
-        gradientAlpha = 0.88f,
     )
 }
 
