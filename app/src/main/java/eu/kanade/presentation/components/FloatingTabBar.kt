@@ -217,8 +217,24 @@ fun FloatingTabBar(
                             val toRounded = p < 0.5f && !isFirst && !isLast
                             val start0 = (if (isFirst) full else inner) + (full - (if (isFirst) full else inner)) * p
                             val end0 = (if (isLast) full else inner) + (full - (if (isLast) full else inner)) * p
-                            val start = (start0 + ((if (toRounded) full else minOf(start0, pressedCorner)) - start0) * press).coerceIn(0f, full)
-                            val end = (end0 + ((if (toRounded) full else minOf(end0, pressedCorner)) - end0) * press).coerceIn(0f, full)
+                            // Edge chips (first / last) only soften the corners on their inner side (towards the neighbour,
+                            // like the connected buttons of DropSauce); the others as described above
+                            val lessStart = minOf(start0, pressedCorner)
+                            val lessEnd = minOf(end0, pressedCorner)
+                            val targetStart = when {
+                                toRounded -> full
+                                isLast -> lessStart
+                                isFirst -> start0
+                                else -> lessStart
+                            }
+                            val targetEnd = when {
+                                toRounded -> full
+                                isFirst -> lessEnd
+                                isLast -> end0
+                                else -> lessEnd
+                            }
+                            val start = (start0 + (targetStart - start0) * press).coerceIn(0f, full)
+                            val end = (end0 + (targetEnd - end0) * press).coerceIn(0f, full)
                             drawOutline(
                                 outline = Outline.Rounded(
                                     RoundRect(
