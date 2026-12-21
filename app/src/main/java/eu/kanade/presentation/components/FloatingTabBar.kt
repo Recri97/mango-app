@@ -69,7 +69,7 @@ data class FloatingTabItem(
 )
 
 private val InnerCorner = 10.dp
-private val PressedCorner = 8.dp // Mango: corner while the chip is held
+private val PressedCorner = 4.dp // Mango: corner while the chip is held
 private val EdgeFade = 28.dp
 
 /**
@@ -212,9 +212,8 @@ fun FloatingTabBar(
                             val inner = InnerCorner.toPx()
                             val pressedCorner = PressedCorner.toPx().coerceAtMost(full)
                             val press = pressProgressValue
-                            // Inactive chips in the middle become rounded when pressed; the active chip and the
-                            // inactive ones at the edges become less rounded
-                            val toRounded = p < 0.5f && !isFirst && !isLast
+                            // Pressed (like the connected button group of DropSauce): the corners get much less
+                            // rounded, active or not; the edge chips only on the side facing their neighbour
                             val start0 = (if (isFirst) full else inner) + (full - (if (isFirst) full else inner)) * p
                             val end0 = (if (isLast) full else inner) + (full - (if (isLast) full else inner)) * p
                             // Edge chips (first / last) only soften the corners on their inner side (towards the neighbour,
@@ -222,13 +221,11 @@ fun FloatingTabBar(
                             val lessStart = minOf(start0, pressedCorner)
                             val lessEnd = minOf(end0, pressedCorner)
                             val targetStart = when {
-                                toRounded -> full
                                 isLast -> lessStart
                                 isFirst -> start0
                                 else -> lessStart
                             }
                             val targetEnd = when {
-                                toRounded -> full
                                 isFirst -> lessEnd
                                 isLast -> end0
                                 else -> lessEnd
