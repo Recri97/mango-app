@@ -396,16 +396,22 @@ private fun MangaPill(
     iconTint: Color = contentColor,
     onLongClick: (() -> Unit)? = null,
 ) {
+    val pressSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() } // Mango: less rounded while held
     Surface(
         modifier = modifier,
-        shape = CircleShape,
+        shape = eu.kanade.presentation.components.rememberPressMorphShape(pressSource),
         color = containerColor,
         contentColor = contentColor,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .combinedClickable(
+                    interactionSource = pressSource,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                )
                 .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
@@ -850,7 +856,8 @@ private fun LibraryButton(
     onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val pressSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() } // Mango: less rounded while held
+    val shape = eu.kanade.presentation.components.rememberPressMorphShape(pressSource, restCorner = 20.dp)
     val container = if (favorite) MaterialTheme.colorScheme.primaryContainer else detailCardColor()
     val content = if (favorite) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Surface(
@@ -862,7 +869,12 @@ private fun LibraryButton(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .combinedClickable(
+                    interactionSource = pressSource,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                )
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,

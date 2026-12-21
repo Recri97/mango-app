@@ -3,7 +3,10 @@ package eu.kanade.presentation.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +69,7 @@ data class FloatingTabItem(
 )
 
 private val InnerCorner = 10.dp
+private val PressedCorner = 6.dp // Mango: corner while the chip is held
 private val EdgeFade = 28.dp
 
 /**
@@ -177,6 +181,14 @@ fun FloatingTabBar(
                 )
                 val isFirst = index == 0
                 val isLast = index == items.lastIndex
+                // Mango: while held the chip gets less rounded
+                val pressSource = remember { MutableInteractionSource() }
+                val pressed by pressSource.collectIsPressedAsState()
+                val pressProgress = animateFloatAsState(
+                    targetValue = if (pressed) 1f else 0f,
+                    animationSpec = tween(120),
+                    label = "chipPress",
+                )
                 Box(
                     modifier = Modifier
                         .then(if (fixedWidth) Modifier.weight(item.weight) else Modifier)
@@ -202,8 +214,12 @@ fun FloatingTabBar(
                             }
                             val full = size.height / 2f
                             val inner = InnerCorner.toPx()
-                            val start = (if (isFirst) full else inner) + (full - (if (isFirst) full else inner)) * p
-                            val end = (if (isLast) full else inner) + (full - (if (isLast) full else inner)) * p
+                            val pressedCorner = PressedCorner.toPx().coerceAtMost(full)
+                            val press = pressProgress.value
+                            val start0 = (if (isFirst) full else inner) + (full - (if (isFirst) full else inner)) * p
+                            val end0 = (if (isLast) full else inner) + (full - (if (isLast) full else inner)) * p
+                            val start = start0 + (minOf(start0, pressedCorner) - start0) * press
+                            val end = end0 + (minOf(end0, pressedCorner) - end0) * press
                             drawOutline(
                                 outline = Outline.Rounded(
                                     RoundRect(
@@ -222,7 +238,10 @@ fun FloatingTabBar(
                         }
                         // Clip only the ripple (after the background was drawn, so the shape is not cut)
                         .clip(RoundedCornerShape(InnerCorner))
-                        .clickable { onTabClick(index) }
+                        .clickable(
+                            interactionSource = pressSource,
+                            indication = LocalIndication.current,
+                        ) { onTabClick(index) }
                         .padding(horizontal = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {

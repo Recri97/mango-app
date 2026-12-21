@@ -157,15 +157,23 @@ fun DialogTextButton(
         androidx.compose.material3.MaterialTheme(
             colorScheme = if (filled) scheme.copy(primary = scheme.onPrimaryContainer) else scheme,
         ) {
+            val pressSource = androidx.compose.runtime.remember {
+                androidx.compose.foundation.interaction.MutableInteractionSource()
+            }
+            val pressShape = rememberPressMorphShape(pressSource) // Mango: less rounded while held
             Box(
                 modifier = modifier
                     .height(34.dp)
-                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .clip(pressShape)
                     .background(if (filled) scheme.primaryContainer else scheme.onSurface.copy(alpha = 0.07f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
-                    androidx.compose.material3.TextButton(onClick = onClick, content = { content() })
+                    androidx.compose.material3.TextButton(
+                        onClick = onClick,
+                        interactionSource = pressSource,
+                        content = { content() },
+                    )
                 }
             }
         }

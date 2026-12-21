@@ -273,12 +273,20 @@ object SettingsDataScreen : SearchableSettings {
                                     .padding(horizontal = PrefsHorizontalPadding),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
+                                // Mango: less rounded while held
+                                val createSource = androidx.compose.runtime.remember {
+                                    androidx.compose.foundation.interaction.MutableInteractionSource()
+                                }
+                                val restoreSource = androidx.compose.runtime.remember {
+                                    androidx.compose.foundation.interaction.MutableInteractionSource()
+                                }
                                 Button(
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp),
                                     onClick = { navigator.push(CreateBackupScreen()) },
-                                    shape = CircleShape,
+                                    interactionSource = createSource,
+                                    shape = eu.kanade.presentation.components.rememberPressMorphShape(createSource),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -306,7 +314,8 @@ object SettingsDataScreen : SearchableSettings {
                                             context.toast(MR.strings.restore_in_progress)
                                         }
                                     },
-                                    shape = CircleShape,
+                                    interactionSource = restoreSource,
+                                    shape = eu.kanade.presentation.components.rememberPressMorphShape(restoreSource),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
                                         contentColor = MaterialTheme.colorScheme.onSurface,

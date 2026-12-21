@@ -382,7 +382,7 @@ private fun UpdatesUiItem(
                     // KMK <--
                     Text(
                         text = update.mangaTitle,
-                        maxLines = 1,
+                        maxLines = 2, // Mango
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, // Mango: like History
                         color = LocalContentColor.current.copy(alpha = textAlpha),
@@ -488,5 +488,5 @@ fun CollapseButton(
 private val IndicatorSize = MaterialTheme.padding.large
 
 private val UpdateItemPanoramaWidth = 108.dp // Book cover
-private val UpdateItemWidth = 48.dp
+private val UpdateItemWidth = 40.dp // Mango: cover height (60dp) = a two-line title block
 // KMK <--

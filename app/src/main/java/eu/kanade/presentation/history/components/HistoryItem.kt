@@ -47,7 +47,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.selectedBackground
 
-private val HistoryItemHeight = 104.dp
+private val HistoryItemHeight = 84.dp // Mango: cover height = a two-line title block (fixed)
 
 @Composable
 fun HistoryItem(

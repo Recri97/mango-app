@@ -201,9 +201,14 @@ fun ExpressivePillButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
 ) {
+    // Mango: less rounded while held
+    val pressSource = androidx.compose.runtime.remember {
+        androidx.compose.foundation.interaction.MutableInteractionSource()
+    }
     FilledTonalButton(
         onClick = onClick,
-        shape = CircleShape,
+        interactionSource = pressSource,
+        shape = rememberPressMorphShape(pressSource),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp),
