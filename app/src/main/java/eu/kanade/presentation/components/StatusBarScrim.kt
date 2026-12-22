@@ -37,8 +37,14 @@ object StatusBarScrim {
     }
 }
 
-fun Modifier.statusBarScrim(color: Color): Modifier = drawBehind {
-    drawRect(brush = StatusBarScrim.brush(color, size.height, size.height))
+fun Modifier.statusBarScrim(color: Color, soft: Boolean = false): Modifier = drawBehind {
+    // Mango: soft = plain fade from the colour at the top to transparent at the bottom
+    val brush = if (soft) {
+        Brush.verticalGradient(listOf(color, Color.Transparent), startY = 0f, endY = size.height)
+    } else {
+        StatusBarScrim.brush(color, size.height, size.height)
+    }
+    drawRect(brush = brush)
 }
 
 /**
@@ -47,9 +53,8 @@ fun Modifier.statusBarScrim(color: Color): Modifier = drawBehind {
  * Without [solidHeight]: the old gradient (strong over this element, then a 56dp soft tail).
  *
  * With [solidHeight] (Mango, from LibraryM3E.kt):
- * - the first [solidHeight] (status bar + toolbar) is fully opaque, so covers never show through
- *   the title and the buttons;
- * - the rest of the element (the chips) is see-through only gradually (100% -> 84%, no visible edge where the solid part ends);
+ * - the element is one continuous gradient (97% at the top of the status bar, 80% at the bottom of the
+ *   toolbar [solidHeight], 62% at the bottom of the chips), so covers show faintly but the title stays readable;
  * - the 56dp tail below it is scaled by [tailProgress] (0..1), so at the start position, before
  *   scrolling, nothing covers the first row of covers.
  */
@@ -71,39 +76,33 @@ fun Modifier.topBarScrim(
         val w = size.width
         val solid = solidHeight.toPx().coerceIn(0f, h)
         val base = color.alpha
-        // Mango: the status bar + toolbar part is no longer 100% opaque: the covers scrolling under it stay faintly
-        // visible, while 90% -> 82% is still enough to keep the title and the buttons easy to read
+        // Mango: one continuous gradient over status bar + toolbar + chips (strong at the top, fading down),
+        // so there is no solid band behind the status bar and no visible edge where the toolbar ends
         val topAlpha = base * TITLE_BAR_TOP_ALPHA
         val solidEndAlpha = base * TITLE_BAR_END_ALPHA
-        drawRect(
-            brush = Brush.verticalGradient(
-                listOf(color.copy(alpha = topAlpha), color.copy(alpha = solidEndAlpha)),
-                startY = 0f,
-                endY = solid,
-            ),
-            size = Size(w, solid),
-        )
-        if (solid < h) {
-            drawRect(
-                brush = Brush.verticalGradient(
-                    listOf(
-                        color.copy(alpha = solidEndAlpha),
-                        color.copy(alpha = solidEndAlpha * 0.84f),
-                    ),
-                    startY = solid,
-                    endY = h,
-                ),
-                topLeft = Offset(0f, solid),
-                size = Size(w, h - solid),
+        val chipsEndAlpha = base * TITLE_BAR_CHIPS_END_ALPHA
+        val stops = if (solid in 1f..(h - 1f)) {
+            arrayOf(
+                0f to color.copy(alpha = topAlpha),
+                (solid / h) to color.copy(alpha = solidEndAlpha),
+                1f to color.copy(alpha = chipsEndAlpha),
+            )
+        } else {
+            arrayOf(
+                0f to color.copy(alpha = topAlpha),
+                1f to color.copy(alpha = if (solid >= h) solidEndAlpha else chipsEndAlpha),
             )
         }
+        drawRect(
+            brush = Brush.verticalGradient(colorStops = stops, startY = 0f, endY = h),
+            size = Size(w, h),
+        )
         val progress = tailProgress().coerceIn(0f, 1f)
         if (progress > 0f) {
             val tail = StatusBarScrim.TAIL.toPx()
-            val start = if (solid < h) 0.84f else 1f
             drawRect(
                 brush = Brush.verticalGradient(
-                    listOf(color.copy(alpha = solidEndAlpha * start * progress), Color.Transparent),
+                    listOf(stops.last().second.let { it.copy(alpha = it.alpha * progress) }, Color.Transparent),
                     startY = h,
                     endY = h + tail,
                 ),
@@ -114,6 +113,7 @@ fun Modifier.topBarScrim(
     }
 }
 
-// Mango: opacity of the title bar scrim (status bar + toolbar), top and bottom of that part
-private const val TITLE_BAR_TOP_ALPHA = 0.90f
-private const val TITLE_BAR_END_ALPHA = 0.82f
+// Mango: opacity of the title bar scrim: top of the status bar, bottom of the toolbar, bottom of the chips
+private const val TITLE_BAR_TOP_ALPHA = 0.97f
+private const val TITLE_BAR_END_ALPHA = 0.80f
+private const val TITLE_BAR_CHIPS_END_ALPHA = 0.62f

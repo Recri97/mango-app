@@ -282,15 +282,10 @@ private fun UpdatesUiItem(
         )
     }
 
-    // Mango: no chapter swipe inside Recents, it kept getting triggered when swiping to History
+    // Mango: inside Recents the swipe box is not used at all. Even with empty actions it still consumed the
+    // horizontal drag, so the swipe to History kept being eaten by the chapter / title row.
     val inRecents = eu.kanade.presentation.components.LocalRecents.current != null
-    SwipeableActionsBox(
-        modifier = modifier.clipToBounds(),
-        startActions = if (inRecents) emptyList() else listOfNotNull(swipeStart),
-        endActions = if (inRecents) emptyList() else listOfNotNull(swipeEnd),
-        swipeThreshold = swipeActionThreshold,
-        backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceContainerLowest,
-    ) {
+    val itemContent: @Composable () -> Unit = {
         // KMK <--
         Row(
             modifier = Modifier
@@ -453,6 +448,19 @@ private fun UpdatesUiItem(
                 downloadProgressProvider = downloadProgressProvider,
                 onClick = { onDownloadChapter?.invoke(it) },
             )
+        }
+    }
+    if (inRecents) {
+        Box(modifier = modifier.clipToBounds()) { itemContent() }
+    } else {
+        SwipeableActionsBox(
+            modifier = modifier.clipToBounds(),
+            startActions = listOfNotNull(swipeStart),
+            endActions = listOfNotNull(swipeEnd),
+            swipeThreshold = swipeActionThreshold,
+            backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ) {
+            itemContent()
         }
     }
 }

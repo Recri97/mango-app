@@ -174,8 +174,9 @@ object HomeScreen : Screen() {
                                 .align(Alignment.TopCenter)
                                 .fillMaxWidth()
                                 .windowInsetsTopHeight(WindowInsets.statusBars)
-                                // Mango: no soft tail here, the tail was drawn over the title and the buttons and dimmed them
-                                .statusBarScrim(MaterialTheme.colorScheme.surface),
+                                // Mango: only a light fade here (no solid band, no hard edge at the bottom): the
+                                // title bar scrim of each tab already does the main work
+                                .statusBarScrim(MaterialTheme.colorScheme.surface.copy(alpha = 0.45f), soft = true),
                         )
 
                         // Floating pill navigation bar, drawn over the content.
