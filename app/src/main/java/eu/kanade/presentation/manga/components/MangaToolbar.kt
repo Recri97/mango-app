@@ -149,7 +149,7 @@ fun MangaToolbar(
         add(
             buildList {
                 if (onClickMigrate != null) {
-                    add(OverflowEntry(stringResource(MR.strings.action_migrate), onClickMigrate, icon = MaterialSymbols.Rounded.SwapHoriz))
+                    add(OverflowEntry(stringResource(MR.strings.action_migrate), onClickMigrate, icon = MaterialSymbols.Rounded.SwapCalls))
                 }
                 if (onClickShare != null) {
                     add(OverflowEntry(stringResource(MR.strings.action_share), onClickShare, icon = MaterialSymbols.Rounded.Share))

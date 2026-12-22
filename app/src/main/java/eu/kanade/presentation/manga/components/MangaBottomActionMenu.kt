@@ -403,7 +403,7 @@ fun LibraryBottomActionMenu(
                             // KMK <--
                             DropdownMenuItem(
                                 text = { Text(stringResource(MR.strings.migrate)) },
-                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.SwapHoriz) }, // Mango
+                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.SwapCalls) }, // Mango
                                 onClick = onMigrateClicked,
                             )
                         }
