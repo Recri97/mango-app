@@ -45,8 +45,7 @@ import eu.kanade.presentation.components.ToolbarEndShape
 import eu.kanade.presentation.components.ToolbarIconButton
 import eu.kanade.presentation.components.ToolbarSegment
 import eu.kanade.presentation.components.ToolbarStartShape
-import eu.kanade.presentation.components.toolbarFadeColor
-import eu.kanade.presentation.components.topBarGradient
+import eu.kanade.presentation.components.topBarScrim
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -77,8 +76,8 @@ fun ReaderTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Mango: same gradient as the Library title bar
-            .topBarGradient(toolbarFadeColor())
+            // DropSauce style fade in the theme's surface colour
+            .topBarScrim(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -97,9 +96,9 @@ fun ReaderTopBar(
                 .heightIn(min = 44.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            // Wide halo in the fade colour (drawn twice, see HaloText) keeps the text readable
+            // Wide halo in the surface colour (drawn twice, see HaloText) keeps the text readable
             // even where the fade is thin.
-            val haloShadow = Shadow(color = toolbarFadeColor(), blurRadius = 24f)
+            val haloShadow = Shadow(color = MaterialTheme.colorScheme.surface, blurRadius = 24f)
             if (mangaTitle != null) {
                 HaloText(
                     text = mangaTitle,

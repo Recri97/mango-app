@@ -19,6 +19,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
@@ -292,6 +293,104 @@ class DownloadManager(
             }
         }
     }
+
+    // Mango -->
+    /**
+     * Carries the downloaded chapters of a migrated entry over to the new one, matched by chapter number.
+     * Every chapter is copied to a temporary name first and only then renamed, so a failure never damages the old
+     * download. With [removeOld] each old copy is deleted right after its new copy is complete.
+     *
+     * @return false if the old download folder must be kept: a copy failed, or both entries share the same folder.
+     */
+    suspend fun migrateDownloads(
+        oldManga: Manga,
+        oldSource: Source,
+        oldChapters: List<Chapter>,
+        newManga: Manga,
+        newSource: Source,
+        newChapters: List<Chapter>,
+        removeOld: Boolean,
+    ): Boolean = withIOContext {
+        val oldDir = provider.findMangaDir(oldManga.ogTitle, oldSource) ?: return@withIOContext true
+        val oldFiles = oldDir.listFiles().orEmpty().associateBy { it.name }
+        val downloaded = oldChapters.filter { it.isRecognizedNumber }.mapNotNull { chapter ->
+            provider.getValidChapterDirNames(chapter.name, chapter.scanlator, chapter.url)
+                .firstNotNullOfOrNull { oldFiles[it] }
+                ?.let { chapter to it }
+        }
+        if (downloaded.isEmpty()) return@withIOContext true
+
+        val newDir = provider.getMangaDir(newManga.ogTitle, newSource).getOrElse { e ->
+            logcat(LogPriority.ERROR, e) { "Could not create the download folder, downloads were not migrated" }
+            return@withIOContext false
+        }
+        val sameDir = oldDir.uri == newDir.uri
+        val candidates = newChapters.filter { it.isRecognizedNumber }.groupBy { it.chapterNumber }
+        val migrated = mutableSetOf<Double>()
+        var failed = false
+
+        downloaded.forEach { (oldChapter, oldFile) ->
+            if (oldChapter.chapterNumber in migrated) return@forEach
+            val matches = candidates[oldChapter.chapterNumber] ?: return@forEach
+            // Same scanlator if the new source has it, otherwise the first version of that chapter
+            val newChapter = matches.firstOrNull { it.scanlator == oldChapter.scanlator } ?: matches.first()
+
+            val dirName = provider.getChapterDirName(newChapter.name, newChapter.scanlator, newChapter.url)
+            val fileName = if (oldFile.isFile && oldFile.extension == "cbz") "$dirName.cbz" else dirName
+            // Already there (or it is the very same file): leave both as they are
+            if (newDir.findFile(fileName) != null) return@forEach
+
+            if (copyDownload(oldFile, newDir, fileName)) {
+                migrated += oldChapter.chapterNumber
+                cache.addChapter(dirName, newDir, newManga)
+                if (removeOld && oldFile.delete()) {
+                    cache.removeChapter(oldChapter, oldManga)
+                }
+            } else {
+                failed = true
+            }
+        }
+
+        !failed && !sameDir
+    }
+
+    /** Copies a downloaded chapter (image folder or CBZ) into [targetDir] as [fileName]. */
+    private fun copyDownload(source: UniFile, targetDir: UniFile, fileName: String): Boolean {
+        val tmpName = fileName + Downloader.TMP_DIR_SUFFIX
+        var tmp: UniFile? = null
+        var done = false
+        try {
+            targetDir.findFile(tmpName)?.delete()
+            if (source.isDirectory) {
+                val dir = targetDir.createDirectory(tmpName) ?: return false
+                tmp = dir
+                val files = source.listFiles() ?: return false
+                files.forEach { file ->
+                    val copy = dir.createFile(file.name!!) ?: return false
+                    copyFile(file, copy)
+                }
+            } else {
+                val file = targetDir.createFile(tmpName) ?: return false
+                tmp = file
+                copyFile(source, file)
+            }
+            done = tmp?.renameTo(fileName) == true
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e) { "Could not copy downloaded chapter: ${source.name}" }
+        } finally {
+            if (!done) tmp?.delete()
+        }
+        return done
+    }
+
+    private fun copyFile(source: UniFile, target: UniFile) {
+        val copied = source.openInputStream().use { input ->
+            target.openOutputStream().use { output -> input.copyTo(output) }
+        }
+        val expected = source.length()
+        check(expected <= 0 || copied == expected) { "Incomplete copy of ${source.name}" }
+    }
+    // Mango <--
 
     private fun removeFromDownloadQueue(chapters: List<Chapter>) {
         val wasRunning = downloader.isRunning
