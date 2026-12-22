@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +31,7 @@ fun NewUpdateScreen(
     onAcceptUpdate: () -> Unit,
 ) {
     InfoScreen(
-        icon = Icons.Outlined.NewReleases,
+        icon = MaterialSymbols.Rounded.Verified,
         headingText = stringResource(MR.strings.update_check_notification_update_available),
         subtitleText = stringResource(SYMR.strings.latest_, versionName),
         acceptText = stringResource(MR.strings.update_check_confirm),

@@ -1,11 +1,9 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -45,9 +43,9 @@ import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.presentation.components.FloatingTabBar
 import eu.kanade.presentation.components.FloatingTabItem
 import eu.kanade.presentation.components.LocalToolbarGradient
+import eu.kanade.presentation.components.rememberScrollFade
 import eu.kanade.presentation.components.toolbarFadeColor
 import eu.kanade.presentation.components.topBarScrim
-import eu.kanade.presentation.components.rememberScrollFade
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.presentation.more.settings.screen.SettingsEhScreen
 import eu.kanade.presentation.util.AssistContentScreen
@@ -269,7 +267,7 @@ data class BrowseSourceScreen(
                         if (screenModel.source.supportsLatest) {
                             add(
                                 BrowseChip(
-                                    icon = Icons.Outlined.NewReleases,
+                                    icon = MaterialSymbols.Rounded.Verified,
                                     title = stringResource(MR.strings.latest),
                                     selected = state.listing == Listing.Latest,
                                     onClick = {

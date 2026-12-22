@@ -719,7 +719,7 @@ private data class TrackDateRemoverScreen(
             modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
             icon = {
                 Icon(
-                    imageVector = MaterialSymbols.Rounded.Delete,
+                    imageVector = MaterialSymbols.RoundedFilled.Delete,
                     contentDescription = null,
                 )
             },
@@ -899,7 +899,7 @@ private data class TrackerRemoveScreen(
             modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
             icon = {
                 Icon(
-                    imageVector = MaterialSymbols.Rounded.Delete,
+                    imageVector = MaterialSymbols.RoundedFilled.Delete,
                     contentDescription = null,
                 )
             },

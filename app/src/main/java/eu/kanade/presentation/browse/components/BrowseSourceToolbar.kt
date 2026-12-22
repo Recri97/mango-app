@@ -66,10 +66,10 @@ fun BrowseSourceToolbar(
                             add(
                                 AppBar.Action(
                                     title = stringResource(MR.strings.action_display_mode),
-                                    icon = if (displayMode == LibraryDisplayMode.List) {
-                                        MaterialSymbols.AutoMirroredRoundedFilled.ViewList
-                                    } else {
-                                        MaterialSymbols.RoundedFilled.ViewModule
+                                    icon = when (displayMode) {
+                                        LibraryDisplayMode.List -> MaterialSymbols.AutoMirroredRoundedFilled.ViewList
+                                        LibraryDisplayMode.ComfortableGrid -> MaterialSymbols.RoundedFilled.ViewModule
+                                        else -> MaterialSymbols.RoundedFilled.ViewCompact
                                     },
                                     onClick = { selectingDisplayMode = true },
                                 ),

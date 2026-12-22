@@ -42,10 +42,10 @@ fun BrowseSourceSimpleToolbar(
                         add(
                             AppBar.Action(
                                 title = stringResource(MR.strings.action_display_mode),
-                                icon = if (mode == LibraryDisplayMode.List) {
-                                    MaterialSymbols.AutoMirroredRoundedFilled.ViewList
-                                } else {
-                                    MaterialSymbols.RoundedFilled.ViewModule
+                                icon = when (mode) {
+                                    LibraryDisplayMode.List -> MaterialSymbols.AutoMirroredRoundedFilled.ViewList
+                                    LibraryDisplayMode.ComfortableGrid -> MaterialSymbols.RoundedFilled.ViewModule
+                                    else -> MaterialSymbols.RoundedFilled.ViewCompact
                                 },
                                 onClick = { selectingDisplayMode = true },
                             ),
