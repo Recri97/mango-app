@@ -20,6 +20,8 @@ import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 // Mango -->
@@ -43,6 +45,7 @@ object RoundedPopupIndication : IndicationNodeFactory {
         private var hovers = 0
         private var focused = false
         private val alpha = Animatable(0f)
+        private var fade: Job? = null
 
         override fun onAttach() {
             coroutineScope.launch {
@@ -62,9 +65,16 @@ object RoundedPopupIndication : IndicationNodeFactory {
                         hovers > 0 -> HoveredAlpha
                         else -> 0f
                     }
-                    launch {
-                        alpha.animateTo(target, tween(durationMillis = if (target > 0f) 60 else 160)) {
+                    fade?.cancel()
+                    fade = launch {
+                        if (target > 0f) {
+                            // Shown at once: on a quick tap inside a scrollable menu the release arrives together
+                            // with the press, so an animated fade-in would be cancelled before it was ever drawn
+                            alpha.snapTo(target)
                             invalidateDraw()
+                        } else {
+                            if (interaction is PressInteraction.Release) delay(MinPressedMillis)
+                            alpha.animateTo(0f, tween(durationMillis = 160)) { invalidateDraw() }
                         }
                     }
                 }
@@ -84,6 +94,8 @@ object RoundedPopupIndication : IndicationNodeFactory {
         }
     }
 
+    /** How long the overlay stays after the finger is lifted, so a normal tap is visible too. */
+    private const val MinPressedMillis = 100L
     private const val PressedAlpha = 0.12f
     private const val FocusedAlpha = 0.12f
     private const val HoveredAlpha = 0.08f

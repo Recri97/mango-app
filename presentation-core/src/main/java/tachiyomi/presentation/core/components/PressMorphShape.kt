@@ -5,10 +5,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.LocalIndication
@@ -131,8 +129,8 @@ fun rememberPressMorphShape(
     pressedCorner: Dp? = DefaultPressedCorner,
     restCorner: Dp? = null,
 ): Shape {
-    val pressed by interactionSource.collectIsPressedAsState()
-    return rememberPressMorphShape(pressed, pressedCorner, restCorner)
+    val progress = rememberTapPressProgress(interactionSource)
+    return remember(progress, pressedCorner, restCorner) { PressMorphShape(progress, pressedCorner, restCorner) }
 }
 
 /** Reports finger down / up on this element without consuming anything (for content with its own click handling). */

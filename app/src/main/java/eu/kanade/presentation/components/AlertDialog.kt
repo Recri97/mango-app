@@ -7,7 +7,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -166,20 +165,21 @@ fun DialogTextButton(
         androidx.compose.material3.MaterialTheme(
             colorScheme = if (filled) scheme.copy(primary = scheme.onPrimaryContainer) else scheme,
         ) {
-            val pressSource = androidx.compose.runtime.remember {
-                androidx.compose.foundation.interaction.MutableInteractionSource()
+            // Mango: less rounded and tinted while touched
+            var isPressed by androidx.compose.runtime.remember {
+                androidx.compose.runtime.mutableStateOf(false)
             }
-            val isPressed by pressSource.collectIsPressedAsState() // Mango: less rounded while held
             tachiyomi.presentation.core.components.PressMorphBox(
                 pressed = isPressed,
                 color = if (filled) scheme.primaryContainer else scheme.onSurface.copy(alpha = 0.07f),
                 tint = if (filled) scheme.onPrimaryContainer else scheme.onSurface,
-                modifier = modifier.height(34.dp),
+                modifier = modifier
+                    .height(34.dp)
+                    .observePress { isPressed = it },
             ) {
                 Box(Modifier.wrapContentHeight(Alignment.CenterVertically, unbounded = true)) {
                     androidx.compose.material3.TextButton(
                         onClick = onClick,
-                        interactionSource = pressSource,
                         content = { content() },
                     )
                 }
