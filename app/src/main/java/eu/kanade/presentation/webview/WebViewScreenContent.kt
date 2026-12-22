@@ -268,6 +268,7 @@ fun WebViewScreenContent(
                     AppBar(
                         title = currentWindow.state.pageTitle ?: initialTitle,
                         subtitle = currentUrl,
+                        compactTitle = true, // Mango: same as the manga detail / reader
                         navigateUp = onNavigateUp,
                         navigationIcon = Icons.Outlined.Close,
                         actions = {

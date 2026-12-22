@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,6 +26,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.HorizontalDivider
@@ -540,6 +543,18 @@ private fun MangaScreenSmallImpl(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
+            // Mango: scroll-to-top button above the read button, shown once the title scrolled out of the screen
+            val scrollUpScope = androidx.compose.runtime.rememberCoroutineScope()
+            val showScrollUp by remember { derivedStateOf { chapterListState.firstVisibleItemIndex > 0 } }
+            Column(
+                horizontalAlignment = if (fabPosition == FabPosition.End.toString()) Alignment.End else Alignment.Start,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ScrollToTopButton(
+                    visible = showScrollUp && !isAnySelected,
+                    onClick = { scrollUpScope.launch { chapterListState.animateScrollToItem(0) } },
+                    modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), 0) },
+                )
             // Mango -->
             val isReading = remember(state.chapters) {
                 state.chapters.fastAny { it.chapter.read }
@@ -604,6 +619,7 @@ private fun MangaScreenSmallImpl(
                 containerColor = MaterialTheme.colorScheme.primary,
                 // KMK <--
             )
+            }
         },
         // KMK -->
         floatingActionButtonPosition = if (fabPosition == FabPosition.End.toString()) {
@@ -1021,6 +1037,18 @@ private fun MangaScreenLargeImpl(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
+            // Mango: scroll-to-top button above the read button, shown once the title scrolled out of the screen
+            val scrollUpScope = androidx.compose.runtime.rememberCoroutineScope()
+            val showScrollUp by remember { derivedStateOf { chapterListState.firstVisibleItemIndex > 0 } }
+            Column(
+                horizontalAlignment = if (fabPosition == FabPosition.End.toString()) Alignment.End else Alignment.Start,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ScrollToTopButton(
+                    visible = showScrollUp && !isAnySelected,
+                    onClick = { scrollUpScope.launch { chapterListState.animateScrollToItem(0) } },
+                    modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), 0) },
+                )
             // Mango -->
             val isReading = remember(state.chapters) {
                 state.chapters.fastAny { it.chapter.read }
@@ -1085,6 +1113,7 @@ private fun MangaScreenLargeImpl(
                 containerColor = MaterialTheme.colorScheme.primary,
                 // KMK <--
             )
+            }
         },
         // KMK -->
         floatingActionButtonPosition = if (fabPosition == FabPosition.End.toString()) {
@@ -1511,3 +1540,34 @@ fun metadataDescription(source: Source): MetadataDescriptionComposable? {
     }
 }
 // SY <--
+
+// Mango -->
+@Composable
+private fun ScrollToTopButton(
+    visible: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(),
+        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut(),
+    ) {
+        val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        androidx.compose.material3.SmallFloatingActionButton(
+            onClick = onClick,
+            interactionSource = source,
+            shape = tachiyomi.presentation.core.components.rememberPressMorphShape(
+                source,
+                pressedCorner = 6.dp,
+                restCorner = 14.dp,
+            ),
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ) {
+            Icon(imageVector = Icons.Filled.KeyboardArrowUp, contentDescription = null)
+        }
+    }
+}
+// Mango <--

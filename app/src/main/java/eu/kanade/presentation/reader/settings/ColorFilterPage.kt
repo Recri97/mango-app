@@ -1,10 +1,16 @@
 package eu.kanade.presentation.reader.settings
 
 import eu.kanade.presentation.components.RoundedFilterChip as FilterChip
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.alpha
 import androidx.core.graphics.blue
 import androidx.core.graphics.green
@@ -15,6 +21,7 @@ import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.CheckboxItem
+import tachiyomi.presentation.core.components.MorphFilledTonalButton
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
@@ -140,6 +147,20 @@ internal fun ColorFilterPage(screenModel: ReaderSettingsScreenModel) {
             valueString = "$blueLightValue%",
             pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
+        // Mango: back to the default intensity
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            MorphFilledTonalButton(
+                onClick = { screenModel.preferences.blueLightFilterValue.delete() },
+                enabled = blueLightValue != screenModel.preferences.blueLightFilterValue.defaultValue(),
+            ) {
+                Text(stringResource(MR.strings.action_reset))
+            }
+        }
     }
 }
 
