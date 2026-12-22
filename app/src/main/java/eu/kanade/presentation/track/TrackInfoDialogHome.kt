@@ -338,7 +338,7 @@ private fun TrackInfoItemMenu(
         ) {
             DropdownMenuItem(
                 text = { Text(stringResource(MR.strings.action_open_in_browser)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.OpenInBrowser) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.OpenInBrowser) }, // Mango
                 onClick = {
                     onOpenInBrowser()
                     expanded = false
@@ -346,7 +346,7 @@ private fun TrackInfoItemMenu(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(MR.strings.action_copy_link)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.Link) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.Link) }, // Mango
                 onClick = {
                     onCopyLink()
                     expanded = false

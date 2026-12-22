@@ -370,7 +370,7 @@ private fun MigrationListItemAction(
                     if (result is MigratingManga.SearchResult.Success) {
                         DropdownMenuItem(
                             text = { Text(stringResource(MR.strings.migrationListScreen_migrateNowActionLabel)) },
-                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.SwapHoriz) }, // Mango
+                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.SwapHoriz) }, // Mango
                             onClick = {
                                 closeMenu()
                                 onMigrate()

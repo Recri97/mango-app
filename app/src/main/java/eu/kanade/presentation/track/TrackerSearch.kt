@@ -381,7 +381,7 @@ private fun SearchResultItemDropDownMenu(
         )
         DropdownMenuItem(
             text = { Text(stringResource(MR.strings.action_open_in_browser)) },
-            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.OpenInBrowser) }, // Mango
+            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.OpenInBrowser) }, // Mango
             onClick = {
                 onOpenInBrowser()
             },
