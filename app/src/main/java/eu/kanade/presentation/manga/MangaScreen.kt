@@ -553,11 +553,7 @@ private fun MangaScreenSmallImpl(
                 ScrollToTopButton(
                     visible = showScrollUp && !isAnySelected,
                     onClick = {
-                        scrollUpScope.launch {
-                            // Jump close to the top first, a long animation over 100+ chapters is slow
-                            if (chapterListState.firstVisibleItemIndex > 6) chapterListState.scrollToItem(6)
-                            chapterListState.animateScrollToItem(0)
-                        }
+                        scrollUpScope.launch { chapterListState.animateScrollToItem(0) }
                     },
                     modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), 0) },
                 )
@@ -1053,11 +1049,7 @@ private fun MangaScreenLargeImpl(
                 ScrollToTopButton(
                     visible = showScrollUp && !isAnySelected,
                     onClick = {
-                        scrollUpScope.launch {
-                            // Jump close to the top first, a long animation over 100+ chapters is slow
-                            if (chapterListState.firstVisibleItemIndex > 6) chapterListState.scrollToItem(6)
-                            chapterListState.animateScrollToItem(0)
-                        }
+                        scrollUpScope.launch { chapterListState.animateScrollToItem(0) }
                     },
                     modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), 0) },
                 )
