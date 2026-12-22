@@ -151,7 +151,8 @@ fun ExpressiveDialogCard(
                         androidx.compose.material3.LocalContentColor provides colors.onSurfaceVariant,
                     ) {
                         androidx.compose.material3.ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-                            body()
+                            // Mango: rounded pressed overlay on clickable rows in the dialog
+                            ProvideRoundedPopupIndication { body() }
                         }
                     }
                 }

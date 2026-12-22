@@ -34,9 +34,6 @@ class UiPreferences(
 
     val themeCoverBasedStyle: Preference<PaletteStyle> = preferenceStore.getEnum("pref_theme_cover_based_style_key", PaletteStyle.Vibrant)
 
-    /** Border around the floating toolbars, buttons and menus (the floating nav bar always has one). */
-    val themeToolbarBorder: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_toolbar_border_key", true)
-
     /** App-wide display size in percent. 0 = automatic (by screen width), otherwise 80..130. */
     val uiScale: Preference<Int> = preferenceStore.getInt("pref_ui_scale_key", 100)
 

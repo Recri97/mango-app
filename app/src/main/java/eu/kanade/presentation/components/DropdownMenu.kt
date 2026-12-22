@@ -50,7 +50,11 @@ fun DropdownMenu(
         offset = offset,
         scrollState = scrollState,
         properties = properties,
-        content = content,
+        // Mango: rounded pressed overlay on the items
+        content = {
+            val scope = this
+            ProvideRoundedPopupIndication { content(scope) }
+        },
     )
 }
 

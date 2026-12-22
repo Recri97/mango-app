@@ -43,7 +43,6 @@ import cafe.adriel.voyager.navigator.tab.TabNavigator
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.presentation.components.statusBarScrim
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
@@ -165,19 +164,7 @@ object HomeScreen : Screen() {
                             }
                         }
 
-                        // DropSauce style status bar protection. The height comes from the status bar inset
-                        // through layout, which respects what the app state banners (downloaded only,
-                        // incognito, updating...) already used, so nothing is drawn over the title bar
-                        // while a banner covers the status bar.
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxWidth()
-                                .windowInsetsTopHeight(WindowInsets.statusBars)
-                                // Mango: only a light fade here (no solid band, no hard edge at the bottom): the
-                                // title bar scrim of each tab already does the main work
-                                .statusBarScrim(MaterialTheme.colorScheme.surface.copy(alpha = 0.45f), soft = true),
-                        )
+                        // Mango: no extra status bar scrim here, every top bar draws its own gradient (like Settings)
 
                         // Floating pill navigation bar, drawn over the content.
                         if (!isTabletUi()) {

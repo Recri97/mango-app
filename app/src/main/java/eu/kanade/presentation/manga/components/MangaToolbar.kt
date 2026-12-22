@@ -239,23 +239,35 @@ fun MangaToolbar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Soft gradient instead of a solid bar once the page is scrolled.
+            // Mango: same gradient as the Settings top bar (strong over the status bar + toolbar, then a 56dp tail),
+            // shown once the page is scrolled.
             .drawBehind {
                 val alpha = backgroundAlphaProvider()
                 if (alpha <= 0.001f) return@drawBehind
-                val extra = 28.dp.toPx()
-                val total = size.height + extra
-                val steps = 6
-                val brush = Brush.verticalGradient(
-                    colorStops = Array(steps + 1) { i ->
-                        val t = i / steps.toFloat()
-                        val s = t * t * (3f - 2f * t)
-                        t to fadeColor.copy(alpha = alpha * (1f - s))
-                    },
-                    startY = 0f,
-                    endY = total,
+                val h = size.height
+                val c = fadeColor.copy(alpha = fadeColor.alpha * alpha)
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to c,
+                            0.8f to c.copy(alpha = c.alpha * 0.96f),
+                            1.0f to c.copy(alpha = c.alpha * 0.80f),
+                        ),
+                        startY = 0f,
+                        endY = h,
+                    ),
+                    size = Size(size.width, h),
                 )
-                drawRect(brush = brush, size = Size(size.width, total))
+                val tail = eu.kanade.presentation.components.StatusBarScrim.TAIL.toPx()
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(c.copy(alpha = c.alpha * 0.80f), Color.Transparent),
+                        startY = h,
+                        endY = h + tail,
+                    ),
+                    topLeft = Offset(0f, h),
+                    size = Size(size.width, tail),
+                )
             }
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),

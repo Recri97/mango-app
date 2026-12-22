@@ -52,12 +52,11 @@ fun Modifier.statusBarScrim(color: Color, soft: Boolean = false): Modifier = dra
  *
  * Without [solidHeight]: the old gradient (strong over this element, then a 56dp soft tail).
  *
- * With [solidHeight] (Mango, from LibraryM3E.kt):
- * - the element is one continuous gradient (97% at the top of the status bar, 80% at the bottom of the
- *   toolbar [solidHeight], 62% at the bottom of the chips), so covers show faintly but the title stays readable;
- * - the 56dp tail below it is scaled by [tailProgress] (0..1), so at the start position, before
- *   scrolling, nothing covers the first row of covers.
+ * With [solidHeight] (Mango): same look as the Settings top bar ([topBarGradient]: strong over the whole element, then a
+ * 56dp tail), the tail scaled by [tailProgress] (0..1) so at the start position, before scrolling, nothing covers the
+ * first row of covers. [solidHeight] itself is no longer used for drawing.
  */
+@Suppress("UNUSED_PARAMETER")
 fun Modifier.topBarScrim(
     color: Color,
     solidHeight: Dp? = null,
@@ -71,49 +70,7 @@ fun Modifier.topBarScrim(
         )
     }
 } else {
-    drawBehind {
-        val h = size.height
-        val w = size.width
-        val solid = solidHeight.toPx().coerceIn(0f, h)
-        val base = color.alpha
-        // Mango: one continuous gradient over status bar + toolbar + chips (strong at the top, fading down),
-        // so there is no solid band behind the status bar and no visible edge where the toolbar ends
-        val topAlpha = base * TITLE_BAR_TOP_ALPHA
-        val solidEndAlpha = base * TITLE_BAR_END_ALPHA
-        val chipsEndAlpha = base * TITLE_BAR_CHIPS_END_ALPHA
-        val stops = if (solid in 1f..(h - 1f)) {
-            arrayOf(
-                0f to color.copy(alpha = topAlpha),
-                (solid / h) to color.copy(alpha = solidEndAlpha),
-                1f to color.copy(alpha = chipsEndAlpha),
-            )
-        } else {
-            arrayOf(
-                0f to color.copy(alpha = topAlpha),
-                1f to color.copy(alpha = if (solid >= h) solidEndAlpha else chipsEndAlpha),
-            )
-        }
-        drawRect(
-            brush = Brush.verticalGradient(colorStops = stops, startY = 0f, endY = h),
-            size = Size(w, h),
-        )
-        val progress = tailProgress().coerceIn(0f, 1f)
-        if (progress > 0f) {
-            val tail = StatusBarScrim.TAIL.toPx()
-            drawRect(
-                brush = Brush.verticalGradient(
-                    listOf(stops.last().second.let { it.copy(alpha = it.alpha * progress) }, Color.Transparent),
-                    startY = h,
-                    endY = h + tail,
-                ),
-                topLeft = Offset(0f, h),
-                size = Size(w, tail),
-            )
-        }
-    }
+    // Mango: the same gradient as every other top bar (Settings): see topBarGradient. [solidHeight] only says that the
+    // element has a toolbar and chips, the gradient runs over the whole height and then fades out in a 56dp tail.
+    topBarGradient(color, tailProgress = tailProgress)
 }
-
-// Mango: opacity of the title bar scrim: top of the status bar, bottom of the toolbar, bottom of the chips
-private const val TITLE_BAR_TOP_ALPHA = 0.97f
-private const val TITLE_BAR_END_ALPHA = 0.80f
-private const val TITLE_BAR_CHIPS_END_ALPHA = 0.62f

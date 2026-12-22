@@ -246,11 +246,6 @@ object SettingsAppearanceScreen : SearchableSettings {
             title = stringResource(MR.strings.pref_category_display),
             preferenceItems = persistentListOf(
                 // Mango -->
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.themeToolbarBorder,
-                    title = stringResource(KMR.strings.pref_toolbar_border),
-                    subtitle = stringResource(KMR.strings.pref_toolbar_border_summary),
-                ),
                 Preference.PreferenceItem.SliderPreference(
                     value = uiScaleIndex,
                     valueRange = 0..11,

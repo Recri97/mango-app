@@ -273,7 +273,7 @@ private fun RevealMenuLayer(
     val origin = remember { MenuOrigin() }
     val provider = remember(padPx) { OverlapPositionProvider(padPx, origin) }
 
-    // Mango: popups always have the border, only floating bars follow the setting
+    // Mango: popups always have the border
     val border = popupBorder()
 
     BackHandler { onDismiss.value() }
@@ -352,7 +352,11 @@ private fun RevealMenuLayer(
                         .padding(horizontal = 8.dp, vertical = 8.dp)
                         .width(IntrinsicSize.Max)
                         .verticalScroll(rememberScrollState()),
-                    content = content.value,
+                    // Mango: rounded pressed overlay on the items
+                    content = {
+                        val scope = this
+                        ProvideRoundedPopupIndication { content.value.invoke(scope) }
+                    },
                 )
             }
         },
@@ -492,16 +496,13 @@ fun toolbarButtonColor(): Color = MaterialTheme.colorScheme.surfaceColorAtElevat
 fun toolbarButtonContentColor(): Color = MaterialTheme.colorScheme.primary
 
 /**
- * Outline of the floating UI, the same stroke the floating nav bar has. Null when it is turned
- * off in Settings > Appearance (the nav bar itself always keeps its border).
+ * Mango: the border around floating bars and buttons is permanently off (the setting was removed).
+ * Kept as a function so the many call sites keep working; popups use [popupBorder] and keep theirs.
  */
 @Composable
-fun floatingBorder(): BorderStroke? {
-    val enabled by remember { Injekt.get<UiPreferences>().themeToolbarBorder }.collectAsState()
-    return if (enabled) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
-}
+fun floatingBorder(): BorderStroke? = null
 
-/** Border of popups (menus, dialogs): always on, unlike [floatingBorder] which follows the setting. */
+/** Border of popups (menus, dialogs): always on. */
 @Composable
 fun popupBorder(): BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
 
