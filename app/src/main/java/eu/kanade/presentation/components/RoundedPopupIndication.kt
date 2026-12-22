@@ -66,13 +66,13 @@ object RoundedPopupIndication : IndicationNodeFactory {
                         else -> 0f
                     }
                     fade?.cancel()
-                    fade = launch {
-                        if (target > 0f) {
-                            // Shown at once: on a quick tap inside a scrollable menu the release arrives together
-                            // with the press, so an animated fade-in would be cancelled before it was ever drawn
-                            alpha.snapTo(target)
-                            invalidateDraw()
-                        } else {
+                    if (target > 0f) {
+                        // Set right here, not in a child coroutine: on a quick tap the release is already queued and
+                        // would cancel that coroutine before it ever ran, so no overlay was drawn
+                        alpha.snapTo(target)
+                        invalidateDraw()
+                    } else {
+                        fade = launch {
                             if (interaction is PressInteraction.Release) delay(MinPressedMillis)
                             alpha.animateTo(0f, tween(durationMillis = 160)) { invalidateDraw() }
                         }
