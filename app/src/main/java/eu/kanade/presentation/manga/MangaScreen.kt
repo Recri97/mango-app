@@ -438,6 +438,7 @@ private fun MangaScreenSmallImpl(
     // KMK <--
 ) {
     val chapterListState = rememberLazyListState()
+    val scrollUpScope = androidx.compose.runtime.rememberCoroutineScope() // Mango: scroll-to-top button
 
     val (chapters, listItem, isAnySelected) = remember(state) {
         Triple(
@@ -544,7 +545,6 @@ private fun MangaScreenSmallImpl(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             // Mango: scroll-to-top button above the read button, shown once the title scrolled out of the screen
-            val scrollUpScope = androidx.compose.runtime.rememberCoroutineScope()
             val showScrollUp by remember { derivedStateOf { chapterListState.firstVisibleItemIndex > 0 } }
             Column(
                 horizontalAlignment = if (fabPosition == FabPosition.End.toString()) Alignment.End else Alignment.Start,
@@ -552,7 +552,13 @@ private fun MangaScreenSmallImpl(
             ) {
                 ScrollToTopButton(
                     visible = showScrollUp && !isAnySelected,
-                    onClick = { scrollUpScope.launch { chapterListState.animateScrollToItem(0) } },
+                    onClick = {
+                        scrollUpScope.launch {
+                            // Jump close to the top first, a long animation over 100+ chapters is slow
+                            if (chapterListState.firstVisibleItemIndex > 6) chapterListState.scrollToItem(6)
+                            chapterListState.animateScrollToItem(0)
+                        }
+                    },
                     modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), 0) },
                 )
             // Mango -->
@@ -967,6 +973,7 @@ private fun MangaScreenLargeImpl(
     var topBarHeight by remember { mutableIntStateOf(0) }
 
     val chapterListState = rememberLazyListState()
+    val scrollUpScope = androidx.compose.runtime.rememberCoroutineScope() // Mango: scroll-to-top button
 
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
@@ -1038,7 +1045,6 @@ private fun MangaScreenLargeImpl(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             // Mango: scroll-to-top button above the read button, shown once the title scrolled out of the screen
-            val scrollUpScope = androidx.compose.runtime.rememberCoroutineScope()
             val showScrollUp by remember { derivedStateOf { chapterListState.firstVisibleItemIndex > 0 } }
             Column(
                 horizontalAlignment = if (fabPosition == FabPosition.End.toString()) Alignment.End else Alignment.Start,
@@ -1046,7 +1052,13 @@ private fun MangaScreenLargeImpl(
             ) {
                 ScrollToTopButton(
                     visible = showScrollUp && !isAnySelected,
-                    onClick = { scrollUpScope.launch { chapterListState.animateScrollToItem(0) } },
+                    onClick = {
+                        scrollUpScope.launch {
+                            // Jump close to the top first, a long animation over 100+ chapters is slow
+                            if (chapterListState.firstVisibleItemIndex > 6) chapterListState.scrollToItem(6)
+                            chapterListState.animateScrollToItem(0)
+                        }
+                    },
                     modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), 0) },
                 )
             // Mango -->
