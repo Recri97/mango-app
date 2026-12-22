@@ -1,6 +1,5 @@
 package eu.kanade.presentation.manga
 
-import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -86,7 +85,7 @@ fun ChapterSettingsDialog(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(MR.strings.action_reset)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Restore) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.Restore) }, // Mango
                 onClick = {
                     onResetToDefault()
                     closeMenu()

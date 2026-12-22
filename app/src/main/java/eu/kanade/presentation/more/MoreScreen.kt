@@ -22,10 +22,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -146,7 +142,7 @@ fun MoreScreen(
                         add {
                             TextPreferenceWidget(
                                 title = stringResource(MR.strings.label_recent_updates),
-                                icon = Icons.Outlined.NewReleases,
+                                icon = MaterialSymbols.Rounded.NewReleases,
                                 onPreferenceClick = onClickUpdates,
                             )
                         }
@@ -155,7 +151,7 @@ fun MoreScreen(
                         add {
                             TextPreferenceWidget(
                                 title = stringResource(MR.strings.label_recent_manga),
-                                icon = Icons.Outlined.History,
+                                icon = MaterialSymbols.Rounded.History,
                                 onPreferenceClick = onClickHistory,
                             )
                         }
@@ -207,7 +203,7 @@ fun MoreScreen(
                     add {
                         TextPreferenceWidget(
                             title = stringResource(KMR.strings.option_label_library_update_errors),
-                            icon = Icons.Outlined.NewReleases,
+                            icon = MaterialSymbols.Rounded.NewReleases,
                             onPreferenceClick = onClickLibraryUpdateErrors,
                         )
                     }
@@ -223,7 +219,7 @@ fun MoreScreen(
                         add {
                             TextPreferenceWidget(
                                 title = stringResource(SYMR.strings.eh_batch_add),
-                                icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
+                                icon = MaterialSymbols.AutoMirroredRounded.PlaylistAdd,
                                 onPreferenceClick = onClickBatchAdd,
                             )
                         }

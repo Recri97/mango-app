@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import eu.kanade.presentation.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -236,7 +234,7 @@ object SettingsDiscordScreen : SearchableSettings {
                         modifier = Modifier
                             .padding(horizontal = MaterialTheme.padding.large),
                         title = stringResource(MR.strings.logout),
-                        icon = Icons.AutoMirrored.Filled.Logout,
+                        icon = MaterialSymbols.AutoMirroredRounded.Logout,
                         iconTint = MaterialTheme.colorScheme.error,
                         onPreferenceClick = {
                             dialog = LogoutConnectionDialog(connectionsManager.discord)

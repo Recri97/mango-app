@@ -1,7 +1,5 @@
 package eu.kanade.presentation.library.components
 
-import androidx.compose.material.icons.outlined.CloudSync
-import androidx.compose.material.icons.outlined.Shuffle
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -36,7 +34,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.DropdownMenu
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -178,14 +175,14 @@ private fun LibraryRegularToolbar(
     val overflowItems = buildList<Triple<String, ImageVector, () -> Unit>> {
         add(Triple(stringResource(MR.strings.action_update_library), MaterialSymbols.Rounded.Refresh, onClickGlobalUpdate))
         add(Triple(stringResource(MR.strings.action_update_category), MaterialSymbols.Rounded.Sync, onClickRefresh))
-        add(Triple(stringResource(MR.strings.action_open_random_manga), Icons.Outlined.Shuffle, onClickOpenRandomManga))
+        add(Triple(stringResource(MR.strings.action_open_random_manga), MaterialSymbols.Rounded.Shuffle, onClickOpenRandomManga))
         add(Triple(stringResource(MR.strings.pref_invalidate_download_cache), MaterialSymbols.Rounded.Storage, { onInvalidateDownloadCache(context) }))
         // SY -->
         if (onClickSyncExh != null) {
             add(Triple(stringResource(SYMR.strings.sync_favorites), MaterialSymbols.Rounded.Favorite, onClickSyncExh))
         }
         if (isSyncEnabled) {
-            add(Triple(stringResource(SYMR.strings.sync_library), Icons.Outlined.CloudSync, onClickSyncNow))
+            add(Triple(stringResource(SYMR.strings.sync_library), MaterialSymbols.Rounded.CloudSync, onClickSyncNow))
         }
         // SY <--
     }

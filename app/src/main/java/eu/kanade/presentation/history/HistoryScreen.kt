@@ -4,8 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -99,7 +97,7 @@ fun HistoryScreen(
                                 AppBar.Action(
                                     title = stringResource(MR.strings.pref_clear_history),
                                     // KMK -->
-                                    icon = Icons.Outlined.Checklist,
+                                    icon = MaterialSymbols.Rounded.Checklist,
                                     onClick = toggleSelectionMode,
                                     // KMK <--
                                 ),

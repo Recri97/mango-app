@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.extension
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined._18UpRating
 import eu.kanade.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,7 +47,7 @@ fun extensionsTab(
             // KMK -->
             AppBar.Action(
                 title = stringResource(KMR.strings.action_toggle_nsfw_only),
-                icon = Icons.Outlined._18UpRating,
+                icon = MaterialSymbols.Rounded._18UpRating,
                 iconTint = if (state.nsfwOnly) MaterialTheme.colorScheme.error else toolbarButtonContentColor(),
                 onClick = { extensionsScreenModel.toggleNsfwOnly() },
             ),

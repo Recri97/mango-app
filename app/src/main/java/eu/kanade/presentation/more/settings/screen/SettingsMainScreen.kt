@@ -24,8 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -277,7 +275,7 @@ object SettingsMainScreen : Screen() {
         Item(
             titleRes = KMR.strings.pref_category_connections,
             subtitleRes = KMR.strings.pref_connections_summary,
-            icon = Icons.Outlined.Link,
+            icon = MaterialSymbols.Rounded.Link,
             screen = SettingsConnectionScreen,
         ),
         // <-- AM (CONNECTIONS)

@@ -8,12 +8,6 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.databinding.DownloadItemBinding
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ClearAll
-import androidx.compose.material.icons.outlined.KeyboardDoubleArrowDown
-import androidx.compose.material.icons.outlined.KeyboardDoubleArrowUp
-import androidx.compose.material.icons.outlined.VerticalAlignBottom
-import androidx.compose.material.icons.outlined.VerticalAlignTop
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -153,12 +147,12 @@ class DownloadHolder(private val view: View, val adapter: DownloadAdapter) :
                         },
                     )
                 }
-                if (showTop) item(stringResource(MR.strings.action_move_to_top), Icons.Outlined.VerticalAlignTop, R.id.move_to_top)
-                item(stringResource(MR.strings.action_move_to_top_all_for_series), Icons.Outlined.KeyboardDoubleArrowUp, R.id.move_to_top_series)
-                if (showBottom) item(stringResource(MR.strings.action_move_to_bottom), Icons.Outlined.VerticalAlignBottom, R.id.move_to_bottom)
-                item(stringResource(MR.strings.action_move_to_bottom_all_for_series), Icons.Outlined.KeyboardDoubleArrowDown, R.id.move_to_bottom_series)
+                if (showTop) item(stringResource(MR.strings.action_move_to_top), MaterialSymbols.Rounded.VerticalAlignTop, R.id.move_to_top)
+                item(stringResource(MR.strings.action_move_to_top_all_for_series), MaterialSymbols.Rounded.KeyboardDoubleArrowUp, R.id.move_to_top_series)
+                if (showBottom) item(stringResource(MR.strings.action_move_to_bottom), MaterialSymbols.Rounded.VerticalAlignBottom, R.id.move_to_bottom)
+                item(stringResource(MR.strings.action_move_to_bottom_all_for_series), MaterialSymbols.Rounded.KeyboardDoubleArrowDown, R.id.move_to_bottom_series)
                 item(stringResource(MR.strings.action_cancel), MaterialSymbols.Rounded.Close, R.id.cancel_download)
-                item(stringResource(MR.strings.cancel_all_for_series), Icons.Outlined.ClearAll, R.id.cancel_series)
+                item(stringResource(MR.strings.cancel_all_for_series), MaterialSymbols.Rounded.ClearAll, R.id.cancel_series)
                 item(stringResource(MR.strings.action_show_manga), MaterialSymbols.AutoMirroredRounded.OpenInNew, R.id.show_manga)
             }
         }

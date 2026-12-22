@@ -1,10 +1,5 @@
 package eu.kanade.presentation.manga.components
 
-import androidx.compose.material.icons.outlined.CleaningServices
-import androidx.compose.material.icons.outlined.MergeType
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -408,7 +403,7 @@ fun LibraryBottomActionMenu(
                             // KMK <--
                             DropdownMenuItem(
                                 text = { Text(stringResource(MR.strings.migrate)) },
-                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.SwapHoriz) }, // Mango
+                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.SwapHoriz) }, // Mango
                                 onClick = onMigrateClicked,
                             )
                         }
@@ -420,20 +415,20 @@ fun LibraryBottomActionMenu(
                         // KMK -->
                         DropdownMenuItem(
                             text = { Text(stringResource(SYMR.strings.merge)) },
-                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.MergeType) }, // Mango
+                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.MergeType) }, // Mango
                             onClick = onMergeClicked,
                         )
                         if (onClickCleanTitles != null) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(SYMR.strings.action_clean_titles)) },
-                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.CleaningServices) }, // Mango
+                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.CleaningServices) }, // Mango
                                 onClick = onClickCleanTitles,
                             )
                         }
                         if (onClickCollectRecommendations != null) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(SYMR.strings.rec_search_short)) },
-                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ThumbUp) }, // Mango
+                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.ThumbUp) }, // Mango
                                 onClick = onClickCollectRecommendations,
                             )
                         }
@@ -447,7 +442,7 @@ fun LibraryBottomActionMenu(
                         if (onClickResetInfo != null) {
                             DropdownMenuItem(
                                 text = { Text(text = stringResource(SYMR.strings.reset_info)) },
-                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Restore) }, // Mango
+                                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.Restore) }, // Mango
                                 onClick = onClickResetInfo,
                             )
                         }

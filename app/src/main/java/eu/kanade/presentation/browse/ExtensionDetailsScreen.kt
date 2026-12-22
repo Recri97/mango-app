@@ -1,6 +1,5 @@
 package eu.kanade.presentation.browse
 
-import androidx.compose.material.icons.outlined.Cookie
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
 import eu.kanade.presentation.components.AlertDialog
 import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.MorphButton as Button
@@ -135,7 +133,7 @@ fun ExtensionDetailsScreen(
                                         ),
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.pref_clear_cookies),
-                                            icon = Icons.Outlined.Cookie, // Mango
+                                            icon = MaterialSymbols.Rounded.Cookie, // Mango
                                             onClick = onClickClearCookies,
                                         ),
                                     ),

@@ -55,8 +55,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.HourglassDisabled
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -324,7 +322,7 @@ fun MangaActionRow(
                 icon = MaterialSymbols.Rounded.HourglassEmpty
                     // KMK -->
                     .takeIf { nextUpdateDays != FetchInterval.MANUAL_DISABLE }
-                    ?: Icons.Default.HourglassDisabled,
+                    ?: MaterialSymbols.Rounded.HourglassDisabled,
                 // KMK <--
                 containerColor = pillColor,
                 contentColor = defaultColor,

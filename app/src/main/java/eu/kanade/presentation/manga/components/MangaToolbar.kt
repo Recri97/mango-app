@@ -1,6 +1,5 @@
 package eu.kanade.presentation.manga.components
 
-import androidx.compose.material.icons.Icons
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -28,13 +27,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.MergeType
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Tune
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -157,7 +149,7 @@ fun MangaToolbar(
         add(
             buildList {
                 if (onClickMigrate != null) {
-                    add(OverflowEntry(stringResource(MR.strings.action_migrate), onClickMigrate, icon = Icons.Outlined.SwapHoriz))
+                    add(OverflowEntry(stringResource(MR.strings.action_migrate), onClickMigrate, icon = MaterialSymbols.Rounded.SwapHoriz))
                 }
                 if (onClickShare != null) {
                     add(OverflowEntry(stringResource(MR.strings.action_share), onClickShare, icon = MaterialSymbols.Rounded.Share))
@@ -169,7 +161,7 @@ fun MangaToolbar(
             buildList {
                 // SY -->
                 if (onClickMerge != null) {
-                    add(OverflowEntry(stringResource(SYMR.strings.merge), onClickMerge, icon = Icons.Outlined.MergeType))
+                    add(OverflowEntry(stringResource(SYMR.strings.merge), onClickMerge, icon = MaterialSymbols.Rounded.MergeType))
                 }
                 if (onClickEditInfo != null) {
                     add(OverflowEntry(stringResource(SYMR.strings.action_edit_info), onClickEditInfo, icon = MaterialSymbols.Rounded.Edit))
@@ -184,11 +176,11 @@ fun MangaToolbar(
             buildList {
                 // KMK -->
                 if (onClickRelatedMangas != null) {
-                    add(OverflowEntry(stringResource(KMR.strings.pref_source_related_mangas), onClickRelatedMangas, icon = Icons.Outlined.Lightbulb))
+                    add(OverflowEntry(stringResource(KMR.strings.pref_source_related_mangas), onClickRelatedMangas, icon = MaterialSymbols.Rounded.Lightbulb))
                 }
                 // KMK <--
                 if (onClickRecommend != null) {
-                    add(OverflowEntry(stringResource(SYMR.strings.az_recommends), onClickRecommend, icon = Icons.Outlined.ThumbUp))
+                    add(OverflowEntry(stringResource(SYMR.strings.az_recommends), onClickRecommend, icon = MaterialSymbols.Rounded.ThumbUp))
                 }
             },
         )
@@ -196,10 +188,10 @@ fun MangaToolbar(
             buildList {
                 // KMK -->
                 if (onOpenMangaFolder != null) {
-                    add(OverflowEntry(stringResource(KMR.strings.action_open_folder), onOpenMangaFolder, icon = Icons.Outlined.FolderOpen))
+                    add(OverflowEntry(stringResource(KMR.strings.action_open_folder), onOpenMangaFolder, icon = MaterialSymbols.Rounded.FolderOpen))
                 }
                 if (onClickSourceSettings != null) {
-                    add(OverflowEntry(stringResource(MR.strings.source_settings), onClickSourceSettings, icon = Icons.Outlined.Tune))
+                    add(OverflowEntry(stringResource(MR.strings.source_settings), onClickSourceSettings, icon = MaterialSymbols.Rounded.Tune))
                 }
                 if (isDebugBuildType) {
                     add(OverflowEntry("Colors Palette", onPaletteScreenClick, icon = MaterialSymbols.Rounded.Palette))
@@ -283,7 +275,7 @@ fun MangaToolbar(
             border = floatingBorder(),
         ) {
                 MangaActionIconButton(
-                    icon = Icons.Filled.Home,
+                    icon = MaterialSymbols.Rounded.Home,
                     contentDescription = null,
                     onClick = { goHome.invoke() },
                 )

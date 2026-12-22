@@ -1,6 +1,5 @@
 package mihon.feature.migration.list
 
-import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -371,7 +370,7 @@ private fun MigrationListItemAction(
                     if (result is MigratingManga.SearchResult.Success) {
                         DropdownMenuItem(
                             text = { Text(stringResource(MR.strings.migrationListScreen_migrateNowActionLabel)) },
-                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.SwapHoriz) }, // Mango
+                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.SwapHoriz) }, // Mango
                             onClick = {
                                 closeMenu()
                                 onMigrate()

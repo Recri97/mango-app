@@ -1,8 +1,7 @@
 package eu.kanade.presentation.browse.components
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Checklist
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.screens.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -233,7 +232,7 @@ fun bulkSelectionButton(
     } else {
         AppBar.Action(
             title = title,
-            icon = Icons.Outlined.Checklist,
+            icon = MaterialSymbols.Rounded.Checklist,
             onClick = toggleSelectionMode,
         )
     }

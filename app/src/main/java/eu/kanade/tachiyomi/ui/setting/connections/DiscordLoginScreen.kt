@@ -5,8 +5,6 @@
 // https://github.com/saikou-app/saikou
 package eu.kanade.tachiyomi.ui.setting.connections
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cookie
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -216,7 +214,7 @@ class DiscordLoginScreen : Screen() {
                                         ),
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.pref_clear_cookies),
-                                            icon = Icons.Outlined.Cookie, // Mango
+                                            icon = MaterialSymbols.Rounded.Cookie, // Mango
                                             onClick = { clearCookies(currentUrl) },
                                         ),
                                     ),

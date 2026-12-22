@@ -1,7 +1,5 @@
 package eu.kanade.presentation.webview
 
-import androidx.compose.material.icons.outlined.OpenInBrowser
-import androidx.compose.material.icons.outlined.Cookie
 import android.app.Activity
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -302,12 +299,12 @@ fun WebViewScreenContent(
                                     ),
                                     AppBar.OverflowAction(
                                         title = stringResource(MR.strings.action_open_in_browser),
-                                        icon = Icons.Outlined.OpenInBrowser, // Mango
+                                        icon = MaterialSymbols.Rounded.OpenInBrowser, // Mango
                                         onClick = { onOpenInBrowser(currentUrl) },
                                     ),
                                     AppBar.OverflowAction(
                                         title = stringResource(MR.strings.pref_clear_cookies),
-                                        icon = Icons.Outlined.Cookie, // Mango
+                                        icon = MaterialSymbols.Rounded.Cookie, // Mango
                                         onClick = { onClearCookies(currentUrl) },
                                     ),
                                 ).builder().apply {

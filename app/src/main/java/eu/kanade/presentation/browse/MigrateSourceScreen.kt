@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -227,7 +225,7 @@ private fun MigrateSourceList(
             // KMK -->
             IconButton(onClick = { filterObsoleteSource = !filterObsoleteSource }) {
                 Icon(
-                    Icons.Outlined.NewReleases,
+                    MaterialSymbols.Rounded.NewReleases,
                     contentDescription = stringResource(MR.strings.ext_obsolete),
                     tint = MaterialTheme.colorScheme.error
                         .takeIf { filterObsoleteSource } ?: LocalContentColor.current,

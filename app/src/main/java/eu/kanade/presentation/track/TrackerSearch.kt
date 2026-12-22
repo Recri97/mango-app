@@ -1,6 +1,5 @@
 package eu.kanade.presentation.track
 
-import androidx.compose.material.icons.outlined.OpenInBrowser
 import android.content.ClipData
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -382,7 +381,7 @@ private fun SearchResultItemDropDownMenu(
         )
         DropdownMenuItem(
             text = { Text(stringResource(MR.strings.action_open_in_browser)) },
-            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.OpenInBrowser) }, // Mango
+            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.MaterialSymbols.Rounded.OpenInBrowser) }, // Mango
             onClick = {
                 onOpenInBrowser()
             },

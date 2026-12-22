@@ -33,8 +33,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -218,7 +216,7 @@ fun AppBar(
                             Spacer(Modifier.width(6.dp))
                             ToolbarCircle {
                                 ToolbarIconButton(
-                                    icon = Icons.Filled.Home,
+                                    icon = MaterialSymbols.Rounded.Home,
                                     contentDescription = null,
                                     onClick = { it.invoke() },
                                 )

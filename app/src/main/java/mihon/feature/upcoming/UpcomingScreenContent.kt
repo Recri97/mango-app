@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -158,7 +156,7 @@ private fun UpcomingToolbar(
                     },
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.NewReleases,
+                        imageVector = MaterialSymbols.Rounded.NewReleases,
                         contentDescription = stringResource(MR.strings.pref_library_update_smart_update),
                         tint = if (isShowingUpdatingMangas) MaterialTheme.colorScheme.primary else LocalContentColor.current,
                     )

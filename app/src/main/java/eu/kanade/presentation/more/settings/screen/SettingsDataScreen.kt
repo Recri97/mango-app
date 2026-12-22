@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.QrCodeScanner
 import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.MorphButton as Button
 import androidx.compose.material3.ButtonDefaults
@@ -814,7 +812,7 @@ object SettingsDataScreen : SearchableSettings {
                             modifier = Modifier.padding(start = TrailingWidgetBuffer),
                         ) {
                             Icon(
-                                Icons.Filled.QrCodeScanner,
+                                MaterialSymbols.Rounded.QrCodeScanner,
                                 contentDescription = stringResource(SYMR.strings.scan_qr_code),
                             )
                         }

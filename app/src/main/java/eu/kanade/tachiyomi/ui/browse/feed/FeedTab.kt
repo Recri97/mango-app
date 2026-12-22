@@ -2,8 +2,6 @@ package eu.kanade.tachiyomi.ui.browse.feed
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -102,7 +100,7 @@ fun Screen.feedTab(
                 // KMK -->
                 AppBar.Action(
                     title = stringResource(KMR.strings.action_sort_feed),
-                    icon = Icons.Outlined.SwapVert,
+                    icon = MaterialSymbols.Rounded.SwapVert,
                     onClick = { showingFeedOrderScreen.value = true },
                 ),
                 bulkSelectionButton(

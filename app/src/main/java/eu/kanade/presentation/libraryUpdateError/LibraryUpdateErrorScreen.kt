@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.ZeroCornerSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FindReplace
-import androidx.compose.material.icons.outlined.VerticalAlignBottom
-import androidx.compose.material.icons.outlined.VerticalAlignTop
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -254,7 +250,7 @@ private fun LibraryUpdateErrorBottomBar(
         ) {
             Button(
                 title = stringResource(KMR.strings.action_scroll_to_top),
-                icon = Icons.Outlined.VerticalAlignTop,
+                icon = MaterialSymbols.Rounded.VerticalAlignTop,
                 toConfirm = confirm[0],
                 onLongClick = { onLongClickItem(0) },
                 onClick = if (enableScrollToTop) {
@@ -278,7 +274,7 @@ private fun LibraryUpdateErrorBottomBar(
             )
             Button(
                 title = stringResource(MR.strings.migrate),
-                icon = Icons.Outlined.FindReplace,
+                icon = MaterialSymbols.Rounded.FindReplace,
                 toConfirm = confirm[2],
                 onLongClick = { onLongClickItem(2) },
                 onClick = if (selected.isNotEmpty()) {
@@ -302,7 +298,7 @@ private fun LibraryUpdateErrorBottomBar(
             )
             Button(
                 title = stringResource(KMR.strings.action_scroll_to_bottom),
-                icon = Icons.Outlined.VerticalAlignBottom,
+                icon = MaterialSymbols.Rounded.VerticalAlignBottom,
                 toConfirm = confirm[4],
                 onLongClick = { onLongClickItem(4) },
                 onClick = if (enableScrollToBottom) {

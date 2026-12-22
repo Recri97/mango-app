@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.ui.browse.source
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined._18UpRating
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +55,7 @@ fun Screen.sourcesTab(
             // KMK -->
             AppBar.Action(
                 title = stringResource(KMR.strings.action_toggle_nsfw_only),
-                icon = Icons.Outlined._18UpRating,
+                icon = MaterialSymbols.Rounded._18UpRating,
                 iconTint = if (state.nsfwOnly) MaterialTheme.colorScheme.error else toolbarButtonContentColor(),
                 onClick = { screenModel.toggleNsfwOnly() },
             ),
