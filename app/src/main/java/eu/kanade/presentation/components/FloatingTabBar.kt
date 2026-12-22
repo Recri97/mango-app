@@ -339,9 +339,8 @@ private class ChipShape(
         val end0 = (if (isLast) full else innerPx) + (full - (if (isLast) full else innerPx)) * p
         val lessStart = minOf(start0, pressedCorner)
         val lessEnd = minOf(end0, pressedCorner)
-        // The outer corner of the first / last chip stays round, unless that chip is the selected one: then it morphs fully
-        val targetStart = if (isFirst && !isLast) start0 + (lessStart - start0) * p else lessStart
-        val targetEnd = if (isLast && !isFirst) end0 + (lessEnd - end0) * p else lessEnd
+        val targetStart = if (isFirst && !isLast) start0 else lessStart
+        val targetEnd = if (isLast && !isFirst) end0 else lessEnd
         val start = (start0 + (targetStart - start0) * press).coerceIn(0f, full)
         val end = (end0 + (targetEnd - end0) * press).coerceIn(0f, full)
         return Outline.Rounded(

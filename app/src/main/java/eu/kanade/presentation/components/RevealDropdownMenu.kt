@@ -102,6 +102,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
+import android.view.View
 import android.view.ViewGroup
 import kotlin.math.roundToInt
 
@@ -252,7 +253,22 @@ fun RevealDropdownMenu(
             overlay,
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
+        // Mango: when the view that owns this menu leaves the window (e.g. a download queue row that was just cancelled
+        // and went to the RecyclerView pool) its composition stops, so the exit animation never ends and the overlay
+        // stayed on the screen for good. Close it right away and reset the state so the row can be reused.
+        val detachListener = object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = Unit
+
+            override fun onViewDetachedFromWindow(v: View) {
+                visible = false
+                currentDismiss.value()
+                root.removeView(overlay)
+                overlay.disposeComposition()
+            }
+        }
+        view.addOnAttachStateChangeListener(detachListener)
         onDispose {
+            view.removeOnAttachStateChangeListener(detachListener)
             root.removeView(overlay)
             overlay.disposeComposition()
         }

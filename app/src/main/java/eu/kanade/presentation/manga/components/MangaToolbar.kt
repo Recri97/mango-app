@@ -317,7 +317,7 @@ fun MangaToolbar(
             Text(
                 text = title,
                 style = titleStyle,
-                fontWeight = androidx.compose.ui.text.font.FontWeight(550), // Mango
+                // Mango: no own weight, so it is the same as the title of the reader top bar (titleMedium)
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier
