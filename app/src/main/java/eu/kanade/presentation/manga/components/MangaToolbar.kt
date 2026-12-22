@@ -43,7 +43,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.DropdownMenuItem
+import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -233,7 +233,8 @@ fun MangaToolbar(
     val isSearching = searchQuery != null
     BackHandler(enabled = isSearching) { onSearchQueryChange(null) }
     val fadeColor = toolbarFadeColor()
-    val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 28.sp) // Mango: bigger title
+    // Mango: same title style as the reader top bar, on two lines
+    val titleStyle = MaterialTheme.typography.titleMedium
     var downloadExpanded by remember { mutableStateOf(false) }
 
     Row(
@@ -317,7 +318,7 @@ fun MangaToolbar(
                 text = title,
                 style = titleStyle,
                 fontWeight = androidx.compose.ui.text.font.FontWeight(550), // Mango
-                maxLines = 1,
+                maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier
                     .padding(start = 6.dp, end = MangaActionButtonSize)

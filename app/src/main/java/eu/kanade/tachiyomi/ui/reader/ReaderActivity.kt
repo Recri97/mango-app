@@ -1329,7 +1329,7 @@ class ReaderActivity : BaseActivity() {
      */
     private inner class ReaderConfig {
 
-        private fun getCombinedPaint(grayscale: Boolean, invertedColors: Boolean): Paint {
+        private fun getCombinedPaint(grayscale: Boolean, invertedColors: Boolean, blueLight: Int): Paint {
             return Paint().apply {
                 colorFilter = ColorMatrixColorFilter(
                     ColorMatrix().apply {
@@ -1343,6 +1343,19 @@ class ReaderActivity : BaseActivity() {
                                         -1f, 0f, 0f, 0f, 255f,
                                         0f, -1f, 0f, 0f, 255f,
                                         0f, 0f, -1f, 0f, 255f,
+                                        0f, 0f, 0f, 1f, 0f,
+                                    ),
+                                ),
+                            )
+                        }
+                        // Mango: blue light filter, [blueLight] percent of the blue channel is removed (DropSauce: 8)
+                        if (blueLight > 0) {
+                            postConcat(
+                                ColorMatrix(
+                                    floatArrayOf(
+                                        1f, 0f, 0f, 0f, 0f,
+                                        0f, 1f, 0f, 0f, 0f,
+                                        0f, 0f, 1f - blueLight / 100f, 0f, 0f,
                                         0f, 0f, 0f, 1f, 0f,
                                     ),
                                 ),
@@ -1387,9 +1400,14 @@ class ReaderActivity : BaseActivity() {
             combine(
                 readerPreferences.grayscale.changes(),
                 readerPreferences.invertedColors.changes(),
-            ) { grayscale, invertedColors -> grayscale to invertedColors }
-                .onEach { (grayscale, invertedColors) ->
-                    setLayerPaint(grayscale, invertedColors)
+                // Mango: 0 = off, otherwise the percent of blue that is removed
+                combine(
+                    readerPreferences.blueLightFilter.changes(),
+                    readerPreferences.blueLightFilterValue.changes(),
+                ) { enabled, value -> if (enabled) value.coerceIn(0, 100) else 0 },
+            ) { grayscale, invertedColors, blueLight -> Triple(grayscale, invertedColors, blueLight) }
+                .onEach { (grayscale, invertedColors, blueLight) ->
+                    setLayerPaint(grayscale, invertedColors, blueLight)
                 }
                 .launchIn(lifecycleScope)
 
@@ -1511,8 +1529,12 @@ class ReaderActivity : BaseActivity() {
 
             viewModel.setBrightnessOverlayValue(value)
         }
-        private fun setLayerPaint(grayscale: Boolean, invertedColors: Boolean) {
-            val paint = if (grayscale || invertedColors) getCombinedPaint(grayscale, invertedColors) else null
+        private fun setLayerPaint(grayscale: Boolean, invertedColors: Boolean, blueLight: Int) {
+            val paint = if (grayscale || invertedColors || blueLight > 0) {
+                getCombinedPaint(grayscale, invertedColors, blueLight)
+            } else {
+                null
+            }
             binding.viewerContainer.setLayerType(LAYER_TYPE_HARDWARE, paint)
         }
     }

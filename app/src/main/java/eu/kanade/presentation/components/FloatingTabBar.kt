@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import tachiyomi.presentation.core.components.observePress
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -29,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
@@ -185,7 +187,10 @@ fun FloatingTabBar(
                 val isLast = index == items.lastIndex
                 // Mango: while held the chip gets less rounded
                 val pressSource = remember { MutableInteractionSource() }
-                val pressed by pressSource.collectIsPressedAsState()
+                val sourcePressed by pressSource.collectIsPressedAsState()
+                // Finger down is seen at once (a clickable inside a scrolling row only reports the press after a delay)
+                var touching by remember { mutableStateOf(false) }
+                val pressed = sourcePressed || touching
                 val pressProgressValue = tachiyomi.presentation.core.components.rememberPressProgress(pressed)
                 Box(
                     modifier = Modifier
@@ -241,6 +246,7 @@ fun FloatingTabBar(
                             )
                             clip = true
                         }
+                        .observePress { touching = it }
                         .clickable(
                             interactionSource = pressSource,
                             indication = LocalIndication.current,
@@ -333,8 +339,9 @@ private class ChipShape(
         val end0 = (if (isLast) full else innerPx) + (full - (if (isLast) full else innerPx)) * p
         val lessStart = minOf(start0, pressedCorner)
         val lessEnd = minOf(end0, pressedCorner)
-        val targetStart = if (isFirst && !isLast) start0 else lessStart
-        val targetEnd = if (isLast && !isFirst) end0 else lessEnd
+        // The outer corner of the first / last chip stays round, unless that chip is the selected one: then it morphs fully
+        val targetStart = if (isFirst && !isLast) start0 + (lessStart - start0) * p else lessStart
+        val targetEnd = if (isLast && !isFirst) end0 + (lessEnd - end0) * p else lessEnd
         val start = (start0 + (targetStart - start0) * press).coerceIn(0f, full)
         val end = (end0 + (targetEnd - end0) * press).coerceIn(0f, full)
         return Outline.Rounded(

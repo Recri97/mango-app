@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.Companion.ColorFi
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
@@ -121,6 +122,25 @@ internal fun ColorFilterPage(screenModel: ReaderSettingsScreenModel) {
         label = stringResource(MR.strings.pref_inverted_colors),
         pref = screenModel.preferences.invertedColors,
     )
+    // Mango: like DropSauce's blue filter
+    val blueLightFilter by screenModel.preferences.blueLightFilter.collectAsState()
+    CheckboxItem(
+        label = stringResource(KMR.strings.pref_blue_light_filter),
+        pref = screenModel.preferences.blueLightFilter,
+    )
+    if (blueLightFilter) {
+        // Mango: intensity in percent, 8 by default (the value DropSauce uses)
+        val blueLightValue by screenModel.preferences.blueLightFilterValue.collectAsState()
+        SliderItem(
+            value = blueLightValue,
+            valueRange = 0..100,
+            steps = 0,
+            label = stringResource(KMR.strings.pref_blue_light_filter_intensity),
+            onChange = { screenModel.preferences.blueLightFilterValue.set(it) },
+            valueString = "$blueLightValue%",
+            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+    }
 }
 
 private fun getColorValue(currentColor: Int, color: Int, mask: Long, bitShift: Int): Int {
