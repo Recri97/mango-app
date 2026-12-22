@@ -1,7 +1,5 @@
 package eu.kanade.presentation.manga.components
 
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -27,7 +25,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.outlined.ContentCopy
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.MorphFilledTonalButton as FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.text.TextStyle
@@ -58,23 +56,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.CallMerge
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.HourglassDisabled
-import androidx.compose.material.icons.filled.HourglassEmpty
-import androidx.compose.material.icons.filled.PersonOutline
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.outlined.AttachMoney
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Done
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Sync
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -339,7 +321,7 @@ fun MangaActionRow(
                         nextUpdateDays,
                     )
                 },
-                icon = Icons.Default.HourglassEmpty
+                icon = MaterialSymbols.Rounded.HourglassEmpty
                     // KMK -->
                     .takeIf { nextUpdateDays != FetchInterval.MANUAL_DISABLE }
                     ?: Icons.Default.HourglassDisabled,
@@ -362,7 +344,7 @@ fun MangaActionRow(
                 } else {
                     pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
                 },
-                icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
+                icon = if (trackingCount == 0) MaterialSymbols.Rounded.Sync else MaterialSymbols.Rounded.Check,
                 containerColor = pillColor,
                 contentColor = defaultColor,
                 iconTint = if (trackingCount == 0) defaultColor else primary,
@@ -374,7 +356,7 @@ fun MangaActionRow(
                         .weight(1f)
                         .height(34.dp),
                     text = stringResource(MR.strings.action_web_view),
-                    icon = Icons.Outlined.Public,
+                    icon = MaterialSymbols.Rounded.Public,
                     containerColor = pillColor,
                     contentColor = defaultColor,
                     iconTint = primary,
@@ -487,7 +469,7 @@ fun ExpandableMangaDescription(
         ) {
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_search)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Search) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.Search) }, // Mango
                 onClick = {
                     onTagSearch(tagSelected)
                     showMenu = false
@@ -496,7 +478,7 @@ fun ExpandableMangaDescription(
             // SY -->
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_global_search)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.TravelExplore) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.TravelExplore) }, // Mango
                 onClick = {
                     doSearch(tagSelected, true)
                     showMenu = false
@@ -505,7 +487,7 @@ fun ExpandableMangaDescription(
             // SY <--
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_copy_to_clipboard)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ContentCopy) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.ContentCopy) }, // Mango
                 onClick = {
                     onCopyTagToClipboard(tagSelected)
                     showMenu = false
@@ -882,7 +864,7 @@ private fun LibraryButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                imageVector = if (favorite) MaterialSymbols.RoundedFilled.Favorite else MaterialSymbols.Rounded.Favorite,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
             )
@@ -967,8 +949,8 @@ private fun MangaCompactTexts(
             )
         }
         listOfNotNull(
-            authorName?.let { Icons.Filled.PersonOutline to it },
-            artistName?.let { Icons.Filled.Brush to it },
+            authorName?.let { MaterialSymbols.Rounded.Person to it },
+            artistName?.let { MaterialSymbols.RoundedFilled.Brush to it },
         ).forEach { (icon, name) ->
             Row(
                 modifier = Modifier
@@ -1042,7 +1024,7 @@ private fun MangaCompactTexts(
                     SourceIcon(source = domainSource, modifier = Modifier.size(18.dp))
                 } else if (isStubSource) {
                     Icon(
-                        imageVector = Icons.Filled.Warning,
+                        imageVector = MaterialSymbols.RoundedFilled.Warning,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.error,
@@ -1169,7 +1151,7 @@ private fun ColumnScope.MangaContentInfo(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.Filled.PersonOutline,
+            imageVector = MaterialSymbols.Rounded.Person,
             contentDescription = null,
             modifier = Modifier.size(16.dp),
         )
@@ -1200,7 +1182,7 @@ private fun ColumnScope.MangaContentInfo(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Filled.Brush,
+                imageVector = MaterialSymbols.RoundedFilled.Brush,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
             )
@@ -1230,13 +1212,13 @@ private fun ColumnScope.MangaContentInfo(
     ) {
         Icon(
             imageVector = when (status) {
-                SManga.ONGOING.toLong() -> Icons.Outlined.Schedule
-                SManga.COMPLETED.toLong() -> Icons.Outlined.DoneAll
-                SManga.LICENSED.toLong() -> Icons.Outlined.AttachMoney
-                SManga.PUBLISHING_FINISHED.toLong() -> Icons.Outlined.Done
-                SManga.CANCELLED.toLong() -> Icons.Outlined.Close
-                SManga.ON_HIATUS.toLong() -> Icons.Outlined.Pause
-                else -> Icons.Outlined.Block
+                SManga.ONGOING.toLong() -> MaterialSymbols.Rounded.Schedule
+                SManga.COMPLETED.toLong() -> MaterialSymbols.Rounded.DoneAll
+                SManga.LICENSED.toLong() -> MaterialSymbols.Rounded.AttachMoney
+                SManga.PUBLISHING_FINISHED.toLong() -> MaterialSymbols.Rounded.Check
+                SManga.CANCELLED.toLong() -> MaterialSymbols.Rounded.Close
+                SManga.ON_HIATUS.toLong() -> MaterialSymbols.RoundedFilled.Pause
+                else -> MaterialSymbols.Rounded.Block
             },
             contentDescription = null,
             modifier = Modifier
@@ -1273,7 +1255,7 @@ private fun ColumnScope.MangaContentInfo(
             DotSeparatorText()
             if (isStubSource) {
                 Icon(
-                    imageVector = Icons.Filled.Warning,
+                    imageVector = MaterialSymbols.RoundedFilled.Warning,
                     contentDescription = null,
                     modifier = Modifier
                         .padding(end = 4.dp)
@@ -1479,7 +1461,7 @@ private fun TextActionsDialog(
                     )
                     IconButton(onClick = onCopy) {
                         Icon(
-                            imageVector = Icons.Outlined.ContentCopy,
+                            imageVector = MaterialSymbols.Rounded.ContentCopy,
                             contentDescription = stringResource(MR.strings.action_copy_to_clipboard),
                         )
                     }

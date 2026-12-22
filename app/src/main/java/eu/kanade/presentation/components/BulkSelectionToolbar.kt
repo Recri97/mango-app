@@ -2,10 +2,7 @@ package eu.kanade.presentation.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.SelectAll
-import androidx.compose.material.icons.outlined.FlipToBack
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.screens.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,7 +31,7 @@ fun BulkSelectionToolbar(
                         add(
                             AppBar.Action(
                                 title = stringResource(MR.strings.action_select_all),
-                                icon = Icons.Filled.SelectAll,
+                                icon = MaterialSymbols.Rounded.SelectAll,
                                 onClick = onSelectAll,
                             ),
                         )
@@ -43,7 +40,7 @@ fun BulkSelectionToolbar(
                         add(
                             AppBar.Action(
                                 title = stringResource(MR.strings.action_select_inverse),
-                                icon = Icons.Outlined.FlipToBack,
+                                icon = MaterialSymbols.Rounded.FlipToBack,
                                 onClick = onReverseSelection,
                             ),
                         )
@@ -64,7 +61,7 @@ fun BulkSelectionToolbar(
                         add(
                             AppBar.Action(
                                 title = stringResource(MR.strings.add_to_library),
-                                icon = Icons.Filled.Favorite,
+                                icon = MaterialSymbols.RoundedFilled.Favorite,
                                 onClick = {
                                     if (selectedCount > 0) {
                                         onChangeCategoryClick()

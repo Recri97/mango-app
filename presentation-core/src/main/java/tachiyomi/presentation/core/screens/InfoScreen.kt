@@ -11,8 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Newspaper
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.MorphButton as Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -130,7 +129,7 @@ fun InfoScreen(
 @Composable
 private fun InfoScaffoldPreview() {
     InfoScreen(
-        icon = Icons.Outlined.Newspaper,
+        icon = MaterialSymbols.Rounded.Newspaper,
         headingText = "Heading",
         subtitleText = "Subtitle",
         acceptText = "Accept",

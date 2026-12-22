@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Error
 import eu.kanade.presentation.components.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +57,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchNonCancellable
@@ -358,7 +357,7 @@ object SettingsEhScreen : SearchableSettings {
                         isError = !isValid,
                         modifier = Modifier.fillMaxWidth(),
                         trailingIcon = if (!isValid) {
-                            { Icon(Icons.Outlined.Error, outsideRangeError) }
+                            { Icon(MaterialSymbols.Rounded.Error, outsideRangeError) }
                         } else {
                             null
                         },

@@ -11,10 +11,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import eu.kanade.presentation.components.AlertDialog
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Label
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +33,7 @@ import eu.kanade.presentation.category.visualName
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.MR
@@ -260,14 +257,14 @@ fun ChangeCategoryDialog(
         onDismissRequest = onDismissRequest,
         icon = {
             androidx.compose.material3.Icon(
-                imageVector = Icons.AutoMirrored.Outlined.Label,
+                imageVector = MaterialSymbols.AutoMirroredRounded.Label,
                 contentDescription = null,
                 modifier = Modifier.size(32.dp),
             )
         },
         title = { Text(text = stringResource(MR.strings.action_move_category)) },
         cornerAction = eu.kanade.presentation.components.DialogCornerAction(
-            icon = Icons.Outlined.Check,
+            icon = MaterialSymbols.Rounded.Check,
             contentDescription = stringResource(MR.strings.action_ok),
             onClick = {
                 onDismissRequest()
@@ -284,7 +281,7 @@ fun ChangeCategoryDialog(
         footer = {
             eu.kanade.presentation.components.ExpressivePillButton(
                 text = stringResource(MR.strings.action_edit_categories),
-                icon = Icons.Outlined.Settings,
+                icon = MaterialSymbols.Rounded.Settings,
                 onClick = {
                     onDismissRequest()
                     onEditCategories()

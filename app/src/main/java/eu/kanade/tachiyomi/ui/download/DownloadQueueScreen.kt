@@ -1,20 +1,11 @@
 package eu.kanade.tachiyomi.ui.download
 
-import androidx.compose.material.icons.outlined.ArrowDownward
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.Cancel
 import android.view.LayoutInflater
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Sort
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Pause
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +50,7 @@ import eu.kanade.presentation.theme.colorscheme.AndroidViewColorScheme
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.databinding.DownloadListBinding
 import kotlinx.collections.immutable.persistentListOf
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Pill
@@ -141,7 +133,7 @@ object DownloadQueueScreen : Screen() {
                             val onDismissRequest = { sortExpanded = false }
                             Box {
                                 ToolbarIconButton(
-                                    icon = Icons.AutoMirrored.Outlined.Sort,
+                                    icon = MaterialSymbols.AutoMirroredRounded.Sort,
                                     contentDescription = stringResource(MR.strings.action_sort),
                                     onClick = { sortExpanded = true },
                                 )
@@ -154,7 +146,7 @@ object DownloadQueueScreen : Screen() {
                                     children = { closeMenu ->
                                         DropdownMenuItem(
                                             text = { Text(text = stringResource(MR.strings.action_newest)) },
-                                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ArrowDownward) }, // Mango
+                                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.ArrowDownward) }, // Mango
                                             onClick = {
                                                 screenModel.reorderQueue(
                                                     { it.download.chapter.dateUpload },
@@ -165,7 +157,7 @@ object DownloadQueueScreen : Screen() {
                                         )
                                         DropdownMenuItem(
                                             text = { Text(text = stringResource(MR.strings.action_oldest)) },
-                                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ArrowUpward) }, // Mango
+                                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.ArrowUpward) }, // Mango
                                             onClick = {
                                                 screenModel.reorderQueue(
                                                     { it.download.chapter.dateUpload },
@@ -181,7 +173,7 @@ object DownloadQueueScreen : Screen() {
                                     children = { closeMenu ->
                                         DropdownMenuItem(
                                             text = { Text(text = stringResource(MR.strings.action_asc)) },
-                                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ArrowUpward) }, // Mango
+                                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.ArrowUpward) }, // Mango
                                             onClick = {
                                                 screenModel.reorderQueue(
                                                     { it.download.chapter.chapterNumber },
@@ -192,7 +184,7 @@ object DownloadQueueScreen : Screen() {
                                         )
                                         DropdownMenuItem(
                                             text = { Text(text = stringResource(MR.strings.action_desc)) },
-                                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ArrowDownward) }, // Mango
+                                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.ArrowDownward) }, // Mango
                                             onClick = {
                                                 screenModel.reorderQueue(
                                                     { it.download.chapter.chapterNumber },
@@ -210,7 +202,7 @@ object DownloadQueueScreen : Screen() {
                                 persistentListOf(
                                     AppBar.OverflowAction(
                                         title = stringResource(MR.strings.action_cancel_all),
-                                        icon = Icons.Outlined.Cancel, // Mango
+                                        icon = MaterialSymbols.RoundedFilled.Cancel, // Mango
                                         onClick = { screenModel.clearQueue() },
                                     ),
                                 ),
@@ -233,9 +225,9 @@ object DownloadQueueScreen : Screen() {
                     },
                     icon = {
                         val icon = if (isRunning) {
-                            Icons.Outlined.Pause
+                            MaterialSymbols.RoundedFilled.Pause
                         } else {
-                            Icons.Filled.PlayArrow
+                            MaterialSymbols.RoundedFilled.PlayArrow
                         }
                         Icon(imageVector = icon, contentDescription = null)
                     },
@@ -339,9 +331,9 @@ private fun InlineNestedMenuItem(
             trailingIcon = {
                 Icon(
                     imageVector = if (expanded) {
-                        Icons.Filled.ExpandLess
+                        MaterialSymbols.Rounded.KeyboardArrowUp
                     } else {
-                        Icons.Filled.ExpandMore
+                        MaterialSymbols.Rounded.KeyboardArrowDown
                     },
                     contentDescription = null,
                 )

@@ -26,11 +26,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -121,6 +117,7 @@ import exh.ui.metadata.adapters.LanraragiDescription
 import exh.ui.metadata.adapters.MangaDexDescription
 import exh.ui.metadata.adapters.NHentaiDescription
 import exh.ui.metadata.adapters.PururinDescription
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.service.missingChaptersCount
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -590,7 +587,7 @@ private fun MangaScreenSmallImpl(
             val fabPressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             ExtendedFloatingActionButton(
                 text = { MangaReadFabText(isReading, nextChapterName) },
-                icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
+                icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
                 onClick = onContinueReading,
                 interactionSource = fabPressSource,
                 shape = tachiyomi.presentation.core.components.rememberPressMorphShape(
@@ -1094,7 +1091,7 @@ private fun MangaScreenLargeImpl(
             val fabPressSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
             ExtendedFloatingActionButton(
                 text = { MangaReadFabText(isReading, nextChapterName) },
-                icon = { Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = null) },
+                icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
                 onClick = onContinueReading,
                 interactionSource = fabPressSource,
                 shape = tachiyomi.presentation.core.components.rememberPressMorphShape(
@@ -1602,7 +1599,7 @@ private fun FilterFab(
             contentColor = if (active) colors.onPrimary else colors.onSecondaryContainer,
         ) {
             Icon(
-                imageVector = Icons.Outlined.FilterList,
+                imageVector = MaterialSymbols.Rounded.FilterList,
                 contentDescription = stringResource(MR.strings.action_filter),
             )
         }
@@ -1633,7 +1630,7 @@ private fun ScrollToTopButton(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ) {
-            Icon(imageVector = Icons.Filled.KeyboardArrowUp, contentDescription = null)
+            Icon(imageVector = MaterialSymbols.Rounded.KeyboardArrowUp, contentDescription = null)
         }
     }
 }

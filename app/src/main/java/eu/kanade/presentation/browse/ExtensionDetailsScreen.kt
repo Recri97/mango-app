@@ -1,8 +1,6 @@
 package eu.kanade.presentation.browse
 
-import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Cookie
-import androidx.compose.material.icons.outlined.RemoveDone
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -22,10 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Launch
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Settings
 import eu.kanade.presentation.components.AlertDialog
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.MorphButton as Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -109,7 +105,7 @@ fun ExtensionDetailsScreen(
                                     add(
                                         AppBar.Action(
                                             title = stringResource(MR.strings.action_open_in_web_view),
-                                            icon = Icons.Outlined.Public,
+                                            icon = MaterialSymbols.Rounded.Public,
                                             onClick = onOpenWebView,
                                         ),
                                     )
@@ -118,7 +114,7 @@ fun ExtensionDetailsScreen(
                                     add(
                                         AppBar.Action(
                                             title = stringResource(MR.strings.action_open_repo),
-                                            icon = Icons.AutoMirrored.Outlined.Launch,
+                                            icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
                                             onClick = {
                                                 uriHandler.openUri(url)
                                             },
@@ -129,12 +125,12 @@ fun ExtensionDetailsScreen(
                                     listOf(
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.action_enable_all),
-                                            icon = Icons.Outlined.DoneAll, // Mango
+                                            icon = MaterialSymbols.Rounded.DoneAll, // Mango
                                             onClick = onClickEnableAll,
                                         ),
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.action_disable_all),
-                                            icon = Icons.Outlined.RemoveDone, // Mango
+                                            icon = MaterialSymbols.Rounded.RemoveDone, // Mango
                                             onClick = onClickDisableAll,
                                         ),
                                         AppBar.OverflowAction(
@@ -470,7 +466,7 @@ private fun SourceSwitchPreference(
                 if (source.source is ConfigurableSource) {
                     IconButton(onClick = { onClickSourcePreferences(source.source.id) }) {
                         Icon(
-                            imageVector = Icons.Outlined.Settings,
+                            imageVector = MaterialSymbols.Rounded.Settings,
                             contentDescription = stringResource(MR.strings.label_settings),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )

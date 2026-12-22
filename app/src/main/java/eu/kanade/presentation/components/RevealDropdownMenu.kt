@@ -18,9 +18,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.FlipToBack
-import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
@@ -43,6 +40,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.foundation.layout.Box
@@ -595,7 +593,7 @@ fun SelectionTopBar(
     ) {
         ToolbarCircle {
             ToolbarIconButton(
-                icon = Icons.Outlined.Close,
+                icon = MaterialSymbols.Rounded.Close,
                 contentDescription = stringResource(MR.strings.action_cancel),
                 onClick = onCancel,
             )
@@ -610,7 +608,7 @@ fun SelectionTopBar(
         )
         ToolbarSegment(ToolbarStartShape) {
             ToolbarIconButton(
-                icon = Icons.Outlined.SelectAll,
+                icon = MaterialSymbols.Rounded.SelectAll,
                 contentDescription = stringResource(MR.strings.action_select_all),
                 onClick = onSelectAll,
             )
@@ -618,7 +616,7 @@ fun SelectionTopBar(
         Spacer(Modifier.size(2.dp))
         ToolbarSegment(ToolbarEndShape) {
             ToolbarIconButton(
-                icon = Icons.Outlined.FlipToBack,
+                icon = MaterialSymbols.Rounded.FlipToBack,
                 contentDescription = stringResource(MR.strings.action_select_inverse),
                 onClick = onInvertSelection,
             )

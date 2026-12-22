@@ -1,8 +1,5 @@
 package eu.kanade.presentation.manga.components
 
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
@@ -10,10 +7,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.ArrowDownward
-import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -39,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.RevealDropdownMenu
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.model.Download
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.IconButtonTokens
 import tachiyomi.presentation.core.i18n.stringResource
@@ -179,7 +173,7 @@ private fun DownloadingIndicator(
         RevealDropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_start_downloading_now)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Download) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.Download) }, // Mango
                 onClick = {
                     onClick(ChapterDownloadAction.START_NOW)
                     isMenuExpanded = false
@@ -187,7 +181,7 @@ private fun DownloadingIndicator(
             )
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_cancel)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Close) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.Close) }, // Mango
                 onClick = {
                     onClick(ChapterDownloadAction.CANCEL)
                     isMenuExpanded = false
@@ -195,7 +189,7 @@ private fun DownloadingIndicator(
             )
         }
         Icon(
-            imageVector = Icons.Outlined.ArrowDownward,
+            imageVector = MaterialSymbols.Rounded.ArrowDownward,
             contentDescription = null,
             modifier = ArrowModifier,
             tint = arrowColor,
@@ -222,7 +216,7 @@ private fun DownloadedIndicator(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Filled.CheckCircle,
+            imageVector = MaterialSymbols.RoundedFilled.CheckCircle,
             contentDescription = null,
             modifier = Modifier.size(IndicatorSize),
             tint = MaterialTheme.colorScheme.primary, // KMK: onSurfaceVariant
@@ -230,7 +224,7 @@ private fun DownloadedIndicator(
         RevealDropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_delete)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Delete) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.Delete) }, // Mango
                 onClick = {
                     onClick(ChapterDownloadAction.DELETE)
                     isMenuExpanded = false
@@ -258,7 +252,7 @@ private fun ErrorIndicator(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = Icons.Outlined.ErrorOutline,
+            imageVector = MaterialSymbols.Rounded.Error,
             contentDescription = stringResource(MR.strings.chapter_error),
             modifier = Modifier.size(IndicatorSize),
             tint = MaterialTheme.colorScheme.error,

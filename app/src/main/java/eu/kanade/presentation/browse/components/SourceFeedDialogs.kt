@@ -10,10 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import eu.kanade.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.MorphOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -123,7 +122,7 @@ fun FeedActionsDialog(
 
             TextPreferenceWidget(
                 title = stringResource(MR.strings.action_delete),
-                icon = Icons.Outlined.Delete,
+                icon = MaterialSymbols.Rounded.Delete,
                 onPreferenceClick = {
                     onDismissRequest()
                     onClickDelete(feed)

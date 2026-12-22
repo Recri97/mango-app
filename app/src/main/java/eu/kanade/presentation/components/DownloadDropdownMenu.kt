@@ -1,14 +1,12 @@
 package eu.kanade.presentation.components
 
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import eu.kanade.presentation.manga.DownloadAction
 import kotlinx.collections.immutable.persistentListOf
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -55,9 +53,9 @@ private fun DownloadDropdownMenuItems(
             leadingIcon = {
                 eu.kanade.presentation.components.MenuItemIcon(
                     when (downloadAction) {
-                        DownloadAction.UNREAD_CHAPTERS -> androidx.compose.material.icons.Icons.Outlined.VisibilityOff
-                        DownloadAction.BOOKMARKED_CHAPTERS -> androidx.compose.material.icons.Icons.Outlined.BookmarkBorder
-                        else -> androidx.compose.material.icons.Icons.Outlined.Download
+                        DownloadAction.UNREAD_CHAPTERS -> MaterialSymbols.RoundedFilled.VisibilityOff
+                        DownloadAction.BOOKMARKED_CHAPTERS -> MaterialSymbols.Rounded.Bookmark
+                        else -> MaterialSymbols.Rounded.Download
                     },
                 )
             },

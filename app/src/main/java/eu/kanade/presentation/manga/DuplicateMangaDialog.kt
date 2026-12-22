@@ -21,21 +21,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Brush
-import androidx.compose.material.icons.filled.PersonOutline
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AttachMoney
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Done
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.MorphOutlinedButton as OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -257,7 +246,7 @@ fun DuplicateMangaDialog(
 
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.action_add_anyway),
-                        icon = Icons.Outlined.Add,
+                        icon = MaterialSymbols.Rounded.Add,
                         onPreferenceClick = {
                             onDismissRequest()
                             onConfirm()
@@ -376,7 +365,7 @@ private fun DuplicateMangaListItem(
         if (!manga.author.isNullOrBlank()) {
             MangaDetailRow(
                 text = manga.author!!,
-                iconImageVector = Icons.Filled.PersonOutline,
+                iconImageVector = MaterialSymbols.Rounded.Person,
                 maxLines = 2,
             )
         }
@@ -384,7 +373,7 @@ private fun DuplicateMangaListItem(
         if (!manga.artist.isNullOrBlank() && manga.author != manga.artist) {
             MangaDetailRow(
                 text = manga.artist!!,
-                iconImageVector = Icons.Filled.Brush,
+                iconImageVector = MaterialSymbols.RoundedFilled.Brush,
                 maxLines = 2,
             )
         }
@@ -400,13 +389,13 @@ private fun DuplicateMangaListItem(
                 else -> stringResource(MR.strings.unknown)
             },
             iconImageVector = when (manga.status) {
-                SManga.ONGOING.toLong() -> Icons.Outlined.Schedule
-                SManga.COMPLETED.toLong() -> Icons.Outlined.DoneAll
-                SManga.LICENSED.toLong() -> Icons.Outlined.AttachMoney
-                SManga.PUBLISHING_FINISHED.toLong() -> Icons.Outlined.Done
-                SManga.CANCELLED.toLong() -> Icons.Outlined.Close
-                SManga.ON_HIATUS.toLong() -> Icons.Outlined.Pause
-                else -> Icons.Outlined.Block
+                SManga.ONGOING.toLong() -> MaterialSymbols.Rounded.Schedule
+                SManga.COMPLETED.toLong() -> MaterialSymbols.Rounded.DoneAll
+                SManga.LICENSED.toLong() -> MaterialSymbols.Rounded.AttachMoney
+                SManga.PUBLISHING_FINISHED.toLong() -> MaterialSymbols.Rounded.Check
+                SManga.CANCELLED.toLong() -> MaterialSymbols.Rounded.Close
+                SManga.ON_HIATUS.toLong() -> MaterialSymbols.RoundedFilled.Pause
+                else -> MaterialSymbols.Rounded.Block
             },
         )
 
@@ -418,7 +407,7 @@ private fun DuplicateMangaListItem(
         ) {
             if (source is StubSource) {
                 Icon(
-                    imageVector = Icons.Filled.Warning,
+                    imageVector = MaterialSymbols.RoundedFilled.Warning,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.error,

@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -74,6 +72,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import mihon.feature.migration.dialog.MigrateMangaDialog
+import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.presentation.core.util.collectAsLazyPagingItems
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.lang.launchIO
@@ -258,7 +257,7 @@ data class BrowseSourceScreen(
                     val chips = buildList {
                         add(
                             BrowseChip(
-                                icon = Icons.Outlined.Favorite,
+                                icon = MaterialSymbols.Rounded.Favorite,
                                 title = stringResource(MR.strings.popular),
                                 selected = state.listing == Listing.Popular,
                                 onClick = {
@@ -283,7 +282,7 @@ data class BrowseSourceScreen(
                         if (/* SY --> */ state.filterable /* SY <-- */) {
                             add(
                                 BrowseChip(
-                                    icon = Icons.Outlined.FilterList,
+                                    icon = MaterialSymbols.Rounded.FilterList,
                                     // SY -->
                                     title = if (state.filters.isNotEmpty()) {
                                         stringResource(MR.strings.action_filter)

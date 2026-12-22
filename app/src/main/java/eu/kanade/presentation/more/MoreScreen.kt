@@ -23,18 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.GetApp
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.QueryStats
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +47,7 @@ import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import exh.pref.DelegateSourcePreferences
 import exh.source.ExhPreferences
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
@@ -125,7 +117,7 @@ fun MoreScreen(
                         SwitchPreferenceWidget(
                             title = stringResource(MR.strings.label_downloaded_only),
                             subtitle = stringResource(MR.strings.downloaded_only_summary),
-                            icon = Icons.Outlined.CloudOff,
+                            icon = MaterialSymbols.Rounded.CloudOff,
                             checked = downloadedOnly,
                             onCheckedChanged = onDownloadedOnlyChange,
                         )
@@ -194,21 +186,21 @@ fun MoreScreen(
                                     pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
                                 }
                             },
-                            icon = Icons.Outlined.GetApp,
+                            icon = MaterialSymbols.Rounded.Download,
                             onPreferenceClick = onClickDownloadQueue,
                         )
                     }
                     add {
                         TextPreferenceWidget(
                             title = stringResource(MR.strings.categories),
-                            icon = Icons.AutoMirrored.Outlined.Label,
+                            icon = MaterialSymbols.AutoMirroredRounded.Label,
                             onPreferenceClick = onClickCategories,
                         )
                     }
                     add {
                         TextPreferenceWidget(
                             title = stringResource(MR.strings.label_stats),
-                            icon = Icons.Outlined.QueryStats,
+                            icon = MaterialSymbols.Rounded.QueryStats,
                             onPreferenceClick = onClickStats,
                         )
                     }
@@ -222,7 +214,7 @@ fun MoreScreen(
                     add {
                         TextPreferenceWidget(
                             title = stringResource(MR.strings.label_data_storage),
-                            icon = Icons.Outlined.Storage,
+                            icon = MaterialSymbols.Rounded.Storage,
                             onPreferenceClick = onClickDataAndStorage,
                         )
                     }
@@ -247,21 +239,21 @@ fun MoreScreen(
                     add {
                         TextPreferenceWidget(
                             title = stringResource(MR.strings.label_settings),
-                            icon = Icons.Outlined.Settings,
+                            icon = MaterialSymbols.Rounded.Settings,
                             onPreferenceClick = onClickSettings,
                         )
                     }
                     add {
                         TextPreferenceWidget(
                             title = stringResource(MR.strings.pref_category_about),
-                            icon = Icons.Outlined.Info,
+                            icon = MaterialSymbols.Rounded.Info,
                             onPreferenceClick = onClickAbout,
                         )
                     }
                     add {
                         TextPreferenceWidget(
                             title = stringResource(MR.strings.label_help),
-                            icon = Icons.AutoMirrored.Outlined.HelpOutline,
+                            icon = MaterialSymbols.AutoMirroredRounded.Help,
                             onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
                         )
                     }
@@ -321,7 +313,7 @@ fun Sponsor() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Favorite,
+                    imageVector = MaterialSymbols.RoundedFilled.Favorite,
                     contentDescription = stringResource(KMR.strings.sponsor_me),
                     tint = MaterialTheme.colorScheme.primary,
                 )

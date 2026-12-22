@@ -1,13 +1,6 @@
 package eu.kanade.presentation.browse.components
 
-import androidx.compose.material.icons.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ViewList
-import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -23,6 +16,7 @@ import eu.kanade.presentation.components.RadioMenuItem
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.tachiyomi.source.Source
 import kotlinx.collections.immutable.persistentListOf
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
@@ -73,9 +67,9 @@ fun BrowseSourceToolbar(
                                 AppBar.Action(
                                     title = stringResource(MR.strings.action_display_mode),
                                     icon = if (displayMode == LibraryDisplayMode.List) {
-                                        Icons.AutoMirrored.Filled.ViewList
+                                        MaterialSymbols.AutoMirroredRoundedFilled.ViewList
                                     } else {
-                                        Icons.Filled.ViewModule
+                                        MaterialSymbols.RoundedFilled.ViewModule
                                     },
                                     onClick = { selectingDisplayMode = true },
                                 ),
@@ -86,7 +80,7 @@ fun BrowseSourceToolbar(
                         add(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.pref_incognito_mode),
-                                icon = Icons.Outlined.VisibilityOff, // Mango
+                                icon = MaterialSymbols.RoundedFilled.VisibilityOff, // Mango
                                 onClick = onToggleIncognito,
                             ),
                         )
@@ -95,7 +89,7 @@ fun BrowseSourceToolbar(
                             add(
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.label_help),
-                                    icon = Icons.Outlined.HelpOutline, // Mango
+                                    icon = MaterialSymbols.AutoMirroredRounded.Help, // Mango
                                     onClick = onHelpClick,
                                 ),
                             )
@@ -103,7 +97,7 @@ fun BrowseSourceToolbar(
                             add(
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.action_open_in_web_view),
-                                    icon = Icons.Outlined.Public, // Mango
+                                    icon = MaterialSymbols.Rounded.Public, // Mango
                                     onClick = onWebViewClick,
                                 ),
                             )
@@ -115,7 +109,7 @@ fun BrowseSourceToolbar(
                             add(
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.action_settings),
-                                    icon = Icons.Outlined.Settings, // Mango
+                                    icon = MaterialSymbols.Rounded.Settings, // Mango
                                     onClick = onSettingsClick,
                                 ),
                             )

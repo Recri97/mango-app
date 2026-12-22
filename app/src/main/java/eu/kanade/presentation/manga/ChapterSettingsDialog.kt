@@ -1,7 +1,6 @@
 package eu.kanade.presentation.manga
 
 import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.Save
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PeopleAlt
 import eu.kanade.presentation.components.AlertDialog
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -34,6 +31,7 @@ import eu.kanade.domain.manga.model.downloadedFilter
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
 import kotlinx.collections.immutable.persistentListOf
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
@@ -80,7 +78,7 @@ fun ChapterSettingsDialog(
         tabOverflowMenuContent = { closeMenu ->
             DropdownMenuItem(
                 text = { Text(stringResource(MR.strings.set_chapter_settings_as_default)) },
-                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Save) }, // Mango
+                leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.Save) }, // Mango
                 onClick = {
                     showSetAsDefaultDialog = true
                     closeMenu()
@@ -179,7 +177,7 @@ fun ScanlatorFilterItem(
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         Icon(
-            imageVector = Icons.Outlined.PeopleAlt,
+            imageVector = MaterialSymbols.Rounded.Group,
             contentDescription = null,
             tint = if (active) {
                 MaterialTheme.colorScheme.active

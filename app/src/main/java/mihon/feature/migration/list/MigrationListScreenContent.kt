@@ -1,6 +1,5 @@
 package mihon.feature.migration.list
 
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,15 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.CopyAll
-import androidx.compose.material.icons.outlined.Done
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Settings
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.screens.CircularProgressIndicator
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -102,19 +93,19 @@ fun MigrationListScreenContent(
                             // KMK -->
                             AppBar.Action(
                                 title = stringResource(MR.strings.action_settings),
-                                icon = Icons.Outlined.Settings,
+                                icon = MaterialSymbols.Rounded.Settings,
                                 onClick = openOptionsDialog,
                             ),
                             // KMK <--
                             AppBar.Action(
                                 title = stringResource(MR.strings.migrationListScreen_copyActionLabel),
-                                icon = if (items.size == 1) Icons.Outlined.ContentCopy else Icons.Outlined.CopyAll,
+                                icon = if (items.size == 1) MaterialSymbols.Rounded.ContentCopy else MaterialSymbols.Rounded.CopyAll,
                                 onClick = { openMigrationDialog(true) },
                                 enabled = migrationComplete,
                             ),
                             AppBar.Action(
                                 title = stringResource(MR.strings.migrationListScreen_migrateActionLabel),
-                                icon = if (items.size == 1) Icons.Outlined.Done else Icons.Outlined.DoneAll,
+                                icon = if (items.size == 1) MaterialSymbols.Rounded.Check else MaterialSymbols.Rounded.DoneAll,
                                 onClick = { openMigrationDialog(false) },
                                 enabled = migrationComplete,
                             ),
@@ -152,7 +143,7 @@ fun MigrationListScreenContent(
                     )
 
                     Icon(
-                        imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                        imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward,
                         contentDescription = null,
                         modifier = Modifier.weight(0.2f),
                     )
@@ -344,7 +335,7 @@ private fun MigrationListItemAction(
                 IconButton(onClick = onCancel) {
                     // KMK <--
                     Icon(
-                        imageVector = Icons.Outlined.Close,
+                        imageVector = MaterialSymbols.Rounded.Close,
                         contentDescription = null,
                     )
                 }
@@ -352,7 +343,7 @@ private fun MigrationListItemAction(
             MigratingManga.SearchResult.NotFound, is MigratingManga.SearchResult.Success -> {
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(
-                        imageVector = Icons.Outlined.MoreVert,
+                        imageVector = MaterialSymbols.Rounded.MoreVert,
                         contentDescription = null,
                     )
                 }
@@ -363,7 +354,7 @@ private fun MigrationListItemAction(
                 ) {
                     DropdownMenuItem(
                         text = { Text(stringResource(MR.strings.migrationListScreen_searchManuallyActionLabel)) },
-                        leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Search) }, // Mango
+                        leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.Search) }, // Mango
                         onClick = {
                             closeMenu()
                             onSearchManually()
@@ -371,7 +362,7 @@ private fun MigrationListItemAction(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(MR.strings.migrationListScreen_skipActionLabel)) },
-                        leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.Close) }, // Mango
+                        leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.Close) }, // Mango
                         onClick = {
                             closeMenu()
                             onSkip()
@@ -388,7 +379,7 @@ private fun MigrationListItemAction(
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(MR.strings.migrationListScreen_copyNowActionLabel)) },
-                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(androidx.compose.material.icons.Icons.Outlined.ContentCopy) }, // Mango
+                            leadingIcon = { eu.kanade.presentation.components.MenuItemIcon(MaterialSymbols.Rounded.ContentCopy) }, // Mango
                             onClick = {
                                 closeMenu()
                                 onCopy()

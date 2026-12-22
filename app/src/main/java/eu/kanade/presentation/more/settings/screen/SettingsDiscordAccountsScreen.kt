@@ -14,10 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.screens.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -91,7 +89,7 @@ private fun DiscordAccountsScreenContent() {
                         },
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Add,
+                            imageVector = MaterialSymbols.Rounded.Add,
                             contentDescription = stringResource(MR.strings.action_add),
                         )
                     }
@@ -270,7 +268,7 @@ private fun DiscordAccountItem(
 
             IconButton(onClick = onRemove) {
                 Icon(
-                    imageVector = Icons.Default.Delete,
+                    imageVector = MaterialSymbols.Rounded.Delete,
                     contentDescription = stringResource(MR.strings.action_delete),
                     tint = MaterialTheme.colorScheme.error,
                 )

@@ -28,18 +28,10 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.MergeType
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Tune
@@ -62,9 +54,6 @@ import eu.kanade.presentation.components.floatingBorder
 import eu.kanade.presentation.components.toolbarButtonColor
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import eu.kanade.presentation.components.toolbarFadeColor
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -73,8 +62,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.material.icons.outlined.FlipToBack
-import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
@@ -97,6 +84,7 @@ import eu.kanade.tachiyomi.ui.browse.source.feed.SourceFeedScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
 import kotlinx.collections.immutable.persistentListOf
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
@@ -172,9 +160,9 @@ fun MangaToolbar(
                     add(OverflowEntry(stringResource(MR.strings.action_migrate), onClickMigrate, icon = Icons.Outlined.SwapHoriz))
                 }
                 if (onClickShare != null) {
-                    add(OverflowEntry(stringResource(MR.strings.action_share), onClickShare, icon = Icons.Outlined.Share))
+                    add(OverflowEntry(stringResource(MR.strings.action_share), onClickShare, icon = MaterialSymbols.Rounded.Share))
                 }
-                add(OverflowEntry(stringResource(MR.strings.action_notes), onClickEditNotes, icon = Icons.Outlined.EditNote))
+                add(OverflowEntry(stringResource(MR.strings.action_notes), onClickEditNotes, icon = MaterialSymbols.Rounded.EditNote))
             },
         )
         add(
@@ -184,10 +172,10 @@ fun MangaToolbar(
                     add(OverflowEntry(stringResource(SYMR.strings.merge), onClickMerge, icon = Icons.Outlined.MergeType))
                 }
                 if (onClickEditInfo != null) {
-                    add(OverflowEntry(stringResource(SYMR.strings.action_edit_info), onClickEditInfo, icon = Icons.Outlined.Edit))
+                    add(OverflowEntry(stringResource(SYMR.strings.action_edit_info), onClickEditInfo, icon = MaterialSymbols.Rounded.Edit))
                 }
                 if (onClickMergedSettings != null) {
-                    add(OverflowEntry(stringResource(SYMR.strings.merge_settings), onClickMergedSettings, icon = Icons.Outlined.Settings))
+                    add(OverflowEntry(stringResource(SYMR.strings.merge_settings), onClickMergedSettings, icon = MaterialSymbols.Rounded.Settings))
                 }
                 // SY <--
             },
@@ -214,12 +202,12 @@ fun MangaToolbar(
                     add(OverflowEntry(stringResource(MR.strings.source_settings), onClickSourceSettings, icon = Icons.Outlined.Tune))
                 }
                 if (isDebugBuildType) {
-                    add(OverflowEntry("Colors Palette", onPaletteScreenClick, icon = Icons.Outlined.Palette))
+                    add(OverflowEntry("Colors Palette", onPaletteScreenClick, icon = MaterialSymbols.Rounded.Palette))
                 }
                 // KMK <--
             },
         )
-        add(listOf(OverflowEntry(stringResource(KMR.strings.action_clear_manga), onClearManga, destructive = true, icon = Icons.Outlined.Delete)))
+        add(listOf(OverflowEntry(stringResource(KMR.strings.action_clear_manga), onClearManga, destructive = true, icon = MaterialSymbols.Rounded.Delete)))
     }.filter { it.isNotEmpty() }
 
     val goHome: (() -> Boolean?)? = { onHomeClicked() }.takeIf {
@@ -281,7 +269,7 @@ fun MangaToolbar(
             border = floatingBorder(),
         ) {
             MangaActionIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                icon = MaterialSymbols.AutoMirroredRounded.ArrowBack,
                 contentDescription = stringResource(MR.strings.action_bar_up_description),
                 onClick = { if (isSearching) onSearchQueryChange(null) else navigateUp() },
             )
@@ -351,7 +339,7 @@ fun MangaToolbar(
             Box {
                 MangaActionSegment(shape = MangaSegmentMiddleShape) {
                     MangaActionIconButton(
-                        icon = Icons.Outlined.Download,
+                        icon = MaterialSymbols.Rounded.Download,
                         contentDescription = stringResource(MR.strings.manga_download),
                         onClick = { downloadExpanded = !downloadExpanded },
                     )
@@ -368,7 +356,7 @@ fun MangaToolbar(
         MangaActionSegment(shape = MangaSegmentEndShape) {
             Box {
                 MangaActionIconButton(
-                    icon = Icons.Outlined.MoreVert,
+                    icon = MaterialSymbols.Rounded.MoreVert,
                     contentDescription = stringResource(MR.strings.action_menu_overflow_description),
                     onClick = { overflowExpanded = true },
                 )
@@ -515,7 +503,7 @@ private fun MangaSearchPill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MangaActionIconButton(
-                icon = Icons.Outlined.Search,
+                icon = MaterialSymbols.Rounded.Search,
                 contentDescription = stringResource(MR.strings.action_search),
                 onClick = { if (query == null) onQueryChange("") },
             )
@@ -547,7 +535,7 @@ private fun MangaSearchPill(
                 )
                 if (query.isNotEmpty()) {
                     MangaActionIconButton(
-                        icon = Icons.Outlined.Close,
+                        icon = MaterialSymbols.Rounded.Close,
                         contentDescription = stringResource(MR.strings.action_reset),
                         onClick = { onQueryChange("") },
                     )

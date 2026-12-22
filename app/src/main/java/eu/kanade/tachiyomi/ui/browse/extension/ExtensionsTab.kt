@@ -1,8 +1,5 @@
 package eu.kanade.tachiyomi.ui.browse.extension
 
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.Extension
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined._18UpRating
@@ -29,6 +26,7 @@ import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
 import eu.kanade.tachiyomi.util.system.isPackageInstalled
 import kotlinx.collections.immutable.persistentListOf
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -57,18 +55,18 @@ fun extensionsTab(
             ),
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.action_webview_refresh),
-                icon = Icons.Outlined.Refresh, // Mango
+                icon = MaterialSymbols.Rounded.Refresh, // Mango
                 onClick = extensionsScreenModel::findAvailableExtensions,
             ),
             // KMK <--
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.action_filter),
-                icon = Icons.Outlined.FilterList, // Mango
+                icon = MaterialSymbols.Rounded.FilterList, // Mango
                 onClick = { navigator.push(ExtensionFilterScreen()) },
             ),
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.extensionStores),
-                icon = Icons.Outlined.Extension, // Mango
+                icon = MaterialSymbols.RoundedFilled.Extension, // Mango
                 onClick = { navigator.push(ExtensionStoresScreen()) },
             ),
         ),

@@ -6,7 +6,6 @@
 package eu.kanade.tachiyomi.ui.setting.connections
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Cookie
 import android.annotation.SuppressLint
 import android.content.Context
@@ -59,6 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
+import mihon.icons.materialsymbols.MaterialSymbols
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.system.logcat
@@ -211,7 +211,7 @@ class DiscordLoginScreen : Screen() {
                                     persistentListOf(
                                         AppBar.OverflowAction(
                                             title = stringResource(MR.strings.action_webview_refresh),
-                                            icon = Icons.Outlined.Refresh, // Mango
+                                            icon = MaterialSymbols.Rounded.Refresh, // Mango
                                             onClick = { webViewNavigator.reload() },
                                         ),
                                         AppBar.OverflowAction(

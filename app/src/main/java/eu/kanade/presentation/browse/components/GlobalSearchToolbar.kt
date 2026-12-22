@@ -5,10 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DoneAll
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +18,7 @@ import eu.kanade.presentation.components.FloatingTabItem
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import kotlinx.collections.immutable.persistentListOf
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -82,7 +79,7 @@ fun GlobalSearchToolbar(
                         SearchChip(
                             item = FloatingTabItem(
                                 title = stringResource(MR.strings.pinned_sources),
-                                icon = Icons.Outlined.PushPin,
+                                icon = MaterialSymbols.Rounded.Keep,
                             ),
                             selected = sourceFilter == SourceFilter.PinnedOnly,
                             onClick = { onChangeSearchFilter(SourceFilter.PinnedOnly) },
@@ -93,7 +90,7 @@ fun GlobalSearchToolbar(
                     SearchChip(
                         item = FloatingTabItem(
                             title = stringResource(MR.strings.all),
-                            icon = Icons.Outlined.DoneAll,
+                            icon = MaterialSymbols.Rounded.DoneAll,
                             weight = 0.6f, // Mango: narrower, so "Has results" is not cut off
                         ),
                         selected = sourceFilter == SourceFilter.All,
@@ -105,7 +102,7 @@ fun GlobalSearchToolbar(
                 SearchChip(
                     item = FloatingTabItem(
                         title = stringResource(MR.strings.has_results),
-                        icon = Icons.Outlined.FilterList,
+                        icon = MaterialSymbols.Rounded.FilterList,
                     ),
                     selected = onlyShowHasResults,
                     onClick = { onToggleResults() },

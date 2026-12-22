@@ -4,11 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Photo
-import androidx.compose.material.icons.outlined.Save
-import androidx.compose.material.icons.outlined.Share
 import eu.kanade.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AdaptiveSheet
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
@@ -61,7 +57,7 @@ fun ReaderPageActionsDialog(
                         },
                         // SY <--
                     ),
-                    icon = Icons.Outlined.Photo,
+                    icon = MaterialSymbols.Rounded.Photo,
                     onClick = { showSetCoverDialog = true },
                 )
                 ActionButton(
@@ -75,7 +71,7 @@ fun ReaderPageActionsDialog(
                         },
                         // SY <--
                     ),
-                    icon = Icons.Outlined.ContentCopy,
+                    icon = MaterialSymbols.Rounded.ContentCopy,
                     onClick = {
                         // SY -->
                         onShare(true, false)
@@ -94,7 +90,7 @@ fun ReaderPageActionsDialog(
                         },
                         // SY <--
                     ),
-                    icon = Icons.Outlined.Share,
+                    icon = MaterialSymbols.Rounded.Share,
                     onClick = {
                         // SY -->
                         onShare(false, false)
@@ -113,7 +109,7 @@ fun ReaderPageActionsDialog(
                         },
                         // SY <--
                     ),
-                    icon = Icons.Outlined.Save,
+                    icon = MaterialSymbols.Rounded.Save,
                     onClick = {
                         // SY -->
                         onSave(false)
@@ -129,7 +125,7 @@ fun ReaderPageActionsDialog(
                     ActionButton(
                         modifier = Modifier.weight(1f),
                         title = stringResource(SYMR.strings.action_set_second_page_cover),
-                        icon = Icons.Outlined.Photo,
+                        icon = MaterialSymbols.Rounded.Photo,
                         onClick = {
                             showSetCoverDialog = true
                         },
@@ -137,7 +133,7 @@ fun ReaderPageActionsDialog(
                     ActionButton(
                         modifier = Modifier.weight(1f),
                         title = stringResource(KMR.strings.action_copy_to_clipboard_second_page),
-                        icon = Icons.Outlined.ContentCopy,
+                        icon = MaterialSymbols.Rounded.ContentCopy,
                         onClick = {
                             onShare(true, true)
                             onDismissRequest()
@@ -146,7 +142,7 @@ fun ReaderPageActionsDialog(
                     ActionButton(
                         modifier = Modifier.weight(1f),
                         title = stringResource(SYMR.strings.action_share_second_page),
-                        icon = Icons.Outlined.Share,
+                        icon = MaterialSymbols.Rounded.Share,
                         onClick = {
                             onShare(false, true)
                             onDismissRequest()
@@ -155,7 +151,7 @@ fun ReaderPageActionsDialog(
                     ActionButton(
                         modifier = Modifier.weight(1f),
                         title = stringResource(SYMR.strings.action_save_second_page),
-                        icon = Icons.Outlined.Save,
+                        icon = MaterialSymbols.Rounded.Save,
                         onClick = {
                             onSave(true)
                             onDismissRequest()
@@ -168,7 +164,7 @@ fun ReaderPageActionsDialog(
                     ActionButton(
                         modifier = Modifier.weight(1f),
                         title = stringResource(KMR.strings.action_copy_to_clipboard_combined_page),
-                        icon = Icons.Outlined.ContentCopy,
+                        icon = MaterialSymbols.Rounded.ContentCopy,
                         onClick = {
                             onShareCombined(true)
                             onDismissRequest()
@@ -177,7 +173,7 @@ fun ReaderPageActionsDialog(
                     ActionButton(
                         modifier = Modifier.weight(1f),
                         title = stringResource(SYMR.strings.action_share_combined_page),
-                        icon = Icons.Outlined.Share,
+                        icon = MaterialSymbols.Rounded.Share,
                         onClick = {
                             onShareCombined(false)
                             onDismissRequest()
@@ -186,7 +182,7 @@ fun ReaderPageActionsDialog(
                     ActionButton(
                         modifier = Modifier.weight(1f),
                         title = stringResource(SYMR.strings.action_save_combined_page),
-                        icon = Icons.Outlined.Save,
+                        icon = MaterialSymbols.Rounded.Save,
                         onClick = {
                             onSaveCombined()
                             onDismissRequest()

@@ -34,11 +34,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -81,6 +77,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
@@ -194,7 +191,7 @@ fun AppBar(
                     if (isActionMode) {
                         ToolbarCircle {
                             ToolbarIconButton(
-                                icon = Icons.Outlined.Close,
+                                icon = MaterialSymbols.Rounded.Close,
                                 contentDescription = stringResource(MR.strings.action_cancel),
                                 onClick = onCancelActionMode,
                             )
@@ -210,7 +207,7 @@ fun AppBar(
                         ) {
                             ToolbarCircle {
                                 ToolbarIconButton(
-                                    icon = navigationIcon ?: Icons.AutoMirrored.Outlined.ArrowBack,
+                                    icon = navigationIcon ?: MaterialSymbols.AutoMirroredRounded.ArrowBack,
                                     contentDescription = stringResource(MR.strings.action_bar_up_description),
                                     onClick = { lastUp[0]?.invoke() },
                                 )
@@ -356,7 +353,7 @@ fun AppBarActions(
                 focusable = false,
             ) {
                 ToolbarIconButton(
-                    icon = Icons.Outlined.MoreVert,
+                    icon = MaterialSymbols.Rounded.MoreVert,
                     contentDescription = stringResource(MR.strings.action_menu_overflow_description),
                     onClick = { showMenu = !showMenu },
                 )
@@ -511,7 +508,7 @@ fun SearchToolbar(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ToolbarIconButton(
-                                icon = Icons.Outlined.Search,
+                                icon = MaterialSymbols.Rounded.Search,
                                 contentDescription = stringResource(MR.strings.action_search),
                                 onClick = { if (searchQuery == null) onChangeSearchQuery("") },
                             )
@@ -559,7 +556,7 @@ fun SearchToolbar(
                                 }
                                 if (textFieldState.text.isNotEmpty()) {
                                     ToolbarIconButton(
-                                        icon = Icons.Outlined.Close,
+                                        icon = MaterialSymbols.Rounded.Close,
                                         contentDescription = stringResource(MR.strings.action_reset),
                                         onClick = {
                                             // KMK -->
@@ -593,7 +590,7 @@ fun UpIcon(
     navigationIcon: ImageVector? = null,
 ) {
     val icon = navigationIcon
-        ?: Icons.AutoMirrored.Outlined.ArrowBack
+        ?: MaterialSymbols.AutoMirroredRounded.ArrowBack
     Icon(
         imageVector = icon,
         contentDescription = stringResource(MR.strings.action_bar_up_description),

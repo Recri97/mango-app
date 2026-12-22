@@ -15,11 +15,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -46,6 +41,7 @@ import eu.kanade.presentation.components.ToolbarIconButton
 import eu.kanade.presentation.components.ToolbarSegment
 import eu.kanade.presentation.components.ToolbarStartShape
 import eu.kanade.presentation.components.topBarScrim
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -84,7 +80,7 @@ fun ReaderTopBar(
     ) {
         ToolbarCircle {
             ToolbarIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                icon = MaterialSymbols.AutoMirroredRounded.ArrowBack,
                 contentDescription = stringResource(MR.strings.action_bar_up_description),
                 onClick = navigateUp,
             )
@@ -116,7 +112,7 @@ fun ReaderTopBar(
         }
         ToolbarSegment(ToolbarStartShape) {
             ToolbarIconButton(
-                icon = if (bookmarked) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
+                icon = if (bookmarked) MaterialSymbols.RoundedFilled.Bookmark else MaterialSymbols.Rounded.Bookmark,
                 contentDescription = stringResource(
                     if (bookmarked) MR.strings.action_remove_bookmark else MR.strings.action_bookmark,
                 ),
@@ -128,7 +124,7 @@ fun ReaderTopBar(
         ToolbarSegment(ToolbarEndShape) {
             Box {
                 ToolbarIconButton(
-                    icon = Icons.Outlined.MoreVert,
+                    icon = MaterialSymbols.Rounded.MoreVert,
                     contentDescription = stringResource(MR.strings.action_menu_overflow_description),
                     onClick = { menuExpanded = true },
                 )

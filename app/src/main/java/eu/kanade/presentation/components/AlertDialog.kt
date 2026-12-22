@@ -2,14 +2,13 @@ package eu.kanade.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.observePress
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -73,7 +72,7 @@ fun AlertDialog(
                     (properties.dismissOnBackPress || properties.dismissOnClickOutside)
                 ) {
                     DialogCornerAction(
-                        icon = Icons.Outlined.Close,
+                        icon = MaterialSymbols.Rounded.Close,
                         contentDescription = null,
                         onClick = onDismissRequest,
                     )

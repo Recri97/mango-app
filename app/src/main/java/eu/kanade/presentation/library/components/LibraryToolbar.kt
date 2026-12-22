@@ -1,11 +1,7 @@
 package eu.kanade.presentation.library.components
 
 import androidx.compose.material.icons.outlined.CloudSync
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Shuffle
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Sync
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -41,13 +37,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.FlipToBack
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.DropdownMenu
 import eu.kanade.presentation.components.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -85,6 +74,7 @@ import eu.kanade.presentation.components.floatingBorder
 import eu.kanade.presentation.components.toolbarButtonColor
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import kotlinx.collections.immutable.persistentListOf
+import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -186,13 +176,13 @@ private fun LibraryRegularToolbar(
     val keyboardController = LocalSoftwareKeyboardController.current
     val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else toolbarButtonContentColor()
     val overflowItems = buildList<Triple<String, ImageVector, () -> Unit>> {
-        add(Triple(stringResource(MR.strings.action_update_library), Icons.Outlined.Refresh, onClickGlobalUpdate))
-        add(Triple(stringResource(MR.strings.action_update_category), Icons.Outlined.Sync, onClickRefresh))
+        add(Triple(stringResource(MR.strings.action_update_library), MaterialSymbols.Rounded.Refresh, onClickGlobalUpdate))
+        add(Triple(stringResource(MR.strings.action_update_category), MaterialSymbols.Rounded.Sync, onClickRefresh))
         add(Triple(stringResource(MR.strings.action_open_random_manga), Icons.Outlined.Shuffle, onClickOpenRandomManga))
-        add(Triple(stringResource(MR.strings.pref_invalidate_download_cache), Icons.Outlined.Storage, { onInvalidateDownloadCache(context) }))
+        add(Triple(stringResource(MR.strings.pref_invalidate_download_cache), MaterialSymbols.Rounded.Storage, { onInvalidateDownloadCache(context) }))
         // SY -->
         if (onClickSyncExh != null) {
-            add(Triple(stringResource(SYMR.strings.sync_favorites), Icons.Outlined.Favorite, onClickSyncExh))
+            add(Triple(stringResource(SYMR.strings.sync_favorites), MaterialSymbols.Rounded.Favorite, onClickSyncExh))
         }
         if (isSyncEnabled) {
             add(Triple(stringResource(SYMR.strings.sync_library), Icons.Outlined.CloudSync, onClickSyncNow))
@@ -222,7 +212,7 @@ private fun LibraryRegularToolbar(
                             border = floatingBorder(),
                         ) {
                             ActionIconButton(
-                                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                                icon = MaterialSymbols.AutoMirroredRounded.ArrowBack,
                                 contentDescription = stringResource(MR.strings.action_cancel),
                                 onClick = {
                                     focusManager.clearFocus()
@@ -302,7 +292,7 @@ private fun LibraryRegularToolbar(
 
                 ActionSegment(shape = ActionSegmentMiddleShape) {
                     ActionIconButton(
-                        icon = Icons.Outlined.FilterList,
+                        icon = MaterialSymbols.Rounded.FilterList,
                         contentDescription = stringResource(MR.strings.action_filter),
                         tint = filterTint,
                         onClick = onClickFilter,
@@ -361,7 +351,7 @@ private fun LibrarySearchPill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ActionIconButton(
-                icon = Icons.Outlined.Search,
+                icon = MaterialSymbols.Rounded.Search,
                 contentDescription = stringResource(MR.strings.action_search),
                 onClick = { if (query == null) onQueryChange("") },
             )
@@ -397,7 +387,7 @@ private fun LibrarySearchPill(
                 )
                 if (query.isNotEmpty()) {
                     ActionIconButton(
-                        icon = Icons.Outlined.Close,
+                        icon = MaterialSymbols.Rounded.Close,
                         contentDescription = stringResource(MR.strings.action_reset),
                         onClick = { onQueryChange("") },
                     )
@@ -438,7 +428,7 @@ private fun OverflowMenuButton(items: List<Triple<String, ImageVector, () -> Uni
     var expanded by remember { mutableStateOf(false) }
     Box {
         ActionIconButton(
-            icon = Icons.Outlined.MoreVert,
+            icon = MaterialSymbols.Rounded.MoreVert,
             contentDescription = stringResource(MR.strings.action_menu_overflow_description),
             onClick = { expanded = true },
         )
