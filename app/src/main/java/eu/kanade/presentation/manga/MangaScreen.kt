@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -546,10 +548,18 @@ private fun MangaScreenSmallImpl(
         floatingActionButton = {
             // Mango: scroll-to-top button above the read button, shown once the title scrolled out of the screen
             val showScrollUp by remember { derivedStateOf { chapterListState.firstVisibleItemIndex > 0 } }
+            val isChapterHeaderGone by remember { derivedStateOf { chapterListState.isChapterHeaderScrolledOff() } }
             Column(
                 horizontalAlignment = if (fabPosition == FabPosition.End.toString()) Alignment.End else Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Mango: filter button, shown while the chapter header (count + filter) is scrolled off the screen
+                FilterFab(
+                    visible = isChapterHeaderGone && !isAnySelected,
+                    active = state.filterActive,
+                    onClick = onFilterClicked,
+                    modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), 0) },
+                )
                 ScrollToTopButton(
                     visible = showScrollUp && !isAnySelected,
                     onClick = {
@@ -1042,10 +1052,18 @@ private fun MangaScreenLargeImpl(
         floatingActionButton = {
             // Mango: scroll-to-top button above the read button, shown once the title scrolled out of the screen
             val showScrollUp by remember { derivedStateOf { chapterListState.firstVisibleItemIndex > 0 } }
+            val isChapterHeaderGone by remember { derivedStateOf { chapterListState.isChapterHeaderScrolledOff() } }
             Column(
                 horizontalAlignment = if (fabPosition == FabPosition.End.toString()) Alignment.End else Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Mango: filter button, shown while the chapter header (count + filter) is scrolled off the screen
+                FilterFab(
+                    visible = isChapterHeaderGone && !isAnySelected,
+                    active = state.filterActive,
+                    onClick = onFilterButtonClicked,
+                    modifier = Modifier.offset { IntOffset(offsetX.roundToInt(), 0) },
+                )
                 ScrollToTopButton(
                     visible = showScrollUp && !isAnySelected,
                     onClick = {
@@ -1546,6 +1564,51 @@ fun metadataDescription(source: Source): MetadataDescriptionComposable? {
 // SY <--
 
 // Mango -->
+/** True once the chapter header went up behind the top bar. False while it is visible or still below the screen. */
+private fun LazyListState.isChapterHeaderScrolledOff(): Boolean {
+    val items = layoutInfo.visibleItemsInfo
+    val header = items.firstOrNull { it.contentType == MangaScreenItem.CHAPTER_HEADER }
+    // Offset 0 is the bottom edge of the top bar (the list's top content padding)
+    if (header != null) return header.offset + header.size <= 0
+    // Header not composed: it is above only if chapter rows are on the screen
+    return items.any { it.contentType == MangaScreenItem.CHAPTER }
+}
+
+@Composable
+private fun FilterFab(
+    visible: Boolean,
+    active: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(),
+        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut(),
+    ) {
+        val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val colors = MaterialTheme.colorScheme
+        androidx.compose.material3.SmallFloatingActionButton(
+            onClick = onClick,
+            interactionSource = source,
+            shape = tachiyomi.presentation.core.components.rememberPressMorphShape(
+                source,
+                pressedCorner = 6.dp,
+                restCorner = 14.dp,
+            ),
+            // Same highlight meaning as the header: a filter is active
+            containerColor = if (active) colors.primary else colors.secondaryContainer,
+            contentColor = if (active) colors.onPrimary else colors.onSecondaryContainer,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.FilterList,
+                contentDescription = stringResource(MR.strings.action_filter),
+            )
+        }
+    }
+}
+
 @Composable
 private fun ScrollToTopButton(
     visible: Boolean,

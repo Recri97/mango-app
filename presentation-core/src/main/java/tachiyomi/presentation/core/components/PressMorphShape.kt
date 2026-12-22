@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -33,6 +34,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 // Mango -->
 /**
@@ -68,6 +71,34 @@ fun rememberPressProgress(pressed: Boolean): Float {
             if (pulse.value == 0f && !pulse.isRunning) return@LaunchedEffect
             if (pulse.value < 0.9f) pulse.animateTo(1f, ExpandSpring)
             pulse.animateTo(0f, SettleSpring)
+        }
+    }
+    return pulse.value
+}
+
+/**
+ * Same as [rememberPressProgress], but driven by the press events themselves. A quick tap inside a scrollable list
+ * emits press and release at the same time, so a "pressed" state never turns true and nothing would animate.
+ */
+@Composable
+fun rememberTapPressProgress(interactionSource: InteractionSource): Float {
+    val pulse = remember { Animatable(0f) }
+    LaunchedEffect(interactionSource) {
+        var expand: Job? = null
+        var settle: Job? = null
+        interactionSource.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    settle?.cancel()
+                    expand = launch { pulse.animateTo(1f, ExpandSpring) }
+                }
+                is PressInteraction.Release, is PressInteraction.Cancel -> {
+                    settle = launch {
+                        expand?.join()
+                        pulse.animateTo(0f, SettleSpring)
+                    }
+                }
+            }
         }
     }
     return pulse.value
