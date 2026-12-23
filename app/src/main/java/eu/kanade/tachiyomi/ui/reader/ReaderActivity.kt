@@ -1017,6 +1017,7 @@ class ReaderActivity : BaseActivity() {
                 Intent(this, MainActivity::class.java).apply {
                     action = Constants.SHORTCUT_MANGA
                     putExtra(Constants.MANGA_EXTRA, id)
+                    putExtra(MainActivity.INTENT_MANGA_FROM_READER, true) // Mango
                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 },
             )

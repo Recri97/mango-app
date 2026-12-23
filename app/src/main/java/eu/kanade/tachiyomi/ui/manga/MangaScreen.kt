@@ -121,7 +121,7 @@ import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 class MangaScreen(
-    private val mangaId: Long,
+    val mangaId: Long, // Mango: read by MainActivity
     /**
      * If it is opened from Source then it will auto expand the manga description.
      * - `true`: Expand description if it's not favorited

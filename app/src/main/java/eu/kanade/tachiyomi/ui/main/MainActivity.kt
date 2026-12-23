@@ -719,8 +719,20 @@ class MainActivity : BaseActivity() {
             Constants.SHORTCUT_LIBRARY -> HomeScreen.Tab.Library()
             Constants.SHORTCUT_MANGA -> {
                 val idToOpen = intent.extras?.getLong(Constants.MANGA_EXTRA) ?: return false
-                navigator.popUntilRoot()
-                HomeScreen.Tab.Library(idToOpen)
+                // Mango -->
+                if (intent.getBooleanExtra(INTENT_MANGA_FROM_READER, false)) {
+                    // Opened from the reader title: stay on the current stack, so Back returns to where the
+                    // reader was started (history, updates, library) instead of jumping to the library
+                    val top = navigator.lastItem
+                    if (top !is MangaScreen || top.mangaId != idToOpen) {
+                        navigator.push(MangaScreen(idToOpen))
+                    }
+                    null
+                } else {
+                    navigator.popUntilRoot()
+                    HomeScreen.Tab.Library(idToOpen)
+                }
+                // Mango <--
             }
             Constants.SHORTCUT_UPDATES -> HomeScreen.Tab.Updates
             Constants.SHORTCUT_HISTORY -> HomeScreen.Tab.History
@@ -796,6 +808,7 @@ class MainActivity : BaseActivity() {
         const val INTENT_SEARCH = "eu.kanade.tachiyomi.SEARCH"
         const val INTENT_SEARCH_QUERY = "query"
         const val INTENT_SEARCH_FILTER = "filter"
+        const val INTENT_MANGA_FROM_READER = "mango.manga_from_reader" // Mango
     }
 }
 
