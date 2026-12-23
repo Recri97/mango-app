@@ -422,34 +422,13 @@ fun Modifier.topBarGradient(
     drawBehind {
         val a = alpha()
         if (a <= 0.001f) return@drawBehind
-        val h = size.height
-        val w = size.width
         val c = color.copy(alpha = color.alpha * a)
+        // Mango: one smooth fade over the bar and the tail below it
+        val total = size.height + StatusBarScrim.TAIL.toPx() * tailProgress().coerceIn(0f, 1f)
         drawRect(
-            brush = Brush.verticalGradient(
-                colorStops = arrayOf(
-                    0.0f to c,
-                    0.8f to c.copy(alpha = c.alpha * 0.96f),
-                    1.0f to c.copy(alpha = c.alpha * 0.80f),
-                ),
-                startY = 0f,
-                endY = h,
-            ),
-            size = androidx.compose.ui.geometry.Size(w, h),
+            brush = StatusBarScrim.brush(c, size.height, total, StatusBarScrim.FADE_INSIDE.toPx()),
+            size = androidx.compose.ui.geometry.Size(size.width, total),
         )
-        val progress = tailProgress().coerceIn(0f, 1f)
-        if (progress > 0f) {
-            val tail = StatusBarScrim.TAIL.toPx()
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(c.copy(alpha = c.alpha * 0.80f * progress), Color.Transparent),
-                    startY = h,
-                    endY = h + tail,
-                ),
-                topLeft = Offset(0f, h),
-                size = androidx.compose.ui.geometry.Size(w, tail),
-            )
-        }
     }
 
 /** Soft bottom gradient (transparent at the top, solid at the very bottom). */

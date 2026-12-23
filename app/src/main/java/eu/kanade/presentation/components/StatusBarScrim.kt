@@ -15,25 +15,31 @@ import androidx.compose.ui.unit.dp
  */
 object StatusBarScrim {
 
-    /** Mango: only a thin soft edge below the bar, so the gradient ends right under the title bar or chips. */
-    val TAIL = 8.dp
+    /** Mango: how far the fade reaches below the bar, so it ends just under the title bar or chips. */
+    val TAIL = 20.dp
+
+    /** Mango: how far above the bottom of the bar the fade already starts. */
+    val FADE_INSIDE = 40.dp
+
+    private const val FADE_STEPS = 10
+    private const val HOLD_ALPHA = 0.94f
 
     /**
-     * Mango: stops from LibraryM3E.kt. [barHeight] is the part that is covered strongly (status bar,
-     * title and chips), [total] is the bar plus the soft tail below it.
+     * Mango: strong over the bar, then an eased (smoothstep) fade without any visible edge. The fade starts
+     * [fadeInside] pixels above [barHeight] and reaches full transparency at [total].
      */
-    fun brush(color: Color, barHeight: Float, total: Float): Brush {
-        val bar = if (total <= 0f) 1f else (barHeight / total).coerceIn(0f, 1f)
-        return Brush.verticalGradient(
-            colorStops = arrayOf(
-                0.00f to color,
-                (bar * 0.80f) to color.copy(alpha = color.alpha * 0.96f),
-                bar to color.copy(alpha = color.alpha * 0.80f),
-                1.00f to Color.Transparent,
-            ),
-            startY = 0f,
-            endY = total,
-        )
+    fun brush(color: Color, barHeight: Float, total: Float, fadeInside: Float): Brush {
+        val start = if (total <= 0f) 0f else ((barHeight - fadeInside) / total).coerceIn(0f, 1f)
+        val stops = Array(FADE_STEPS + 2) { i ->
+            if (i == 0) {
+                0f to color
+            } else {
+                val t = (i - 1) / FADE_STEPS.toFloat()
+                val eased = t * t * (3f - 2f * t)
+                (start + (1f - start) * t) to color.copy(alpha = color.alpha * HOLD_ALPHA * (1f - eased))
+            }
+        }
+        return Brush.verticalGradient(colorStops = stops, startY = 0f, endY = total)
     }
 }
 
@@ -42,7 +48,7 @@ fun Modifier.statusBarScrim(color: Color, soft: Boolean = false): Modifier = dra
     val brush = if (soft) {
         Brush.verticalGradient(listOf(color, Color.Transparent), startY = 0f, endY = size.height)
     } else {
-        StatusBarScrim.brush(color, size.height, size.height)
+        StatusBarScrim.brush(color, size.height, size.height, StatusBarScrim.FADE_INSIDE.toPx())
     }
     drawRect(brush = brush)
 }
@@ -65,7 +71,7 @@ fun Modifier.topBarScrim(
     drawBehind {
         val total = size.height + StatusBarScrim.TAIL.toPx()
         drawRect(
-            brush = StatusBarScrim.brush(color, size.height, total),
+            brush = StatusBarScrim.brush(color, size.height, total, StatusBarScrim.FADE_INSIDE.toPx()),
             size = Size(size.width, total),
         )
     }

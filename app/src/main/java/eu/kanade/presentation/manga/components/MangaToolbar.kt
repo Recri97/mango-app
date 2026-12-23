@@ -33,9 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -225,29 +223,12 @@ fun MangaToolbar(
             .drawBehind {
                 val alpha = backgroundAlphaProvider()
                 if (alpha <= 0.001f) return@drawBehind
-                val h = size.height
                 val c = fadeColor.copy(alpha = fadeColor.alpha * alpha)
+                val scrim = eu.kanade.presentation.components.StatusBarScrim
+                val total = size.height + scrim.TAIL.toPx()
                 drawRect(
-                    brush = Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0.0f to c,
-                            0.8f to c.copy(alpha = c.alpha * 0.96f),
-                            1.0f to c.copy(alpha = c.alpha * 0.80f),
-                        ),
-                        startY = 0f,
-                        endY = h,
-                    ),
-                    size = Size(size.width, h),
-                )
-                val tail = eu.kanade.presentation.components.StatusBarScrim.TAIL.toPx()
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(c.copy(alpha = c.alpha * 0.80f), Color.Transparent),
-                        startY = h,
-                        endY = h + tail,
-                    ),
-                    topLeft = Offset(0f, h),
-                    size = Size(size.width, tail),
+                    brush = scrim.brush(c, size.height, total, scrim.FADE_INSIDE.toPx()),
+                    size = Size(size.width, total),
                 )
             }
             .statusBarsPadding()
