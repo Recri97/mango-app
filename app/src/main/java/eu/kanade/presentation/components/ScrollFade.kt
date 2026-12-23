@@ -12,17 +12,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 
 // Mango -->
 /**
  * How far the soft tail under a top bar scrim is visible, 0..1.
  * At the start position (nothing scrolled under the bar) it is 0, so the first items are not covered
- * by a gradient; it reaches 1 after the content scrolled [StatusBarScrim.TAIL] under the bar.
+ * by a gradient; it reaches 1 after the content scrolled [ScrollFadeDistance] under the bar.
  */
+private val ScrollFadeDistance = 56.dp
+
 @Composable
 fun rememberScrollFadeDistance(): Float {
     val density = LocalDensity.current
-    return with(density) { StatusBarScrim.TAIL.toPx() }
+    return with(density) { ScrollFadeDistance.toPx() }
 }
 
 /** Tail progress from a [TopAppBarScrollBehavior]. Without a behavior there is no scroll info: tail stays on. */

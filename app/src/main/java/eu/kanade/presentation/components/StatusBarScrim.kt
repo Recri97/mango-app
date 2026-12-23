@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.dp
  */
 object StatusBarScrim {
 
-    /** Mango: soft tail below the bar, from LibraryM3E.kt (LibraryHeader fade = 56dp). */
-    val TAIL = 56.dp
+    /** Mango: only a thin soft edge below the bar, so the gradient ends right under the title bar or chips. */
+    val TAIL = 8.dp
 
     /**
      * Mango: stops from LibraryM3E.kt. [barHeight] is the part that is covered strongly (status bar,
@@ -50,10 +50,10 @@ fun Modifier.statusBarScrim(color: Color, soft: Boolean = false): Modifier = dra
 /**
  * Scrim for a whole top bar. Draws behind the content.
  *
- * Without [solidHeight]: the old gradient (strong over this element, then a 56dp soft tail).
+ * Without [solidHeight]: the old gradient (strong over this element, then a short soft tail).
  *
  * With [solidHeight] (Mango): same look as the Settings top bar ([topBarGradient]: strong over the whole element, then a
- * 56dp tail), the tail scaled by [tailProgress] (0..1) so at the start position, before scrolling, nothing covers the
+ * short tail), the tail scaled by [tailProgress] (0..1) so at the start position, before scrolling, nothing covers the
  * first row of covers. [solidHeight] itself is no longer used for drawing.
  */
 @Suppress("UNUSED_PARAMETER")
@@ -71,6 +71,6 @@ fun Modifier.topBarScrim(
     }
 } else {
     // Mango: the same gradient as every other top bar (Settings): see topBarGradient. [solidHeight] only says that the
-    // element has a toolbar and chips, the gradient runs over the whole height and then fades out in a 56dp tail.
+    // element has a toolbar and chips, the gradient runs over the whole height and then fades out in a short tail.
     topBarGradient(color, tailProgress = tailProgress)
 }

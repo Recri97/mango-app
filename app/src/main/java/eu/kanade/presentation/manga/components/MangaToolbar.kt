@@ -220,7 +220,7 @@ fun MangaToolbar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Mango: same gradient as the Settings top bar (strong over the status bar + toolbar, then a 56dp tail),
+            // Mango: same gradient as the Settings top bar (strong over the status bar + toolbar, then a short tail),
             // shown once the page is scrolled.
             .drawBehind {
                 val alpha = backgroundAlphaProvider()
