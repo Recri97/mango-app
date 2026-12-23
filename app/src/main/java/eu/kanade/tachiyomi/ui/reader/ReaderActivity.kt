@@ -1349,14 +1349,15 @@ class ReaderActivity : BaseActivity() {
                                 ),
                             )
                         }
-                        // Mango: blue light filter, [blueLight] percent of the blue channel is removed (DropSauce: 8)
+                        // Mango: blue light filter. At 100 percent the pages are multiplied by RGB(255, 223, 152)
                         if (blueLight > 0) {
+                            val strength = blueLight / 100f
                             postConcat(
                                 ColorMatrix(
                                     floatArrayOf(
                                         1f, 0f, 0f, 0f, 0f,
-                                        0f, 1f, 0f, 0f, 0f,
-                                        0f, 0f, 1f - blueLight / 100f, 0f, 0f,
+                                        0f, 1f - strength * (255 - 223) / 255f, 0f, 0f, 0f,
+                                        0f, 0f, 1f - strength * (255 - 152) / 255f, 0f, 0f,
                                         0f, 0f, 0f, 1f, 0f,
                                     ),
                                 ),
@@ -1397,6 +1398,9 @@ class ReaderActivity : BaseActivity() {
             readerPreferences.customBrightness.changes()
                 .onEach(::setCustomBrightness)
                 .launchIn(lifecycleScope)
+
+            // Mango: both filters could be on from an older version; the blue light filter wins
+            if (readerPreferences.blueLightFilter.get()) readerPreferences.colorFilter.set(false)
 
             combine(
                 readerPreferences.grayscale.changes(),

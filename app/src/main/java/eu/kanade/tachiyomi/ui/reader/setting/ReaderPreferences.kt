@@ -164,8 +164,8 @@ class ReaderPreferences(
     // Mango: like DropSauce's "blue filter": less blue in the pages (warmer, easier on the eyes at night)
     val blueLightFilter: Preference<Boolean> = preferenceStore.getBoolean("pref_blue_light_filter", false)
 
-    /** Mango: how much blue is removed, in percent (0..100). DropSauce uses 8. */
-    val blueLightFilterValue: Preference<Int> = preferenceStore.getInt("pref_blue_light_filter_value", 8)
+    /** Mango: strength of the warm tint in percent (0..100). 100 = red 255, green 223, blue 152 multiplied. */
+    val blueLightFilterValue: Preference<Int> = preferenceStore.getInt("pref_blue_light_filter_strength", 100)
 
     // endregion
 

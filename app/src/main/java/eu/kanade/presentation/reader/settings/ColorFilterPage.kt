@@ -53,10 +53,54 @@ internal fun ColorFilterPage(screenModel: ReaderSettingsScreenModel) {
         )
     }
 
+    // Mango: like DropSauce's blue filter
+    val blueLightFilter by screenModel.preferences.blueLightFilter.collectAsState()
+    CheckboxItem(
+        label = stringResource(KMR.strings.pref_blue_light_filter),
+        checked = blueLightFilter,
+        onClick = {
+            // Mango: not together with the custom color filter
+            if (!blueLightFilter) screenModel.preferences.colorFilter.set(false)
+            screenModel.preferences.blueLightFilter.set(!blueLightFilter)
+        },
+    )
+    if (blueLightFilter) {
+        // Mango: strength of the tint in percent, 100 by default
+        val blueLightValue by screenModel.preferences.blueLightFilterValue.collectAsState()
+        SliderItem(
+            value = blueLightValue,
+            valueRange = 0..100,
+            steps = 0,
+            label = stringResource(KMR.strings.pref_blue_light_filter_intensity),
+            onChange = { screenModel.preferences.blueLightFilterValue.set(it) },
+            valueString = "$blueLightValue%",
+            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+        // Mango: back to the default intensity
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            MorphFilledTonalButton(
+                onClick = { screenModel.preferences.blueLightFilterValue.delete() },
+                enabled = blueLightValue != screenModel.preferences.blueLightFilterValue.defaultValue(),
+            ) {
+                Text(stringResource(MR.strings.action_reset))
+            }
+        }
+    }
+
     val colorFilter by screenModel.preferences.colorFilter.collectAsState()
     CheckboxItem(
         label = stringResource(MR.strings.pref_custom_color_filter),
-        pref = screenModel.preferences.colorFilter,
+        checked = colorFilter,
+        onClick = {
+            // Mango: not together with the blue light filter
+            if (!colorFilter) screenModel.preferences.blueLightFilter.set(false)
+            screenModel.preferences.colorFilter.set(!colorFilter)
+        },
     )
     if (colorFilter) {
         val colorFilterValue by screenModel.preferences.colorFilterValue.collectAsState()
@@ -129,39 +173,6 @@ internal fun ColorFilterPage(screenModel: ReaderSettingsScreenModel) {
         label = stringResource(MR.strings.pref_inverted_colors),
         pref = screenModel.preferences.invertedColors,
     )
-    // Mango: like DropSauce's blue filter
-    val blueLightFilter by screenModel.preferences.blueLightFilter.collectAsState()
-    CheckboxItem(
-        label = stringResource(KMR.strings.pref_blue_light_filter),
-        pref = screenModel.preferences.blueLightFilter,
-    )
-    if (blueLightFilter) {
-        // Mango: intensity in percent, 8 by default (the value DropSauce uses)
-        val blueLightValue by screenModel.preferences.blueLightFilterValue.collectAsState()
-        SliderItem(
-            value = blueLightValue,
-            valueRange = 0..100,
-            steps = 0,
-            label = stringResource(KMR.strings.pref_blue_light_filter_intensity),
-            onChange = { screenModel.preferences.blueLightFilterValue.set(it) },
-            valueString = "$blueLightValue%",
-            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        )
-        // Mango: back to the default intensity
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            MorphFilledTonalButton(
-                onClick = { screenModel.preferences.blueLightFilterValue.delete() },
-                enabled = blueLightValue != screenModel.preferences.blueLightFilterValue.defaultValue(),
-            ) {
-                Text(stringResource(MR.strings.action_reset))
-            }
-        }
-    }
 }
 
 private fun getColorValue(currentColor: Int, color: Int, mask: Long, bitShift: Int): Int {
