@@ -212,6 +212,9 @@ class AndroidViewColorScheme(
         editText: TextInputEditText,
     ) {
         editText.setTextColor(onSurfaceVariant)
+        // Mango --> hint color must follow the Compose theme too
+        editText.setHintTextColor(onSurfaceVariant)
+        // Mango <--
         editText.highlightColor = inversePrimary
         editText.backgroundTintList = editTextBackgroundTintList
 
@@ -257,6 +260,9 @@ class AndroidViewColorScheme(
 
         inputLayout.setBoxStrokeColorStateList(boxStrokeColorStateList)
         inputLayout.hintTextColor = hintTextColorStateList
+        // Mango --> color of the hint while it sits inside an empty, unfocused field
+        inputLayout.defaultHintTextColor = ColorStateList.valueOf(if (isError) error else onSurfaceVariant)
+        // Mango <--
         inputLayout.setEndIconTintList(endIconTintList)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             inputLayout.cursorColor = cursorColorStateList

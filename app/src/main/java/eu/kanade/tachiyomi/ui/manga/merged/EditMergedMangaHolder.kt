@@ -56,6 +56,10 @@ class EditMergedMangaHolder(view: View, val adapter: EditMergedMangaAdapter) : F
 
         // KMK -->
         binding.holder.setCardBackgroundColor(adapter.colorScheme.surfaceElevation)
+        // Mango --> the XML theme text color can be dark on the dark Compose dialog
+        binding.title.setTextColor(adapter.colorScheme.onSurface)
+        binding.subtitle.setTextColor(adapter.colorScheme.onSurfaceVariant)
+        // Mango <--
         binding.remove.imageTintList = adapter.colorScheme.imageButtonTintList
         // KMK <--
     }
