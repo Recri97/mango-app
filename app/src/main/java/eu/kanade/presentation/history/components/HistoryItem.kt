@@ -161,7 +161,7 @@ fun HistoryItem(
                 // KMK -->
                 color = LocalContentColor.current.copy(alpha = textAlpha),
                 // KMK <--
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight(550), // Mango
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,

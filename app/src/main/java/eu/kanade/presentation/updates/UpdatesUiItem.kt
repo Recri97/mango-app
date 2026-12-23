@@ -379,7 +379,7 @@ private fun UpdatesUiItem(
                         text = update.mangaTitle,
                         maxLines = 2, // Mango
                         style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, // Mango: like History
+                        fontWeight = androidx.compose.ui.text.font.FontWeight(550), // Mango: like History
                         color = LocalContentColor.current.copy(alpha = textAlpha),
                         overflow = TextOverflow.Ellipsis,
                     )
