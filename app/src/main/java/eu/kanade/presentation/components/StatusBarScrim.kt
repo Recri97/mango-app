@@ -19,10 +19,12 @@ object StatusBarScrim {
     val TAIL = 20.dp
 
     /** Mango: how far above the bottom of the bar the fade already starts. */
-    val FADE_INSIDE = 40.dp
+    val FADE_INSIDE = 12.dp
 
     private const val FADE_STEPS = 10
-    private const val HOLD_ALPHA = 0.94f
+    // Mango: opacity at the very top (status bar) and where the fade starts
+    private const val TOP_ALPHA = 0.92f
+    private const val HOLD_ALPHA = 0.88f
 
     /**
      * Mango: strong over the bar, then an eased (smoothstep) fade without any visible edge. The fade starts
@@ -32,7 +34,7 @@ object StatusBarScrim {
         val start = if (total <= 0f) 0f else ((barHeight - fadeInside) / total).coerceIn(0f, 1f)
         val stops = Array(FADE_STEPS + 2) { i ->
             if (i == 0) {
-                0f to color
+                0f to color.copy(alpha = color.alpha * TOP_ALPHA)
             } else {
                 val t = (i - 1) / FADE_STEPS.toFloat()
                 val eased = t * t * (3f - 2f * t)
