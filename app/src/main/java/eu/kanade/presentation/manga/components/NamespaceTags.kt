@@ -24,9 +24,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -157,15 +154,6 @@ fun NamespaceTags(
     }
 }
 
-// Mango --> DropSauce's tag colour: 16% of the accent over a neutral grey, so the chips look the same muted way on
-// every theme, also on themes whose cards are strongly tinted
-@Composable
-private fun tagChipColor(): Color {
-    val base = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color(0xFF2B2A2F) else Color(0xFFECEAF0)
-    return MaterialTheme.colorScheme.primary.copy(alpha = 0.16f).compositeOver(base)
-}
-// Mango <--
-
 @Composable
 fun TagsChip(
     text: String,
@@ -187,7 +175,7 @@ fun TagsChip(
         val pressed = interactionSource.collectIsPressedAsState().value || active
         val corner = animateDpAsState(if (pressed) 18.dp else 14.dp, label = "tagCorner").value
         val chipContainer = animateColorAsState(
-            if (pressed) MaterialTheme.colorScheme.primary else tagChipColor(),
+            if (pressed) MaterialTheme.colorScheme.primary else eu.kanade.presentation.components.detailChipColor(),
             label = "tagContainer",
         ).value
         val chipLabel = animateColorAsState(
@@ -262,7 +250,7 @@ fun TagsChip(
                 },
                 border = border,
                 colors = SuggestionChipDefaults.suggestionChipColors(
-                    containerColor = tagChipColor(),
+                    containerColor = eu.kanade.presentation.components.detailChipColor(),
                     labelColor = MaterialTheme.colorScheme.primary,
                 ),
             )
