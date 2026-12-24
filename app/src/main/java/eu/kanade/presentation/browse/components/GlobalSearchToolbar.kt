@@ -1,21 +1,24 @@
 package eu.kanade.presentation.browse.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.FloatingTabBar
 import eu.kanade.presentation.components.FloatingTabItem
+import eu.kanade.presentation.components.LocalToolbarGradient
 import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.rememberScrollFade
+import eu.kanade.presentation.components.toolbarFadeColor
+import eu.kanade.presentation.components.topBarGradient
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import kotlinx.collections.immutable.persistentListOf
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -42,25 +45,30 @@ fun GlobalSearchToolbar(
     hasPinnedSources: Boolean,
     // KMK <--
 ) {
-    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+    // Mango --> one gradient over the search bar and the chips, the results scroll under it
+    val tailProgress = rememberScrollFade(scrollBehavior)
+    Column(modifier = Modifier.topBarGradient(toolbarFadeColor(), tailProgress = tailProgress)) {
         Box {
-            SearchToolbar(
-                searchQuery = searchQuery,
-                onChangeSearchQuery = onChangeSearchQuery,
-                onSearch = onSearch,
-                onClickCloseSearch = navigateUp,
-                navigateUp = navigateUp,
-                scrollBehavior = scrollBehavior,
-                // KMK -->
-                actions = {
-                    AppBarActions(
-                        actions = persistentListOf(
-                            bulkSelectionButton(isRunning, toggleSelectionMode),
-                        ),
-                    )
-                },
-                // KMK <--
-            )
+            CompositionLocalProvider(LocalToolbarGradient provides false) {
+                // Mango <--
+                SearchToolbar(
+                    searchQuery = searchQuery,
+                    onChangeSearchQuery = onChangeSearchQuery,
+                    onSearch = onSearch,
+                    onClickCloseSearch = navigateUp,
+                    navigateUp = navigateUp,
+                    scrollBehavior = scrollBehavior,
+                    // KMK -->
+                    actions = {
+                        AppBarActions(
+                            actions = persistentListOf(
+                                bulkSelectionButton(isRunning, toggleSelectionMode),
+                            ),
+                        )
+                    },
+                    // KMK <--
+                )
+            }
             if (progress in 1..<total) {
                 LinearProgressIndicator(
                     progress = { progress / total.toFloat() },
