@@ -158,23 +158,22 @@ class MigrateMangaUseCase(
                     ?.let { insertTrack.awaitAll(it) }
             }
 
-            // Mango: downloaded chapters follow the entry (moved when migrating, copied when copying)
-            var canDeleteOldDownloads = true
-            if (MigrationFlag.CHAPTER in flags && currentSource != null) {
-                canDeleteOldDownloads = downloadManager.migrateDownloads(
-                    oldManga = current,
-                    oldSource = currentSource,
-                    oldChapters = getChaptersByMangaId.await(current.id),
-                    newManga = target,
-                    newSource = targetSource,
-                    newChapters = getChaptersByMangaId.await(target.id),
-                    removeOld = replace,
-                )
-            }
-
-            // Delete downloaded
-            if (MigrationFlag.REMOVE_DOWNLOAD in flags && currentSource != null && canDeleteOldDownloads) {
-                downloadManager.deleteManga(current, currentSource)
+            // Mango: "delete downloads" on = the old downloads are deleted. Off = the downloaded chapters follow the
+            // entry (moved when migrating, copied when copying), with or without the chapters flag.
+            if (currentSource != null) {
+                if (MigrationFlag.REMOVE_DOWNLOAD in flags) {
+                    downloadManager.deleteManga(current, currentSource)
+                } else {
+                    downloadManager.migrateDownloads(
+                        oldManga = current,
+                        oldSource = currentSource,
+                        oldChapters = getChaptersByMangaId.await(current.id),
+                        newManga = target,
+                        newSource = targetSource,
+                        newChapters = getChaptersByMangaId.await(target.id),
+                        removeOld = replace,
+                    )
+                }
             }
 
             // Update custom cover (recheck if custom cover exists)
