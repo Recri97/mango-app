@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.ChipBorder
 import eu.kanade.presentation.components.SuggestionChip
 import eu.kanade.presentation.components.SuggestionChipDefaults
@@ -191,11 +192,11 @@ fun TagsChip(
             label = "tagContainer",
         ).value
         val chipLabel = animateColorAsState(
-            if (pressed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+            if (pressed) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
             label = "tagLabel",
         ).value
         val chipShape = RoundedCornerShape(corner)
-        val chipModifier = modifier.height(36.dp)
+        val chipModifier = modifier.height(38.dp) // Mango: a bit larger, like DropSauce
         if (onClick != null) {
             // KMK -->
             if (borderM3 != null || pureDarkMode) {
@@ -208,7 +209,8 @@ fun TagsChip(
                     label = {
                         Text(
                             text = text,
-                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(horizontal = 4.dp), // Mango
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), // Mango
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -233,7 +235,8 @@ fun TagsChip(
                     label = {
                         Text(
                             text = text,
-                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(horizontal = 4.dp), // Mango
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), // Mango
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -252,7 +255,8 @@ fun TagsChip(
                 label = {
                     Text(
                         text = text,
-                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 4.dp), // Mango
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), // Mango
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -260,7 +264,7 @@ fun TagsChip(
                 border = border,
                 colors = SuggestionChipDefaults.suggestionChipColors(
                     containerColor = eu.kanade.presentation.components.detailChipColor(),
-                    labelColor = MaterialTheme.colorScheme.onSurface,
+                    labelColor = MaterialTheme.colorScheme.primary,
                 ),
             )
         }
