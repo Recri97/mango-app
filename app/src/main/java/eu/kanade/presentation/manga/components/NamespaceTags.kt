@@ -117,6 +117,7 @@ fun NamespaceTags(
                         modifier = Modifier.padding(top = 4.dp),
                         text = namespace,
                         onClick = null,
+                        border = null, // Mango: like the normal genre chips
                         // KMK -->
                         pureDarkMode = pureDarkMode,
                         // KMK <--
@@ -124,7 +125,7 @@ fun NamespaceTags(
                 }
                 FlowRow(
                     modifier = Modifier.padding(start = 8.dp, end = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), // Mango: like the normal genre chips
                 ) {
                     tags.forEach { (_, text, search, border) ->
                         val borderDp = border?.dp
@@ -133,18 +134,9 @@ fun NamespaceTags(
                             text = text,
                             active = activeTag != null && activeTag == search,
                             onClick = { onClick(search) },
-                            border = borderDp?.let {
-                                SuggestionChipDefaults.suggestionChipBorder(
-                                    borderWidth = it,
-                                    // KMK -->
-                                    borderColor = MaterialTheme.colorScheme.primary,
-                                    // KMK <--
-                                )
-                            } ?: SuggestionChipDefaults.suggestionChipBorder(
-                                // KMK -->
-                                borderColor = MaterialTheme.colorScheme.primary,
-                                // KMK <--
-                            ),
+                            // Mango: no border, like the normal genre chips. Only E-Hentai keeps it, its width shows
+                            // how strong the tag is
+                            border = null,
                             borderM3 = borderDp?.let {
                                 SuggestionChipDefaultsM3.suggestionChipBorder(
                                     enabled = true,
@@ -153,12 +145,7 @@ fun NamespaceTags(
                                     borderColor = MaterialTheme.colorScheme.primary,
                                     // KMK <--
                                 )
-                            } ?: SuggestionChipDefaultsM3.suggestionChipBorder(
-                                enabled = true,
-                                // KMK -->
-                                borderColor = MaterialTheme.colorScheme.primary,
-                                // KMK <--
-                            ),
+                            },
                         )
                     }
                 }
@@ -196,7 +183,7 @@ fun TagsChip(
             label = "tagLabel",
         ).value
         val chipShape = RoundedCornerShape(corner)
-        val chipModifier = modifier.height(38.dp) // Mango: a bit larger, like DropSauce
+        val chipModifier = modifier.height(36.dp) // Mango: a bit larger, like DropSauce
         if (onClick != null) {
             // KMK -->
             if (borderM3 != null || pureDarkMode) {
@@ -209,8 +196,8 @@ fun TagsChip(
                     label = {
                         Text(
                             text = text,
-                            modifier = Modifier.padding(horizontal = 4.dp), // Mango
-                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), // Mango
+                            modifier = Modifier.padding(horizontal = 3.dp), // Mango
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), // Mango
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -235,8 +222,8 @@ fun TagsChip(
                     label = {
                         Text(
                             text = text,
-                            modifier = Modifier.padding(horizontal = 4.dp), // Mango
-                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), // Mango
+                            modifier = Modifier.padding(horizontal = 3.dp), // Mango
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), // Mango
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -255,8 +242,8 @@ fun TagsChip(
                 label = {
                     Text(
                         text = text,
-                        modifier = Modifier.padding(horizontal = 4.dp), // Mango
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), // Mango
+                        modifier = Modifier.padding(horizontal = 3.dp), // Mango
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp), // Mango
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
