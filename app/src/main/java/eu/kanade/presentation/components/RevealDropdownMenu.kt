@@ -395,9 +395,9 @@ private fun RevealMenuLayer(
 
 val ToolbarButtonSize = 44.dp
 private val ToolbarIconSize = 22.dp
-val ToolbarStartShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 6.dp, bottomEnd = 6.dp)
-val ToolbarMiddleShape = RoundedCornerShape(6.dp)
-val ToolbarEndShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 22.dp, bottomEnd = 22.dp)
+val ToolbarStartShape = RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 8.dp, bottomEnd = 8.dp)
+val ToolbarMiddleShape = RoundedCornerShape(8.dp)
+val ToolbarEndShape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp)
 
 private const val GradientSteps = 6
 
@@ -690,20 +690,6 @@ fun TopBarsScrim(
 @Composable
 fun toolbarFadeColor(): Color = MaterialTheme.colorScheme.background
 
-/** Mango: [base] with [inset] px cut off on the left and on the right. */
-private class InsetShape(private val base: RoundedCornerShape, private val inset: Float) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val inner = Size(size.width - inset * 2f, size.height)
-        return when (val outline = base.createOutline(inner, layoutDirection, density)) {
-            is Outline.Rounded -> {
-                val r = outline.roundRect
-                Outline.Rounded(r.copy(left = r.left + inset, right = r.right + inset))
-            }
-            else -> Outline.Rectangle(Rect(inset, 0f, size.width - inset, size.height))
-        }
-    }
-}
-
 /**
  * Lays its children out as DropSauce-style segmented buttons: every child gets its own rounded
  * background (big radius on the outer corners, small between neighbours) and clips its ripple to it.
@@ -722,7 +708,7 @@ fun ToolbarActionGroup(
         content = { CompositionLocalProvider(LocalContentColor provides toolbarButtonContentColor(), content = content) },
         modifier = modifier.drawBehind {
             val outer = 22.dp.toPx()
-            val inner = 6.dp.toPx()
+            val inner = 8.dp.toPx()
             val last = rects.lastIndex
             rects.forEachIndexed { i, r ->
                 val startR = if (i == 0 && !joinStart) outer else inner
@@ -750,13 +736,7 @@ fun ToolbarActionGroup(
         val gap = 2.dp.roundToPx()
         // Zero-size children (e.g. a dropdown menu host) must not count as segments.
         val shown = placeables.filter { it.width > 0 }
-        // Mango: with 3 or more segments the middle ones get a narrower background (icons keep their size)
-        val trim = 4.dp.roundToPx()
-        val narrowMiddle = shown.size + (if (joinStart) 1 else 0) >= 3
-        fun trimOf(idx: Int) =
-            if (narrowMiddle && (idx > 0 || joinStart) && idx < shown.lastIndex) trim else 0
-        val width = shown.indices.sumOf { shown[it].width - trimOf(it) * 2 } +
-            gap * (shown.size - 1).coerceAtLeast(0)
+        val width = shown.sumOf { it.width } + gap * (shown.size - 1).coerceAtLeast(0)
         val height = placeables.maxOfOrNull { it.height } ?: 0
         layout(width, height) {
             rects.clear()
@@ -769,23 +749,21 @@ fun ToolbarActionGroup(
                     p.place(x, y)
                     return@forEach
                 }
-                val startR = if (idx == 0 && !joinStart) 22.dp else 6.dp
-                val endR = if (idx == last) 22.dp else 6.dp
+                val startR = if (idx == 0 && !joinStart) 22.dp else 8.dp
+                val endR = if (idx == last) 22.dp else 8.dp
                 val shape = RoundedCornerShape(
                     topStart = startR,
                     bottomStart = startR,
                     topEnd = endR,
                     bottomEnd = endR,
                 )
-                val cut = trimOf(idx)
-                val segmentWidth = p.width - cut * 2
-                p.placeWithLayer(x - cut, y) {
+                p.placeWithLayer(x, y) {
                     clip = true
-                    this.shape = if (cut > 0) InsetShape(shape, cut.toFloat()) else shape
+                    this.shape = shape
                 }
-                rects.add(Rect(x.toFloat(), y.toFloat(), (x + segmentWidth).toFloat(), (y + p.height).toFloat()))
+                rects.add(Rect(x.toFloat(), y.toFloat(), (x + p.width).toFloat(), (y + p.height).toFloat()))
                 idx++
-                x += segmentWidth + gap
+                x += p.width + gap
             }
         }
     }

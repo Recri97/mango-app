@@ -1018,7 +1018,7 @@
     <string name="migrationConfigScreen.continueButtonText">Continue</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">Data to migrate</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Delete downloads of current entry after migration</string>
-    <string name="migrationConfigScreen.removeDownloadsSubtitle">If turned off, downloaded chapters are migrated automatically</string>
+    <string name="migrationConfigScreen.removeDownloadsSubtitle">If off, downloaded chapters are migrated automatically</string>
     <string name="migrationConfigScreen.additionalSearchQueryLabel">Additional keywords (optional)</string>
     <string name="migrationConfigScreen.additionalSearchQuerySupportingText">Helps narrow down search results by adding additional keywords</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Hide entries without a match</string>

@@ -196,7 +196,7 @@ fun TagsChip(
                     label = {
                         Text(
                             text = text,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), // Mango
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp), // Mango
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -221,7 +221,7 @@ fun TagsChip(
                     label = {
                         Text(
                             text = text,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), // Mango
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp), // Mango
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -240,7 +240,7 @@ fun TagsChip(
                 label = {
                     Text(
                         text = text,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), // Mango
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp), // Mango
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
