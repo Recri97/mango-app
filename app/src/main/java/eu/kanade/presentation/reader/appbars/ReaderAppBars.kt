@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -239,7 +240,7 @@ fun ReaderAppBars(
                 modifier = Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(top = 0.dp, bottom = 8.dp),
+                    .padding(top = 0.dp, bottom = 18.dp), // Mango: same Y as the floating nav bar
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // SY -->
@@ -266,6 +267,7 @@ fun ReaderAppBars(
                 ReaderBottomBar(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
+                        .height(56.dp) // Mango: same height as the floating nav bar
                         .background(
                             MaterialTheme.colorScheme.surfaceContainer,
                             androidx.compose.foundation.shape.RoundedCornerShape(50),
