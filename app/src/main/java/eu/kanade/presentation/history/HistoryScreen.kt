@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.LocalRecentsTitle
+import eu.kanade.presentation.components.LocalRecentsToolbarModifier
 import eu.kanade.presentation.components.RecentsFloatingTabs
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
@@ -58,6 +59,7 @@ fun HistoryScreen(
     hasActiveFilters: Boolean,
     usePanoramaCover: Boolean,
     // KMK <--
+    onCalendarClicked: () -> Unit, // Mango
 ) {
     // KMK -->
     BackHandler(enabled = state.selectionMode, onBack = toggleSelectionMode)
@@ -76,6 +78,7 @@ fun HistoryScreen(
                 )
                 // KMK <--
                 else -> SearchToolbar(
+                    modifier = LocalRecentsToolbarModifier.current, // Mango
                     titleContent = {
                         // Mango: the merged Recents tab shows its switch here
                         val recentsTitle = LocalRecentsTitle.current
@@ -94,6 +97,13 @@ fun HistoryScreen(
                                     onClick = onFilterClicked,
                                 ),
                                 // KMK <--
+                                // Mango -->
+                                AppBar.Action(
+                                    title = stringResource(MR.strings.action_view_upcoming),
+                                    icon = MaterialSymbols.Rounded.CalendarMonth,
+                                    onClick = onCalendarClicked,
+                                ),
+                                // Mango <--
                                 AppBar.Action(
                                     title = stringResource(MR.strings.pref_clear_history),
                                     // KMK -->
@@ -266,6 +276,7 @@ private fun HistorySelectionToolbar(
     onClickClearHistory: () -> Unit,
 ) {
     AppBar(
+        modifier = LocalRecentsToolbarModifier.current, // Mango
         titleContent = { AppBarTitle("$selectedCount") }, // Mango: bold like other titles
         actions = {
             AppBarActions(
@@ -319,6 +330,7 @@ internal fun HistoryScreenPreviews(
             hasActiveFilters = true,
             usePanoramaCover = true,
             // KMK <--
+            onCalendarClicked = {},
         )
     }
 }

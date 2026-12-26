@@ -118,6 +118,10 @@ data object UpdatesTab : Tab {
             usePanoramaCover = usePanoramaCover,
             collapseToggle = screenModel::toggleExpandedState,
             // KMK <--
+            // Mango -->
+            onSearchQueryChange = screenModel::updateSearchQuery,
+            onToggleSelectionMode = screenModel::startSelectionMode,
+            // Mango <--
         )
 
         val onDismissDialog = { screenModel.setDialog(null) }

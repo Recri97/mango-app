@@ -32,6 +32,9 @@ class RecentsHost(
 
 val LocalRecents = compositionLocalOf<RecentsHost?> { null }
 
+/** Mango: keeps the Updates/History toolbar still while the Recents pager is swiped. */
+val LocalRecentsToolbarModifier = compositionLocalOf<Modifier> { Modifier }
+
 /** Title shown by the Updates/History app bars while they live inside the Recents tab. */
 val LocalRecentsTitle = compositionLocalOf<(@Composable () -> Unit)?> { null }
 

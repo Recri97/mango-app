@@ -38,6 +38,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import mihon.feature.migration.dialog.MigrateMangaDialog
+import mihon.feature.upcoming.UpcomingScreen
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.chapter.model.Chapter
@@ -111,6 +112,7 @@ data object HistoryTab : Tab {
             hasActiveFilters = state.hasActiveFilters,
             usePanoramaCover = usePanoramaCover,
             // KMK <--
+            onCalendarClicked = { navigator.push(UpcomingScreen()) }, // Mango
         )
 
         val onDismissRequest = { screenModel.setDialog(null) }

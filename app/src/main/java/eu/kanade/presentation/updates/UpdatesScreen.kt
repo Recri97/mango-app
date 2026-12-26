@@ -18,6 +18,11 @@ import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.LocalRecentsTitle
+import eu.kanade.presentation.components.LocalRecentsToolbarModifier
+import eu.kanade.presentation.components.AppBarTitle
+import eu.kanade.presentation.components.SearchToolbar
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
 import eu.kanade.presentation.components.RecentsFloatingTabs
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.toolbarButtonContentColor
@@ -72,6 +77,10 @@ fun UpdateScreen(
     usePanoramaCover: Boolean,
     collapseToggle: (key: String) -> Unit,
     // KMK <--
+    // Mango -->
+    onSearchQueryChange: (String?) -> Unit,
+    onToggleSelectionMode: () -> Unit,
+    // Mango <--
 ) {
     BackHandler(enabled = state.selectionMode) {
         onSelectAll(false)
@@ -81,7 +90,10 @@ fun UpdateScreen(
         topBar = { scrollBehavior ->
             UpdatesAppBar(
                 onCalendarClicked = { onCalendarClicked() },
-                onUpdateLibrary = { onUpdateLibrary() },
+                searchQuery = state.searchQuery,
+                onSearchQueryChange = onSearchQueryChange,
+                selectionMode = state.selectionMode,
+                onToggleSelectionMode = onToggleSelectionMode,
                 onFilterClicked = { onFilterClicked() },
                 hasFilters = hasActiveFilters,
                 actionModeCounter = state.selected.size,
@@ -103,34 +115,45 @@ fun UpdateScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { scaffoldPadding ->
         RecentsFloatingTabs(scaffoldPadding) { contentPadding ->
-        when {
-            state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
-            state.items.isEmpty() -> EmptyScreen(
-                stringRes = MR.strings.information_no_recent,
-                modifier = Modifier.padding(contentPadding),
-            )
-            else -> {
-                val scope = rememberCoroutineScope()
-                var isRefreshing by remember { mutableStateOf(false) }
-                // KMK -->
-                val uiModels = remember(state.items) { state.getUiModel() }
-                // KMK <--
+        if (state.isLoading) {
+            LoadingScreen(Modifier.padding(contentPadding))
+        } else {
+            val scope = rememberCoroutineScope()
+            var isRefreshing by remember { mutableStateOf(false) }
+            // KMK -->
+            val uiModels = remember(state.items, state.searchQuery) { state.getUiModel() }
+            // KMK <--
 
-                PullRefresh(
-                    refreshing = isRefreshing,
-                    onRefresh = {
-                        val started = onUpdateLibrary()
-                        if (!started) return@PullRefresh
-                        scope.launch {
-                            // Fake refresh status but hide it after a second as it's a long running task
-                            isRefreshing = true
-                            delay(1.seconds)
-                            isRefreshing = false
+            // Mango: also around the empty list, as pulling down is now the only update button here
+            PullRefresh(
+                refreshing = isRefreshing,
+                onRefresh = {
+                    val started = onUpdateLibrary()
+                    if (!started) return@PullRefresh
+                    scope.launch {
+                        // Fake refresh status but hide it after a second as it's a long running task
+                        isRefreshing = true
+                        delay(1.seconds)
+                        isRefreshing = false
+                    }
+                },
+                enabled = !state.selectionMode,
+                indicatorPadding = contentPadding,
+            ) {
+                if (uiModels.isEmpty()) {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        item {
+                            EmptyScreen(
+                                stringRes = if (state.searchQuery.isNullOrBlank()) {
+                                    MR.strings.information_no_recent
+                                } else {
+                                    MR.strings.no_results_found
+                                },
+                                modifier = Modifier.fillParentMaxSize().padding(contentPadding),
+                            )
                         }
-                    },
-                    enabled = !state.selectionMode,
-                    indicatorPadding = contentPadding,
-                ) {
+                    }
+                } else {
                     FastScrollLazyColumn(
                         contentPadding = contentPadding,
                     ) {
@@ -169,7 +192,10 @@ fun UpdateScreen(
 @Composable
 private fun UpdatesAppBar(
     onCalendarClicked: () -> Unit,
-    onUpdateLibrary: () -> Unit,
+    searchQuery: String?,
+    onSearchQueryChange: (String?) -> Unit,
+    selectionMode: Boolean,
+    onToggleSelectionMode: () -> Unit,
     onFilterClicked: () -> Unit,
     hasFilters: Boolean,
     // For action mode
@@ -178,54 +204,70 @@ private fun UpdatesAppBar(
     onInvertSelection: () -> Unit,
     onCancelActionMode: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
-    modifier: Modifier = Modifier,
 ) {
-    AppBar(
-        modifier = modifier,
-        title = stringResource(MR.strings.label_recent_updates),
-        titleOverride = LocalRecentsTitle.current,
-        actions = {
-            AppBarActions(
-                persistentListOf(
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_filter),
-                        icon = MaterialSymbols.Rounded.FilterList,
-                        iconTint = if (hasFilters) MaterialTheme.colorScheme.active else toolbarButtonContentColor(),
-                        onClick = onFilterClicked,
+    // Mango: same buttons as History (search, filter, upcoming, select)
+    if (selectionMode) {
+        AppBar(
+            modifier = LocalRecentsToolbarModifier.current,
+            titleContent = { AppBarTitle("$actionModeCounter") },
+            actions = {
+                AppBarActions(
+                    persistentListOf(
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_select_all),
+                            icon = MaterialSymbols.Rounded.SelectAll,
+                            onClick = onSelectAll,
+                        ),
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_select_inverse),
+                            icon = MaterialSymbols.Rounded.FlipToBack,
+                            onClick = onInvertSelection,
+                        ),
                     ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_view_upcoming),
-                        icon = MaterialSymbols.Rounded.CalendarMonth,
-                        onClick = onCalendarClicked,
+                )
+            },
+            isActionMode = true,
+            onCancelActionMode = onCancelActionMode,
+            scrollBehavior = scrollBehavior,
+        )
+    } else {
+        SearchToolbar(
+            modifier = LocalRecentsToolbarModifier.current,
+            titleContent = {
+                val recentsTitle = LocalRecentsTitle.current
+                if (recentsTitle != null) {
+                    recentsTitle()
+                } else {
+                    AppBarTitle(stringResource(MR.strings.label_recent_updates))
+                }
+            },
+            searchQuery = searchQuery,
+            onChangeSearchQuery = onSearchQueryChange,
+            actions = {
+                AppBarActions(
+                    persistentListOf(
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_filter),
+                            icon = MaterialSymbols.Rounded.FilterList,
+                            iconTint = if (hasFilters) MaterialTheme.colorScheme.active else toolbarButtonContentColor(),
+                            onClick = onFilterClicked,
+                        ),
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_view_upcoming),
+                            icon = MaterialSymbols.Rounded.CalendarMonth,
+                            onClick = onCalendarClicked,
+                        ),
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_select_all),
+                            icon = MaterialSymbols.Rounded.Checklist,
+                            onClick = onToggleSelectionMode,
+                        ),
                     ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_update_library),
-                        icon = MaterialSymbols.Rounded.Refresh,
-                        onClick = onUpdateLibrary,
-                    ),
-                ),
-            )
-        },
-        actionModeCounter = actionModeCounter,
-        onCancelActionMode = onCancelActionMode,
-        actionModeActions = {
-            AppBarActions(
-                persistentListOf(
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_select_all),
-                        icon = MaterialSymbols.Rounded.SelectAll,
-                        onClick = onSelectAll,
-                    ),
-                    AppBar.Action(
-                        title = stringResource(MR.strings.action_select_inverse),
-                        icon = MaterialSymbols.Rounded.FlipToBack,
-                        onClick = onInvertSelection,
-                    ),
-                ),
-            )
-        },
-        scrollBehavior = scrollBehavior,
-    )
+                )
+            },
+            scrollBehavior = scrollBehavior,
+        )
+    }
 }
 
 @Composable

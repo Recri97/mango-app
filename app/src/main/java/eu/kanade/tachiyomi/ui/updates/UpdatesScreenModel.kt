@@ -405,7 +405,8 @@ class UpdatesScreenModel(
 
                     state.items.mapIndexed { index, item -> index to item }
                         .filter {
-                            it.second.update.mangaId == selectedItem.update.mangaId &&
+                            state.matches(it.second) &&
+                                it.second.update.mangaId == selectedItem.update.mangaId &&
                                 it.second.update.dateFetch in dayStartMillis..<dayEndMillis
                         }
                         .forEach { (index, item) ->
@@ -435,7 +436,7 @@ class UpdatesScreenModel(
 
                         range.forEach {
                             val inBetweenItem = get(it)
-                            if (!inBetweenItem.selected) {
+                            if (!inBetweenItem.selected && state.matches(inBetweenItem)) {
                                 selectedChapterIds.add(inBetweenItem.update.chapterId)
                                 set(it, inBetweenItem.copy(selected = true))
                             }
@@ -457,29 +458,46 @@ class UpdatesScreenModel(
                     }
                 }
             }
-            state.copy(items = newItems.toPersistentList())
+            // Mango: leave selection mode once nothing is selected, like History
+            state.copy(
+                items = newItems.toPersistentList(),
+                isSelecting = state.isSelecting && newItems.any { it.selected },
+            )
         }
     }
+
+    // Mango -->
+    fun updateSearchQuery(query: String?) {
+        mutableState.update { it.copy(searchQuery = query) }
+    }
+
+    fun startSelectionMode() {
+        mutableState.update { it.copy(isSelecting = true) }
+    }
+    // Mango <--
 
     fun toggleAllSelection(selected: Boolean) {
         mutableState.update { state ->
             val newItems = state.items.map {
-                selectedChapterIds.addOrRemove(it.update.chapterId, selected)
-                it.copy(selected = selected)
+                // Mango: "select all" only takes what the search shows
+                val value = selected && state.matches(it)
+                selectedChapterIds.addOrRemove(it.update.chapterId, value)
+                it.copy(selected = value)
             }
             // KMK -->
             selectedPositions[0] = -1
             selectedPositions[1] = -1
             // KMK <--
-            state.copy(items = newItems.toPersistentList())
+            state.copy(items = newItems.toPersistentList(), isSelecting = state.isSelecting && selected)
         }
     }
 
     fun invertSelection() {
         mutableState.update { state ->
             val newItems = state.items.map {
-                selectedChapterIds.addOrRemove(it.update.chapterId, !it.selected)
-                it.copy(selected = !it.selected)
+                val value = !it.selected && state.matches(it)
+                selectedChapterIds.addOrRemove(it.update.chapterId, value)
+                it.copy(selected = value)
             }
             // KMK -->
             selectedPositions[0] = -1
@@ -595,13 +613,26 @@ class UpdatesScreenModel(
         val expandedState: Set<String> = persistentSetOf(),
         // KMK <--
         val dialog: Dialog? = null,
+        // Mango -->
+        val searchQuery: String? = null,
+        val isSelecting: Boolean = false,
+        // Mango <--
     ) {
         val selected = items.filter { it.selected }
-        val selectionMode = selected.isNotEmpty()
+        val selectionMode = isSelecting || selected.isNotEmpty()
+
+        // Mango: search by manga title or chapter name
+        fun matches(item: UpdatesItem): Boolean {
+            val query = searchQuery?.trim()
+            return query.isNullOrEmpty() ||
+                item.update.mangaTitle.contains(query, ignoreCase = true) ||
+                item.update.chapterName.contains(query, ignoreCase = true)
+        }
 
         fun getUiModel(): List<UpdatesUiModel> {
             // KMK -->
             return items
+                .filter(::matches)
                 .groupBy { it.update.dateFetch.toLocalDate() }
                 .flatMap { (date, mangas) ->
                     val header = UpdatesUiModel.Header(date, mangas.size)

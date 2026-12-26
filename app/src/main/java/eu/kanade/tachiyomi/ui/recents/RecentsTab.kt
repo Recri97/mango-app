@@ -15,6 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import eu.kanade.presentation.components.LocalRecentsToolbarModifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -133,7 +136,19 @@ data object RecentsTab : Tab {
                     beyondViewportPageCount = if (preloadOther) 1 else 0,
                     key = { it },
                 ) { page ->
-                    if (page == 1) HistoryTab.Content() else UpdatesTab.Content()
+                    // Mango: both pages hold the same buttons. Each toolbar is moved back by the swipe distance and
+                    // clipped to its page, so together they look like one toolbar that stays put
+                    val stillToolbar = remember(page) {
+                        Modifier.graphicsLayer {
+                            translationX =
+                                (pagerState.currentPage + pagerState.currentPageOffsetFraction - page) * size.width
+                        }
+                    }
+                    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+                        CompositionLocalProvider(LocalRecentsToolbarModifier provides stillToolbar) {
+                            if (page == 1) HistoryTab.Content() else UpdatesTab.Content()
+                        }
+                    }
                 }
                 // One bar for both pages: the pill follows the pager
                 FloatingTabBar(
