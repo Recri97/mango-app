@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.ChipBorder
 import eu.kanade.presentation.components.SuggestionChip
 import eu.kanade.presentation.components.SuggestionChipDefaults
@@ -195,7 +196,7 @@ fun TagsChip(
                     label = {
                         Text(
                             text = text,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), // Mango
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -220,7 +221,7 @@ fun TagsChip(
                     label = {
                         Text(
                             text = text,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), // Mango
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -239,7 +240,7 @@ fun TagsChip(
                 label = {
                     Text(
                         text = text,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp), // Mango
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

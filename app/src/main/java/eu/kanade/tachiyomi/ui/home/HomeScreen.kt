@@ -123,7 +123,7 @@ object HomeScreen : Screen() {
             val bottomNavVisible by produceState(initialValue = true) {
                 showBottomNavEvent.receiveAsFlow().collectLatest { value = it }
             }
-            val floatingNavInset = if (!isTabletUi() && bottomNavVisible) 110.dp else 0.dp
+            val floatingNavInset = if (!isTabletUi() && bottomNavVisible) 120.dp else 0.dp
             CompositionLocalProvider(
                 LocalNavigator provides navigator,
             ) {
