@@ -325,7 +325,7 @@ fun SourceFeedToolbar(
     androidx.activity.compose.BackHandler(enabled = searchQuery != null) { onSearchQueryChange(null) }
     // Mango <--
     SearchToolbar(
-        titleContent = { AppBarTitle(title, compact = true) },
+        titleContent = { AppBarTitle(title) },
         searchQuery = searchQuery,
         onChangeSearchQuery = onSearchQueryChange,
         onSearch = onClickSearch,

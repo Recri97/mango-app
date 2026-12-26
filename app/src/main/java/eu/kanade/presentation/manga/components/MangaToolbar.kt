@@ -211,8 +211,8 @@ fun MangaToolbar(
     val isSearching = searchQuery != null
     BackHandler(enabled = isSearching) { onSearchQueryChange(null) }
     val fadeColor = toolbarFadeColor()
-    // Mango: same title style as the reader top bar, on two lines
-    val titleStyle = MaterialTheme.typography.titleMedium
+    // Mango: original title bar style
+    val titleStyle = MaterialTheme.typography.titleLarge
     var downloadExpanded by remember { mutableStateOf(false) }
 
     Row(
@@ -278,8 +278,7 @@ fun MangaToolbar(
             Text(
                 text = title,
                 style = titleStyle,
-                // Mango: no own weight, so it is the same as the title of the reader top bar (titleMedium)
-                maxLines = 2,
+                maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier
                     .padding(start = 6.dp, end = MangaActionButtonSize)
@@ -462,7 +461,7 @@ private fun MangaSearchPill(
     val textStyle = MaterialTheme.typography.titleMedium.copy(
         color = MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
+        fontSize = 18.sp,
     )
     Surface(
         modifier = modifier.height(MangaActionButtonSize),

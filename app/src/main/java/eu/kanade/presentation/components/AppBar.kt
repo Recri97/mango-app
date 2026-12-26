@@ -107,8 +107,6 @@ fun AppBar(
     titleOverride: (@Composable () -> Unit)? = null,
     // Mango: own 0..1 progress of the soft tail under the bar (see the titleContent overload)
     tailProgressOverride: (() -> Float)? = null,
-    // Mango: title like the one of the manga detail / reader (smaller, titleMedium)
-    compactTitle: Boolean = false,
 ) {
     val isActionMode by remember(actionModeCounter) {
         derivedStateOf { actionModeCounter > 0 }
@@ -123,7 +121,7 @@ fun AppBar(
             } else if (titleOverride != null) {
                 titleOverride()
             } else {
-                AppBarTitle(title, subtitle = subtitle, compact = compactTitle)
+                AppBarTitle(title, subtitle = subtitle)
             }
         },
         navigateUp = navigateUp,
@@ -253,32 +251,19 @@ fun AppBarTitle(
     title: String?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    // Mango: same size and weight as the title of the manga detail and the reader
-    compact: Boolean = false,
 ) {
     Column(modifier = modifier) {
         title?.let {
-            if (compact) {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            } else {
-                Text(
-                    text = it,
-                    fontWeight = FontWeight(550), // Mango: title bar medium
-                    fontSize = 28.sp, // Mango: bigger title
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = it,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         subtitle?.let {
             Text(
                 text = it,
-                style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.basicMarquee(
@@ -530,7 +515,7 @@ fun SearchToolbar(
                                         textStyle = MaterialTheme.typography.titleMedium.copy(
                                             color = MaterialTheme.colorScheme.onBackground,
                                             fontWeight = FontWeight.Normal,
-                                            fontSize = 17.sp,
+                                            fontSize = 18.sp,
                                         ),
                                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                         onKeyboardAction = { searchAndClearFocus() },
@@ -546,7 +531,7 @@ fun SearchToolbar(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             style = MaterialTheme.typography.titleMedium.copy(
-                                                fontSize = 17.sp,
+                                                fontSize = 18.sp,
                                                 fontWeight = FontWeight.Normal,
                                             ),
                                         )

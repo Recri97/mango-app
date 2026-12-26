@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
@@ -98,7 +97,6 @@ fun SettingsLargeTitle(text: String, progress: Float) {
     Text(
         text = text,
         style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight(550),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
@@ -140,7 +138,6 @@ fun SettingsTitleOverlay(text: String, progress: Float) {
         Text(
             text = text,
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight(550),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurface,

@@ -73,7 +73,6 @@ fun EhLoginWebViewScreen(
             Box {
                 AppBar(
                     title = "ExHentai login",
-                    compactTitle = true, // Mango
                     navigateUp = onUp,
                     navigationIcon = MaterialSymbols.Rounded.Close,
                 )

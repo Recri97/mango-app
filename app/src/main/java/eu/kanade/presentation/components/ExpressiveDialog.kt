@@ -36,11 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
@@ -104,15 +101,7 @@ fun ExpressiveDialogCard(
                         if (title != null) {
                             CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides colors.onSurface) {
                                 androidx.compose.material3.ProvideTextStyle(
-                                    MaterialTheme.typography.titleLarge.copy(
-                                        fontSize = 23.sp,
-                                        lineHeight = 30.sp,
-                                        fontWeight = FontWeight(550), // Mango: same as the title bars
-                                        lineHeightStyle = LineHeightStyle(
-                                            LineHeightStyle.Alignment.Center,
-                                            LineHeightStyle.Trim.None,
-                                        ),
-                                    ),
+                                    MaterialTheme.typography.headlineSmall, // Mango: original title
                                 ) { title() }
                             }
                         }

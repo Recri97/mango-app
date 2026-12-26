@@ -236,8 +236,7 @@ private fun LibraryRegularToolbar(
                     ) {
                         Text(
                             text = title.text,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight(550), // Mango
-                            fontSize = 28.sp, // Mango: bigger title
+                            style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                             modifier = Modifier.weight(1f, false),
                             overflow = TextOverflow.Ellipsis,
@@ -257,7 +256,7 @@ private fun LibraryRegularToolbar(
                             ) {
                                 Text(
                                     text = "${title.numberOfManga}",
-                                    fontSize = 13.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
