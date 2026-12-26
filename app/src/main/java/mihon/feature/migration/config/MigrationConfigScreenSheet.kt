@@ -112,7 +112,7 @@ fun MigrationConfigScreenSheet(
                 val removeDownloads = MigrationFlag.REMOVE_DOWNLOAD in migrationFlags
                 MigrationSheetSwitchItem(
                     title = stringResource(MR.strings.migrationConfigScreen_removeDownloadsTitle),
-                    subtitle = null,
+                    subtitle = stringResource(MR.strings.migrationConfigScreen_removeDownloadsSubtitle), // Mango
                     checked = removeDownloads,
                     onClick = {
                         preferences.migrationFlags.getAndSet {
