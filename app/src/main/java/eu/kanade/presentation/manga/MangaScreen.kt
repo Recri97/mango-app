@@ -591,7 +591,7 @@ private fun MangaScreenSmallImpl(
                 shape = tachiyomi.presentation.core.components.rememberPressMorphShape(
                     fabPressSource,
                     pressedCorner = 6.dp,
-                    restCorner = 24.dp,
+                    restCorner = 22.dp,
                 ),
                 expanded = chapterListState.shouldExpandFAB(),
                 // Mango: same height as the floating navigation bar (54dp)
@@ -1092,7 +1092,7 @@ private fun MangaScreenLargeImpl(
                 shape = tachiyomi.presentation.core.components.rememberPressMorphShape(
                     fabPressSource,
                     pressedCorner = 6.dp,
-                    restCorner = 24.dp,
+                    restCorner = 22.dp,
                 ),
                 expanded = chapterListState.shouldExpandFAB(),
                 // Mango: same height as the floating navigation bar (54dp)
