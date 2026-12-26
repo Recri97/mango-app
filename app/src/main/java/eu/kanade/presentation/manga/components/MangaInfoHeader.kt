@@ -558,7 +558,7 @@ fun ExpandableMangaDescription(
                                 // SY <--
                                 FlowRow(
                                     modifier = Modifier.padding(horizontal = 20.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small), // Mango
+                                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
                                 ) {
                                     tags.forEach {
                                         TagsChip(
@@ -580,7 +580,7 @@ fun ExpandableMangaDescription(
                             // Swipe left / right while collapsed
                             LazyRow(
                                 contentPadding = PaddingValues(horizontal = 20.dp),
-                                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small), // Mango
+                                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
                             ) {
                                 items(items = tags) {
                                     TagsChip(
