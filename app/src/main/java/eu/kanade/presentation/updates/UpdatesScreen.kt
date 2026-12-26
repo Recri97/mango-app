@@ -1,8 +1,9 @@
 package eu.kanade.presentation.updates
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -17,14 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.LocalRecentsTitle
 import eu.kanade.presentation.components.LocalRecentsToolbarModifier
-import eu.kanade.presentation.components.AppBarTitle
-import eu.kanade.presentation.components.SearchToolbar
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
+import eu.kanade.presentation.components.RecentsBackHandler
 import eu.kanade.presentation.components.RecentsFloatingTabs
-import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
@@ -82,7 +82,7 @@ fun UpdateScreen(
     onToggleSelectionMode: () -> Unit,
     // Mango <--
 ) {
-    BackHandler(enabled = state.selectionMode) {
+    RecentsBackHandler(selecting = state.selectionMode) { // Mango
         onSelectAll(false)
     }
 

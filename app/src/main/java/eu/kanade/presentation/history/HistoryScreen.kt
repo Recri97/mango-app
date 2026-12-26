@@ -1,24 +1,23 @@
 package eu.kanade.presentation.history
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.components.LocalRecentsTitle
-import eu.kanade.presentation.components.LocalRecentsToolbarModifier
-import eu.kanade.presentation.components.RecentsFloatingTabs
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
+import eu.kanade.presentation.components.LocalRecentsTitle
+import eu.kanade.presentation.components.LocalRecentsToolbarModifier
+import eu.kanade.presentation.components.RecentsBackHandler
+import eu.kanade.presentation.components.RecentsFloatingTabs
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.cardItemModifier
 import eu.kanade.presentation.components.relativeDateText
@@ -62,7 +61,7 @@ fun HistoryScreen(
     onCalendarClicked: () -> Unit, // Mango
 ) {
     // KMK -->
-    BackHandler(enabled = state.selectionMode, onBack = toggleSelectionMode)
+    RecentsBackHandler(selecting = state.selectionMode, onBack = toggleSelectionMode) // Mango
     // KMK <--
 
     Scaffold(

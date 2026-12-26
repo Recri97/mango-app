@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -9,9 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.runtime.remember
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -34,6 +36,34 @@ val LocalRecents = compositionLocalOf<RecentsHost?> { null }
 
 /** Mango: keeps the Updates/History toolbar still while the Recents pager is swiped. */
 val LocalRecentsToolbarModifier = compositionLocalOf<Modifier> { Modifier }
+
+/** Mango: one Recents page; [selectingPages] is shared by both pages. */
+class RecentsPage(
+    val index: Int,
+    val activeIndex: () -> Int,
+    val selectingPages: SnapshotStateMap<Int, Boolean>,
+)
+
+val LocalRecentsPage = compositionLocalOf<RecentsPage?> { null }
+
+/**
+ * Mango: back handler for selection mode. Both Recents pages stay composed, so the visible page's
+ * selection is cancelled first; a hidden page only reacts when the visible one selects nothing.
+ */
+@Composable
+fun RecentsBackHandler(selecting: Boolean, onBack: () -> Unit) {
+    val page = LocalRecentsPage.current
+    if (page == null) {
+        BackHandler(enabled = selecting, onBack = onBack)
+        return
+    }
+    SideEffect { page.selectingPages[page.index] = selecting }
+    val active = page.activeIndex()
+    BackHandler(
+        enabled = selecting && (page.index == active || page.selectingPages[active] != true),
+        onBack = onBack,
+    )
+}
 
 /** Title shown by the Updates/History app bars while they live inside the Recents tab. */
 val LocalRecentsTitle = compositionLocalOf<(@Composable () -> Unit)?> { null }

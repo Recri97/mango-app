@@ -3,47 +3,50 @@ package eu.kanade.tachiyomi.ui.recents
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
-import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
-import eu.kanade.presentation.components.LocalRecentsToolbarModifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.components.FloatingTabBar
-import eu.kanade.presentation.components.FloatingTabItem
-import tachiyomi.i18n.MR
-import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBarTitle
+import eu.kanade.presentation.components.FloatingTabBar
+import eu.kanade.presentation.components.FloatingTabItem
 import eu.kanade.presentation.components.LocalRecents
+import eu.kanade.presentation.components.LocalRecentsPage
 import eu.kanade.presentation.components.LocalRecentsTitle
+import eu.kanade.presentation.components.LocalRecentsToolbarModifier
 import eu.kanade.presentation.components.LocalToolbarGradient
 import eu.kanade.presentation.components.RecentsHost
+import eu.kanade.presentation.components.RecentsPage
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
+import kotlinx.coroutines.launch
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -81,11 +84,7 @@ data object RecentsTab : Tab {
     @Composable
     override fun isEnabled(): Boolean {
         val scope = rememberCoroutineScope()
-        val prefs = remember { Injekt.get<UiPreferences>() }
-        val merged by remember { prefs.mergeUpdatesHistory.asState(scope) }
-        val showUpdates by remember { prefs.showNavUpdates.asState(scope) }
-        val showHistory by remember { prefs.showNavHistory.asState(scope) }
-        return merged && (showUpdates || showHistory)
+        return remember { Injekt.get<UiPreferences>().showNavRecents.asState(scope) }.value
     }
 
     @Composable
@@ -117,6 +116,7 @@ data object RecentsTab : Tab {
             preloadOther = true
         }
 
+        val selectingPages = remember { mutableStateMapOf<Int, Boolean>() } // Mango
         var toolbarHeight by remember { mutableStateOf(0.dp) }
         var tabsHeight by remember { mutableStateOf(0.dp) }
         val density = LocalDensity.current
@@ -144,8 +144,14 @@ data object RecentsTab : Tab {
                                 (pagerState.currentPage + pagerState.currentPageOffsetFraction - page) * size.width
                         }
                     }
+                    val recentsPage = remember(page) {
+                        RecentsPage(page, { pagerState.currentPage }, selectingPages)
+                    }
                     Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-                        CompositionLocalProvider(LocalRecentsToolbarModifier provides stillToolbar) {
+                        CompositionLocalProvider(
+                            LocalRecentsToolbarModifier provides stillToolbar,
+                            LocalRecentsPage provides recentsPage,
+                        ) {
                             if (page == 1) HistoryTab.Content() else UpdatesTab.Content()
                         }
                     }

@@ -79,8 +79,7 @@ data object MoreTab : Tab {
             incognitoMode = screenModel.incognitoMode,
             onIncognitoModeChange = { screenModel.incognitoMode = it },
             // SY -->
-            showNavUpdates = screenModel.showNavUpdates,
-            showNavHistory = screenModel.showNavHistory,
+            showNavRecents = screenModel.showNavRecents, // Mango
             // SY <--
             onClickDownloadQueue = { navigator.push(DownloadQueueScreen) },
             onClickCategories = { navigator.push(CategoryScreen()) },
@@ -120,8 +119,7 @@ private class MoreScreenModel(
     var incognitoMode by preferences.incognitoMode.asState(screenModelScope)
 
     // SY -->
-    val showNavUpdates by uiPreferences.showNavUpdates.asState(screenModelScope)
-    val showNavHistory by uiPreferences.showNavHistory.asState(screenModelScope)
+    val showNavRecents by uiPreferences.showNavRecents.asState(screenModelScope) // Mango
     // SY <--
 
     private var _downloadQueueState: MutableStateFlow<DownloadQueueState> = MutableStateFlow(DownloadQueueState.Stopped)

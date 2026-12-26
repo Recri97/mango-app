@@ -8,8 +8,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -17,8 +15,6 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
-import eu.kanade.core.preference.asState
-import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.updates.UpdateScreen
 import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
 import eu.kanade.presentation.updates.UpdatesFilterDialog
@@ -39,7 +35,6 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
 data object UpdatesTab : Tab {
@@ -64,14 +59,7 @@ data object UpdatesTab : Tab {
 
     // SY -->
     @Composable
-    override fun isEnabled(): Boolean {
-        val scope = rememberCoroutineScope()
-        // Mango: the merged Recents tab replaces this one
-        val merged by remember { Injekt.get<UiPreferences>().mergeUpdatesHistory.asState(scope) }
-        return remember {
-            Injekt.get<UiPreferences>().showNavUpdates.asState(scope)
-        }.value && !merged
-    }
+    override fun isEnabled(): Boolean = false // Mango: the merged Recents tab replaces this one
     // SY <--
 
     @Composable

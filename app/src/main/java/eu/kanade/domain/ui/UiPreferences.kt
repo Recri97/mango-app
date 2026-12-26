@@ -83,17 +83,13 @@ class UiPreferences(
 
     val bottomBarLabels: Preference<Boolean> = preferenceStore.getBoolean("pref_show_bottom_bar_labels", true)
 
-    val showNavUpdates: Preference<Boolean> = preferenceStore.getBoolean("pref_show_updates_button", true)
-
     // Mango -->
-    /** One "Recents" tab (Updates + History with a switch) instead of two separate tabs. */
-    val mergeUpdatesHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_merge_updates_history", true)
+    /** The merged Recents tab in the nav; when hidden, Updates and History are listed under More. */
+    val showNavRecents: Preference<Boolean> = preferenceStore.getBoolean("pref_show_recents_button", true)
 
     /** Which of the two the merged Recents tab shows: "updates" or "history". */
     val recentsMode: Preference<String> = preferenceStore.getString("pref_recents_mode", "updates")
     // Mango <--
-
-    val showNavHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_show_history_button", true)
 
     // SY <--
 

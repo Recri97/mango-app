@@ -65,8 +65,7 @@ fun MoreScreen(
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
     // SY -->
-    showNavUpdates: Boolean,
-    showNavHistory: Boolean,
+    showNavRecents: Boolean, // Mango
     // SY <--
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
@@ -138,7 +137,7 @@ fun MoreScreen(
             cardSection(
                 buildList<@Composable () -> Unit> {
                     // SY -->
-                    if (!showNavUpdates) {
+                    if (!showNavRecents) {
                         add {
                             TextPreferenceWidget(
                                 title = stringResource(MR.strings.label_recent_updates),
@@ -147,7 +146,7 @@ fun MoreScreen(
                             )
                         }
                     }
-                    if (!showNavHistory) {
+                    if (!showNavRecents) {
                         add {
                             TextPreferenceWidget(
                                 title = stringResource(MR.strings.label_recent_manga),

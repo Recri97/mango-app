@@ -260,11 +260,6 @@ object SettingsAppearanceScreen : SearchableSettings {
                         uiPreferences.uiScale.set(if (it == 0) 0 else 80 + (it - 1) * 5)
                     },
                 ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.mergeUpdatesHistory,
-                    title = stringResource(KMR.strings.pref_merge_updates_history),
-                    subtitle = stringResource(KMR.strings.pref_merge_updates_history_summary),
-                ),
                 // Mango <--
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language) +
@@ -357,14 +352,12 @@ object SettingsAppearanceScreen : SearchableSettings {
         return Preference.PreferenceGroup(
             stringResource(SYMR.strings.pref_category_navbar),
             preferenceItems = persistentListOf(
+                // Mango -->
                 Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showNavUpdates,
-                    title = stringResource(SYMR.strings.pref_hide_updates_button),
+                    preference = uiPreferences.showNavRecents,
+                    title = stringResource(KMR.strings.pref_show_recents_button),
                 ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = uiPreferences.showNavHistory,
-                    title = stringResource(SYMR.strings.pref_hide_history_button),
-                ),
+                // Mango <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.bottomBarLabels,
                     title = stringResource(SYMR.strings.pref_show_bottom_bar_labels),

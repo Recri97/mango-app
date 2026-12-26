@@ -8,12 +8,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -49,10 +45,10 @@ import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.library.LibraryTab
-import eu.kanade.tachiyomi.ui.recents.RecentsTab
 import eu.kanade.tachiyomi.ui.libraryUpdateError.LibraryUpdateErrorScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.more.MoreTab
+import eu.kanade.tachiyomi.ui.recents.RecentsTab
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import kotlinx.coroutines.channels.Channel
@@ -64,8 +60,8 @@ import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.NavigationRail
 import tachiyomi.presentation.core.components.material.LocalFloatingNavInset
+import tachiyomi.presentation.core.components.material.NavigationRail
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import uy.kohesive.injekt.Injekt
@@ -214,8 +210,8 @@ object HomeScreen : Screen() {
                         tabNavigator.current = when (it) {
                             is Tab.Library -> LibraryTab
                             // Mango -->
-                            Tab.Updates -> openRecentsOr(UpdatesTab, RecentsTab.MODE_UPDATES)
-                            Tab.History -> openRecentsOr(HistoryTab, RecentsTab.MODE_HISTORY)
+                            Tab.Updates -> openRecents(RecentsTab.MODE_UPDATES)
+                            Tab.History -> openRecents(RecentsTab.MODE_HISTORY)
                             // Mango <--
                             is Tab.Browse -> {
                                 if (it.toExtensions) {
@@ -340,18 +336,10 @@ object HomeScreen : Screen() {
     }
 
     // Mango -->
-    /** With the merge setting on, Updates/History open inside the Recents tab on the matching side. */
-    private fun openRecentsOr(
-        separate: cafe.adriel.voyager.navigator.tab.Tab,
-        mode: String,
-    ): cafe.adriel.voyager.navigator.tab.Tab {
-        val prefs = Injekt.get<UiPreferences>()
-        return if (prefs.mergeUpdatesHistory.get()) {
-            prefs.recentsMode.set(mode)
-            RecentsTab
-        } else {
-            separate
-        }
+    /** Updates/History open inside the Recents tab on the matching side. */
+    private fun openRecents(mode: String): cafe.adriel.voyager.navigator.tab.Tab {
+        Injekt.get<UiPreferences>().recentsMode.set(mode)
+        return RecentsTab
     }
     // Mango <--
 
