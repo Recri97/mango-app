@@ -104,7 +104,7 @@ fun FloatingTabBar(
     selectedIndices: Set<Int>? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val selectedColor = colors.primary
+    val selectedColor = colors.secondaryContainer // Mango: original Komikku selection colour
     val idleColor = colors.surfaceContainerHighest
     val fadeColor = colors.background
     val scrollState = rememberScrollState()
@@ -174,7 +174,7 @@ fun FloatingTabBar(
             items.forEachIndexed { index, item ->
                 val selected = if (selectedIndices != null) index in selectedIndices else index == selectedIndex
                 val content by animateColorAsState(
-                    targetValue = if (selected) colors.onPrimary else colors.onSurface,
+                    targetValue = if (selected) colors.onSecondaryContainer else colors.onSurface,
                     label = "chipContent",
                 )
                 // Used when there is no live swipe position (Browse, Recents)
@@ -296,11 +296,11 @@ fun FloatingTabBar(
 private fun TabBadge(count: Int, selected: Boolean) {
     val colors = MaterialTheme.colorScheme
     val background by animateColorAsState(
-        targetValue = if (selected) colors.onPrimary else colors.secondaryContainer,
+        targetValue = if (selected) colors.onSecondaryContainer.copy(alpha = 0.12f) else colors.onSurface.copy(alpha = 0.12f),
         label = "tabBadgeBackground",
     )
     val content by animateColorAsState(
-        targetValue = if (selected) colors.primary else colors.onSecondaryContainer,
+        targetValue = if (selected) colors.onSecondaryContainer else colors.onSurface,
         label = "tabBadgeContent",
     )
     Surface(

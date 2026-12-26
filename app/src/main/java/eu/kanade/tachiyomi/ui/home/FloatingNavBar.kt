@@ -102,9 +102,9 @@ fun FloatingNavBar(
     showLabels: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
-    // Mango: colours from LibraryM3E.kt
-    val pillColor = colors.primary
-    val barColor = colors.surfaceContainerHighest
+    // Mango: original Komikku navigation bar colours
+    val pillColor = colors.secondaryContainer
+    val barColor = colors.surfaceContainer
 
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
     val navScroll = rememberScrollState()
@@ -239,7 +239,7 @@ private fun FloatingNavItem(
 ) {
     val colors = MaterialTheme.colorScheme
     val contentColor by animateColorAsState(
-        targetValue = if (entry.selected) colors.onPrimary else colors.onSurfaceVariant,
+        targetValue = if (entry.selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
         animationSpec = tween(durationMillis = 300, easing = SmoothFadeInEasing),
         label = "navItemContent",
     )
