@@ -6,12 +6,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import mihon.icons.materialsymbols.MaterialSymbols
-import tachiyomi.presentation.core.components.MorphOutlinedButton as OutlinedButton
+import eu.kanade.presentation.components.detailCardColor
+import tachiyomi.presentation.core.components.MorphButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,7 +28,8 @@ fun OutlinedButtonWithArrow(
     modifier: Modifier = Modifier,
     icon: ImageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward,
 ) {
-    OutlinedButton(
+    // Mango: filled pill in the same colours as the action row under the cover
+    MorphButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
@@ -36,8 +37,11 @@ fun OutlinedButtonWithArrow(
                 horizontal = MaterialTheme.padding.medium,
                 vertical = MaterialTheme.padding.small,
             ),
-        colors = ButtonDefaults.outlinedButtonColors(),
-        shape = RoundedCornerShape(8.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = detailCardColor(),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        elevation = null,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -51,6 +55,7 @@ fun OutlinedButtonWithArrow(
             Icon(
                 imageVector = icon,
                 contentDescription = "Arrow",
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }

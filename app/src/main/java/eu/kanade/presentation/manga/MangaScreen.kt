@@ -28,7 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import kotlinx.coroutines.launch
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -762,7 +761,6 @@ private fun MangaScreenSmallImpl(
                     ) {
                         if (expandRelatedMangas) {
                             if (state.relatedMangasSorted?.isNotEmpty() != false) {
-                                item { HorizontalDivider() }
                                 item(
                                     key = MangaScreenItem.RELATED_MANGAS,
                                     contentType = MangaScreenItem.RELATED_MANGAS,
@@ -784,7 +782,6 @@ private fun MangaScreenSmallImpl(
                                         )
                                     }
                                 }
-                                item { HorizontalDivider() }
                             }
                         } else if (!showRelatedMangasInOverflow) {
                             item(
@@ -792,8 +789,7 @@ private fun MangaScreenSmallImpl(
                                 contentType = MangaScreenItem.RELATED_MANGAS,
                             ) {
                                 OutlinedButtonWithArrow(
-                                    text = stringResource(KMR.strings.pref_source_related_mangas)
-                                        .uppercase(),
+                                    text = stringResource(KMR.strings.pref_source_related_mangas),
                                     onClick = onRelatedMangasScreenClick,
                                 )
                             }
@@ -1293,7 +1289,6 @@ private fun MangaScreenLargeImpl(
                                                 )
                                             }
                                         }
-                                        item { HorizontalDivider() }
                                     }
                                 } else if (!showRelatedMangasInOverflow) {
                                     item(

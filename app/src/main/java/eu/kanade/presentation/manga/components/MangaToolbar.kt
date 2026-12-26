@@ -388,13 +388,13 @@ private val MangaActionIconSize = 22.dp
 private val MangaSegmentStartShape = RoundedCornerShape(
     topStart = 22.dp,
     bottomStart = 22.dp,
-    topEnd = 6.dp,
-    bottomEnd = 6.dp,
+    topEnd = 8.dp,
+    bottomEnd = 8.dp,
 )
-private val MangaSegmentMiddleShape = RoundedCornerShape(6.dp)
+private val MangaSegmentMiddleShape = RoundedCornerShape(8.dp)
 private val MangaSegmentEndShape = RoundedCornerShape(
-    topStart = 6.dp,
-    bottomStart = 6.dp,
+    topStart = 8.dp,
+    bottomStart = 8.dp,
     topEnd = 22.dp,
     bottomEnd = 22.dp,
 )

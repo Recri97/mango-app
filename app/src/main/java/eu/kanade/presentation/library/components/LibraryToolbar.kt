@@ -83,15 +83,15 @@ import tachiyomi.presentation.core.util.secondaryItemAlpha
 private val ActionSegmentStartShape = RoundedCornerShape(
     topStart = 22.dp,
     bottomStart = 22.dp,
-    topEnd = 6.dp,
-    bottomEnd = 6.dp,
+    topEnd = 8.dp,
+    bottomEnd = 8.dp,
 )
 private val ActionButtonSize = 44.dp
 private val ActionIconSize = 22.dp
-private val ActionSegmentMiddleShape = RoundedCornerShape(6.dp)
+private val ActionSegmentMiddleShape = RoundedCornerShape(8.dp)
 private val ActionSegmentEndShape = RoundedCornerShape(
-    topStart = 6.dp,
-    bottomStart = 6.dp,
+    topStart = 8.dp,
+    bottomStart = 8.dp,
     topEnd = 22.dp,
     bottomEnd = 22.dp,
 )
