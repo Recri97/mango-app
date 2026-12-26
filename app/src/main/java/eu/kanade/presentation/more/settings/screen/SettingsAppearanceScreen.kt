@@ -231,6 +231,7 @@ object SettingsAppearanceScreen : SearchableSettings {
         // Mango -->
         // Display size: the activity is recreated shortly after the slider stops moving
         val uiScale by uiPreferences.uiScale.collectAsState()
+        val tempChipHeight by uiPreferences.tempChipHeight.collectAsState() // Mango TEMP
         val appliedUiScale = remember { uiScale }
         androidx.compose.runtime.LaunchedEffect(uiScale) {
             if (uiScale != appliedUiScale) {
@@ -260,6 +261,15 @@ object SettingsAppearanceScreen : SearchableSettings {
                         uiPreferences.uiScale.set(if (it == 0) 0 else 80 + (it - 1) * 5)
                     },
                 ),
+                // Mango TEMP (chip height experiment) -->
+                Preference.PreferenceItem.SliderPreference(
+                    value = if (tempChipHeight == 0) 29 else tempChipHeight,
+                    valueRange = 29..48,
+                    title = "TEMP: chip height",
+                    valueString = if (tempChipHeight == 0) "Default" else "${tempChipHeight}dp",
+                    onValueChanged = { uiPreferences.tempChipHeight.set(if (it == 29) 0 else it) },
+                ),
+                // Mango TEMP <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.mergeUpdatesHistory,
                     title = stringResource(KMR.strings.pref_merge_updates_history),

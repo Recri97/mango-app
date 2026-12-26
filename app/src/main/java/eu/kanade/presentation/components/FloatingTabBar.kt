@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import tachiyomi.presentation.core.util.collectAsState
+import uy.kohesive.injekt.api.get
 
 data class FloatingTabItem(
     val title: String,
@@ -192,10 +194,15 @@ fun FloatingTabBar(
                 var touching by remember { mutableStateOf(false) }
                 val pressed = sourcePressed || touching
                 val pressProgressValue = tachiyomi.presentation.core.components.rememberPressProgress(pressed)
+                // Mango TEMP (chip height experiment) -->
+                val tempHeight by remember {
+                    uy.kohesive.injekt.Injekt.get<eu.kanade.domain.ui.UiPreferences>().tempChipHeight
+                }.collectAsState()
+                // Mango TEMP <--
                 Box(
                     modifier = Modifier
                         .then(if (fixedWidth) Modifier.weight(item.weight) else Modifier)
-                        .height(chipHeight - 4.dp) // Mango: slightly smaller, still centred in the 56dp row
+                        .height(if (tempHeight > 0) tempHeight.dp else chipHeight - 4.dp) // Mango TEMP override
                         .widthIn(min = minChipWidth)
                         .onGloballyPositioned {
                             val position = it.positionInParent()
