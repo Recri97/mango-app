@@ -97,10 +97,6 @@ class UiPreferences(
 
     // SY <--
 
-    // Mango TEMP (chip height experiment) -->
-    val tempChipHeight: Preference<Int> = preferenceStore.getInt("pref_temp_chip_height", 0)
-    // Mango TEMP <--
-
     companion object {
         fun dateFormat(format: String): DateTimeFormatter = when (format) {
             "" -> DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)

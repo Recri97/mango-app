@@ -21,7 +21,6 @@ internal fun LibraryTabs(
         items = categories.map { FloatingTabItem(title = it.visualName, badge = getItemCountForCategory(it)) },
         selectedIndex = currentPageIndex,
         onTabClick = onTabItemClick,
-        chipHeight = 40.dp, // Mango
         badgeBackground = true, // Mango
         selectionPosition = { pagerState.currentPage + pagerState.currentPageOffsetFraction }, // Mango
     )
