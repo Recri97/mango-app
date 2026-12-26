@@ -40,8 +40,8 @@ android {
     defaultConfig {
         applicationId = "app.mango"
 
-        versionCode = 99
-        versionName = "1.16.6"
+        versionCode = 100
+        versionName = "1.16.7"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
