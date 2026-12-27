@@ -87,7 +87,7 @@ class UiPreferences(
     /** The merged Recents tab in the nav; when hidden, Updates and History are listed under More. */
     val showNavRecents: Preference<Boolean> = preferenceStore.getBoolean("pref_show_recents_button", true)
 
-    /** Which of the two the merged Recents tab shows: "updates" or "history". */
+    /** Which page the merged Recents tab shows: "updates", "history" or "added". */
     val recentsMode: Preference<String> = preferenceStore.getString("pref_recents_mode", "updates")
     // Mango <--
 

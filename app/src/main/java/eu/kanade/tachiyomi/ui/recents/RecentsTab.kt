@@ -64,6 +64,10 @@ data object RecentsTab : Tab {
 
     const val MODE_UPDATES = "updates"
     const val MODE_HISTORY = "history"
+    const val MODE_ADDED = "added"
+
+    // Order of the pages and chips
+    private val modes = listOf(MODE_UPDATES, MODE_HISTORY, MODE_ADDED)
 
     override val options: TabOptions
         @Composable
@@ -91,20 +95,19 @@ data object RecentsTab : Tab {
     override fun Content() {
         val modePref = remember { Injekt.get<UiPreferences>().recentsMode }
         val mode by modePref.collectAsState()
-        val showHistory = mode == MODE_HISTORY
+        val modeIndex = modes.indexOf(mode).coerceAtLeast(0)
 
-        // Both screens stay loaded side by side, like the Library categories, so swiping is smooth
-        val pagerState = rememberPagerState(initialPage = if (showHistory) 1 else 0) { 2 }
+        // Neighbouring pages stay loaded side by side, like the Library categories, so swiping is smooth
+        val pagerState = rememberPagerState(initialPage = modeIndex) { modes.size }
         val scope = rememberCoroutineScope()
         LaunchedEffect(pagerState) {
             snapshotFlow { pagerState.settledPage }.collect {
-                modePref.set(if (it == 1) MODE_HISTORY else MODE_UPDATES)
+                modePref.set(modes[it])
             }
         }
-        LaunchedEffect(showHistory) {
-            val target = if (showHistory) 1 else 0
-            if (pagerState.targetPage != target && !pagerState.isScrollInProgress) {
-                pagerState.animateScrollToPage(target)
+        LaunchedEffect(modeIndex) {
+            if (pagerState.targetPage != modeIndex && !pagerState.isScrollInProgress) {
+                pagerState.animateScrollToPage(modeIndex)
             }
         }
 
@@ -136,7 +139,7 @@ data object RecentsTab : Tab {
                     beyondViewportPageCount = if (preloadOther) 1 else 0,
                     key = { it },
                 ) { page ->
-                    // Mango: both pages hold the same buttons. Each toolbar is moved back by the swipe distance and
+                    // Mango: all pages have a toolbar. Each toolbar is moved back by the swipe distance and
                     // clipped to its page, so together they look like one toolbar that stays put
                     val stillToolbar = remember(page) {
                         Modifier.graphicsLayer {
@@ -152,15 +155,20 @@ data object RecentsTab : Tab {
                             LocalRecentsToolbarModifier provides stillToolbar,
                             LocalRecentsPage provides recentsPage,
                         ) {
-                            if (page == 1) HistoryTab.Content() else UpdatesTab.Content()
+                            when (modes[page]) {
+                                MODE_HISTORY -> HistoryTab.Content()
+                                MODE_ADDED -> NewlyAddedPage()
+                                else -> UpdatesTab.Content()
+                            }
                         }
                     }
                 }
-                // One bar for both pages: the pill follows the pager
+                // One bar for all pages: the pill follows the pager
                 FloatingTabBar(
                     items = listOf(
                         FloatingTabItem(title = stringResource(MR.strings.label_recent_updates)),
                         FloatingTabItem(title = stringResource(MR.strings.history)),
+                        FloatingTabItem(title = stringResource(KMR.strings.label_newly_added)),
                     ),
                     selectedIndex = pagerState.targetPage,
                     onTabClick = { scope.launch { pagerState.animateScrollToPage(it) } },

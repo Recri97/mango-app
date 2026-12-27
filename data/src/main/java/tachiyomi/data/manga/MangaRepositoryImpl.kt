@@ -51,6 +51,12 @@ class MangaRepositoryImpl(
         return handler.awaitList { mangasQueries.getFavorites(MangaMapper::mapManga) }
     }
 
+    // Mango -->
+    override fun getFavoritesByDateAddedAsFlow(): Flow<List<Manga>> {
+        return handler.subscribeToList { mangasQueries.getFavoritesByDateAdded(MangaMapper::mapManga) }
+    }
+    // Mango <--
+
     override suspend fun getReadMangaNotInLibrary(): List<Manga> {
         return handler.awaitList { mangasQueries.getReadMangaNotInLibrary(MangaMapper::mapManga) }
     }

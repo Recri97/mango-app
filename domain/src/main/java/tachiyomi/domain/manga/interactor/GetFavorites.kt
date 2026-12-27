@@ -18,6 +18,9 @@ class GetFavorites(
         return mangaRepository.getFavorites()
     }
 
+    // Mango: newest library entries first
+    fun subscribeByDateAdded(): Flow<List<Manga>> = mangaRepository.getFavoritesByDateAddedAsFlow()
+
     fun subscribe(sourceId: Long): Flow<List<Manga>> {
         return mangaRepository.getFavoritesBySourceId(sourceId)
             // KMK -->

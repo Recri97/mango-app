@@ -122,6 +122,12 @@ FROM mangas
 WHERE favorite = 1
 AND source = :sourceId;
 
+getFavoritesByDateAdded:
+SELECT *
+FROM mangas
+WHERE favorite = 1
+ORDER BY date_added DESC;
+
 getDuplicateLibraryManga:
 WITH
 track_dupes AS (

@@ -20,6 +20,9 @@ interface MangaRepository {
 
     suspend fun getReadMangaNotInLibrary(): List<Manga>
 
+    // Mango: newest library entries first
+    fun getFavoritesByDateAddedAsFlow(): Flow<List<Manga>>
+
     suspend fun getLibraryManga(): List<LibraryManga>
 
     fun getLibraryMangaAsFlow(): Flow<List<LibraryManga>>
