@@ -58,7 +58,7 @@ import uy.kohesive.injekt.api.get
 import java.util.Date
 
 // Mango -->
-/** Third page of the Recents tab: library entries, the most recently added first. */
+/** First page of the Recents tab: library entries, the most recently added first. */
 @Composable
 internal fun Screen.NewlyAddedPage() {
     val navigator = LocalNavigator.currentOrThrow
@@ -81,6 +81,7 @@ internal fun Screen.NewlyAddedPage() {
                 searchQuery = searchQuery,
                 onChangeSearchQuery = screenModel::search,
                 scrollBehavior = scrollBehavior,
+                standaloneSearch = true,
             )
         },
     ) { scaffoldPadding ->

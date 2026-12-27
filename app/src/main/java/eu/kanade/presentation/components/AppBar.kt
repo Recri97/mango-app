@@ -395,6 +395,8 @@ fun SearchToolbar(
     // visualTransformation: VisualTransformation = VisualTransformation.None,
     // KMK <--
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    // Mango: no actions next to the search button, so it is a full circle (a pill while expanded)
+    standaloneSearch: Boolean = false,
 ) {
     val focusRequester = remember { FocusRequester() }
     // KMK -->
@@ -465,7 +467,7 @@ fun SearchToolbar(
                     Surface(
                         modifier = Modifier
                             .align(Alignment.CenterEnd)
-                            .offset(x = 1.5.dp)
+                            .offset(x = if (standaloneSearch) 0.dp else 1.5.dp) // Mango
                             .layout { measurable, constraints ->
                                 val collapsed = ToolbarButtonSize.roundToPx()
                                 val width = androidx.compose.ui.util.lerp(
@@ -479,12 +481,11 @@ fun SearchToolbar(
                                 layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                             }
                             .height(ToolbarButtonSize),
-                        shape = RoundedCornerShape(
-                            topStart = 22.dp,
-                            bottomStart = 22.dp,
-                            topEnd = 6.dp,
-                            bottomEnd = 6.dp,
-                        ),
+                        shape = if (standaloneSearch) {
+                            androidx.compose.foundation.shape.CircleShape // Mango
+                        } else {
+                            RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+                        },
                         color = toolbarButtonColor(),
                         contentColor = toolbarButtonContentColor(),
                         border = floatingBorder(),

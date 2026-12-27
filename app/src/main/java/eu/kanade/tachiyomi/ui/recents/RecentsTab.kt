@@ -67,7 +67,7 @@ data object RecentsTab : Tab {
     const val MODE_ADDED = "added"
 
     // Order of the pages and chips
-    private val modes = listOf(MODE_UPDATES, MODE_HISTORY, MODE_ADDED)
+    private val modes = listOf(MODE_ADDED, MODE_UPDATES, MODE_HISTORY)
 
     override val options: TabOptions
         @Composable
@@ -166,9 +166,9 @@ data object RecentsTab : Tab {
                 // One bar for all pages: the pill follows the pager
                 FloatingTabBar(
                     items = listOf(
+                        FloatingTabItem(title = stringResource(KMR.strings.label_newly_added)),
                         FloatingTabItem(title = stringResource(MR.strings.label_recent_updates)),
                         FloatingTabItem(title = stringResource(MR.strings.history)),
-                        FloatingTabItem(title = stringResource(KMR.strings.label_newly_added)),
                     ),
                     selectedIndex = pagerState.targetPage,
                     onTabClick = { scope.launch { pagerState.animateScrollToPage(it) } },
