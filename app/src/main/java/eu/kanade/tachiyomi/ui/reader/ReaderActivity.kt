@@ -478,6 +478,7 @@ class ReaderActivity : BaseActivity() {
                 }
 
                 ReaderViewModel.Dialog.AutoScrollHelp -> AlertDialog(
+                    showCloseButton = false, // Mango: OK is enough
                     onDismissRequest = onDismissRequest,
                     confirmButton = {
                         TextButton(onClick = onDismissRequest) {
@@ -489,6 +490,7 @@ class ReaderActivity : BaseActivity() {
                 )
 
                 ReaderViewModel.Dialog.BoostPageHelp -> AlertDialog(
+                    showCloseButton = false, // Mango: OK is enough
                     onDismissRequest = onDismissRequest,
                     confirmButton = {
                         TextButton(onClick = onDismissRequest) {
@@ -500,6 +502,7 @@ class ReaderActivity : BaseActivity() {
                 )
 
                 ReaderViewModel.Dialog.RetryAllHelp -> AlertDialog(
+                    showCloseButton = false, // Mango: OK is enough
                     onDismissRequest = onDismissRequest,
                     confirmButton = {
                         TextButton(onClick = onDismissRequest) {
