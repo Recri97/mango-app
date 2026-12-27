@@ -1575,8 +1575,9 @@ private fun FilterFab(
     androidx.compose.animation.AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(),
-        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut(),
+        // Mango: fade only. With a scale animation the button could be drawn but not receive touches
+        enter = androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.fadeOut(),
     ) {
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         val colors = MaterialTheme.colorScheme
@@ -1609,8 +1610,9 @@ private fun ScrollToTopButton(
     androidx.compose.animation.AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.scaleIn(),
-        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.scaleOut(),
+        // Mango: fade only. With a scale animation the button could be drawn but not receive touches
+        enter = androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.fadeOut(),
     ) {
         val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         androidx.compose.material3.SmallFloatingActionButton(
