@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -189,25 +190,31 @@ internal fun Screen.NewlyAddedPage() {
                             }
                             entries.forEachIndexed { index, manga ->
                                 item(key = "added-${manga.id}", contentType = "item") {
-                                    NewlyAddedItem(
-                                        manga = manga,
-                                        selected = manga.id in selection,
-                                        onClick = {
-                                            if (selecting) {
+                                    // Mango: build the row again when its place in the card changes, so the
+                                    // corners cannot keep the old shape after an entry is added or removed
+                                    val first = index == 0
+                                    val last = index == entries.lastIndex
+                                    key(first, last) {
+                                        NewlyAddedItem(
+                                            manga = manga,
+                                            selected = manga.id in selection,
+                                            onClick = {
+                                                if (selecting) {
+                                                    screenModel.toggle(manga)
+                                                } else {
+                                                    navigator.push(MangaScreen(manga.id))
+                                                }
+                                            },
+                                            onLongClick = {
+                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                                 screenModel.toggle(manga)
-                                            } else {
-                                                navigator.push(MangaScreen(manga.id))
-                                            }
-                                        },
-                                        onLongClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            screenModel.toggle(manga)
-                                        },
-                                        onClickDelete = { screenModel.askDelete(listOf(manga)) },
-                                        modifier = Modifier.animateItemFastScroll().then(
-                                            cardItemModifier(first = index == 0, last = index == entries.lastIndex),
-                                        ),
-                                    )
+                                            },
+                                            onClickDelete = { screenModel.askDelete(listOf(manga)) },
+                                            modifier = Modifier.animateItemFastScroll().then(
+                                                cardItemModifier(first = first, last = last),
+                                            ),
+                                        )
+                                    }
                                 }
                             }
                         }
