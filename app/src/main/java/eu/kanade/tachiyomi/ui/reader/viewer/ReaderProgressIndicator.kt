@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.isVisible
@@ -63,6 +64,7 @@ class ReaderProgressIndicator @JvmOverloads constructor(
             // Real Material 3 Expressive wavy indicator, configured like DropSauce's reader loader:
             // indeterminate until the page reports progress, then follows it.
             val primary = MaterialTheme.colorScheme.primary
+            val trackColor = primary.copy(alpha = 0.2f).compositeOver(MaterialTheme.colorScheme.surface).toArgb()
             val value = progress
             AndroidView(
                 factory = { ctx ->
@@ -70,7 +72,7 @@ class ReaderProgressIndicator @JvmOverloads constructor(
                 },
                 update = { bar ->
                     bar.setIndicatorColor(primary.toArgb())
-                    bar.trackColor = primary.copy(alpha = 0.2f).toArgb()
+                    bar.trackColor = trackColor // Mango: opaque, so the round ends do not show as two darker dots
                     if (value <= 0f) {
                         if (!bar.isIndeterminate) bar.isIndeterminate = true
                     } else {
