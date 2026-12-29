@@ -10,55 +10,40 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import eu.kanade.presentation.manga.components.MarkdownRender
+import com.mikepenz.markdown.model.State
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.screens.InfoScreen
 
 @Composable
 fun NewUpdateScreen(
     versionName: String,
-    changelogInfo: String,
+    // KMK -->
+    releaseNotes: State,
+    // KMK <--
     onOpenInBrowser: () -> Unit,
     onRejectUpdate: () -> Unit,
     onAcceptUpdate: () -> Unit,
 ) {
-    InfoScreen(
-        icon = MaterialSymbols.Rounded.Verified,
+    // KMK -->
+    ReleaseNotesInfoScreen(
+        // KMK <--
         headingText = stringResource(MR.strings.update_check_notification_update_available),
         subtitleText = stringResource(SYMR.strings.latest_, versionName),
         acceptText = stringResource(MR.strings.update_check_confirm),
         onAcceptClick = onAcceptUpdate,
         rejectText = stringResource(MR.strings.action_not_now),
         onRejectClick = onRejectUpdate,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = MaterialTheme.padding.large),
-        ) {
-            MarkdownRender(
-                content = changelogInfo.trimIndent(),
-                flavour = GFMFlavourDescriptor(),
-            )
-
-            TextButton(
-                onClick = onOpenInBrowser,
-                modifier = Modifier.padding(top = MaterialTheme.padding.small),
-            ) {
-                Text(text = stringResource(MR.strings.update_check_open))
-                Spacer(modifier = Modifier.width(MaterialTheme.padding.extraSmall))
-                Icon(imageVector = MaterialSymbols.AutoMirroredRounded.OpenInNew, contentDescription = null)
-            }
-        }
-    }
+        icon = MaterialSymbols.Rounded.Verified,
+        // KMK -->
+        releaseNotes = releaseNotes,
+        onOpenInBrowser = onOpenInBrowser,
+        // KMK <--
+    )
 }
 
 @PreviewLightDark
@@ -67,14 +52,18 @@ private fun NewUpdateScreenPreview() {
     TachiyomiPreviewTheme {
         NewUpdateScreen(
             versionName = "v0.99.9",
-            changelogInfo = """
+            // KMK -->
+            releaseNotes = rememberReleaseNotesState(
+                """
                 ## Yay
                 Foobar
 
                 ### More info
                 - Hello
                 - World
-            """.trimIndent(),
+                """,
+            ),
+            // KMK <--
             onOpenInBrowser = {},
             onRejectUpdate = {},
             onAcceptUpdate = {},
