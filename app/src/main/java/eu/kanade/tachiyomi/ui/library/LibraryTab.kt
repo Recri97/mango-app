@@ -464,7 +464,9 @@ data object LibraryTab : Tab {
 
                 // AM (DISCORD) -->
                 with(DiscordRPCService) {
-                    discordScope.launchIO { setScreen(context, DiscordScreen.LIBRARY) }
+                    // KMK -->
+                    requestScreen(context, DiscordScreen.LIBRARY)
+                    // KMK <--
                 }
                 // <-- AM (DISCORD)
             }
