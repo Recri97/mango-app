@@ -70,7 +70,6 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -390,18 +389,15 @@ fun SearchToolbar(
     onClickCloseSearch: () -> Unit = { onChangeSearchQuery(null) },
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    // KMK -->
-    // The state-based BasicTextField doesn't take a VisualTransformation (no caller used it).
-    // visualTransformation: VisualTransformation = VisualTransformation.None,
-    // KMK <--
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     // Mango: no actions next to the search button, so it is a full circle (a pill while expanded)
     standaloneSearch: Boolean = false,
 ) {
     val focusRequester = remember { FocusRequester() }
     // KMK -->
-    // State-based text field so the cursor/selection handles can be dragged
-    val textFieldState = rememberSearchTextFieldState(
+    // Komikku's helper also ignores late echoes of what this field sent, so a screen model catching up
+    // late can't overwrite what the user typed in the meantime (see SearchTextFieldState.kt)
+    val searchFieldState = rememberSearchTextFieldState(
         query = searchQuery,
         onQueryChange = onChangeSearchQuery,
     )
@@ -439,7 +435,7 @@ fun SearchToolbar(
                     // KMK <--
                     val searchAndClearFocus: () -> Unit = f@{
                         // KMK -->
-                        val currentQuery = textFieldState.text.toString()
+                        val currentQuery = searchFieldState.text.toString()
                         if (currentQuery.isBlank()) return@f
                         // Make sure the latest text reached the caller before searching
                         if (currentQuery != searchQuery) onChangeSearchQuery(currentQuery)
@@ -507,7 +503,7 @@ fun SearchToolbar(
                                     // KMK -->
                                     // State-based text field so the cursor/selection handles can be dragged
                                     BasicTextField(
-                                        state = textFieldState,
+                                        state = searchFieldState,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .focusRequester(focusRequester)
@@ -525,7 +521,7 @@ fun SearchToolbar(
                                         interactionSource = interactionSource,
                                     )
                                     // KMK <--
-                                    if (textFieldState.text.isEmpty()) {
+                                    if (searchFieldState.text.isEmpty()) {
                                         Text(
                                             modifier = Modifier.secondaryItemAlpha(),
                                             text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
@@ -538,14 +534,14 @@ fun SearchToolbar(
                                         )
                                     }
                                 }
-                                if (textFieldState.text.isNotEmpty()) {
+                                if (searchFieldState.text.isNotEmpty()) {
                                     ToolbarIconButton(
                                         icon = MaterialSymbols.Rounded.Close,
                                         contentDescription = stringResource(MR.strings.action_reset),
                                         onClick = {
                                             // KMK -->
                                             // Clear the field right away instead of waiting for the query to come back
-                                            textFieldState.clearText()
+                                            searchFieldState.clearText()
                                             // KMK <--
                                             onChangeSearchQuery("")
                                             focusRequester.requestFocus()
