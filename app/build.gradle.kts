@@ -63,12 +63,12 @@ android {
     }
 
     buildTypes {
-        val debug by getting {
+        val debug = getByName("debug") {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-${getLatestCommitCount()}"
             isPseudoLocalesEnabled = true
         }
-        val release by getting {
+        val release = getByName("release") {
             signingConfig = signingConfigs.getByName("debug")
             resValue("string", "app_name", "Mango")
             isMinifyEnabled = Config.enableCodeShrink
@@ -126,10 +126,13 @@ android {
 
     sourceSets {
         // Stable: Mango logo/colours from src/beta/res (they replace the Komikku ones from main).
-        getByName("release").res.srcDirs("src/beta/res")
+        getByName("release").res.directories.add("src/beta/res")
         // Beta: same files, but anything in src/preview/res wins (see prepareBetaRes above).
-        getByName("preview").res.setSrcDirs(listOf(betaResDir))
-        getByName("benchmark").res.srcDirs("src/debug/res")
+        getByName("preview").res.directories.apply {
+            clear()
+            add(betaResDir.get().asFile.absolutePath)
+        }
+        getByName("benchmark").res.directories.add("src/debug/res")
     }
 
     splits {
@@ -176,13 +179,11 @@ android {
     }
 
     buildFeatures {
+        // Mango: AGP 9 turns this off by default; app_name is set with resValue
+        resValues = true
         viewBinding = true
         buildConfig = true
         aidl = true
-
-        // Disable some unused things
-        renderScript = false
-        shaders = false
     }
 
     lint {
@@ -383,11 +384,5 @@ androidComponents {
         // Only excluding in standard flavor because this breaks
         // Layout Inspector's Compose tree
         it.packaging.resources.excludes.add("META-INF/*.version")
-    }
-}
-
-buildscript {
-    dependencies {
-        classpath(libs.kotlin.gradle)
     }
 }
