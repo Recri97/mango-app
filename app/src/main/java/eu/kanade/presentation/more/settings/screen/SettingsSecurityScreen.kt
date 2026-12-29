@@ -353,9 +353,10 @@ object SettingsSecurityScreen : SearchableSettings {
                         ) {
                             Icon(
                                 imageVector = if (passwordVisibility) {
-                                    MaterialSymbols.RoundedFilled.Visibility
-                                } else {
+                                    // Mango: show the action, as upstream does
                                     MaterialSymbols.RoundedFilled.VisibilityOff
+                                } else {
+                                    MaterialSymbols.RoundedFilled.Visibility
                                 },
                                 contentDescription = null,
                             )
