@@ -220,6 +220,7 @@ fun FeedAddDialog(
     // KMK <--
     var selected by remember { mutableStateOf<Int?>(null) }
     AlertDialog(
+        showCloseButton = false, // Mango
         title = {
             Text(text = stringResource(SYMR.strings.feed))
         },
@@ -255,6 +256,7 @@ fun FeedAddSearchDialog(
 ) {
     var selected by remember { mutableStateOf<Int?>(null) }
     AlertDialog(
+        showCloseButton = false, // Mango
         title = {
             Text(text = source.name)
         },
