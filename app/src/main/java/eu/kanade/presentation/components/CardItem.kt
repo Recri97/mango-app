@@ -17,8 +17,8 @@ fun cardItemModifier(
     joinedTop: Boolean = false,
     joinedBottom: Boolean = false,
     color: androidx.compose.ui.graphics.Color = cardContainerColor(),
-    // Side margin of the card (8dp by default)
-    horizontalMargin: androidx.compose.ui.unit.Dp = 8.dp,
+    // Side margin of the card (12dp by default, same as Settings)
+    horizontalMargin: androidx.compose.ui.unit.Dp = 12.dp,
 ): Modifier {
     val big = 24.dp
     val small = 4.dp

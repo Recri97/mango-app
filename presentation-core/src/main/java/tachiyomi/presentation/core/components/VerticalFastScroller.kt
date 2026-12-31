@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -83,7 +84,9 @@ fun VerticalFastScroller(
             val layoutInfo = listState.layoutInfo
             if (layoutInfo.visibleItemsInfo.isEmpty() || layoutInfo.totalItemsCount == 0) return@subcompose
 
-            val thumbTopPadding = with(LocalDensity.current) { topContentPadding.toPx() }
+            val thumbTopPadding = with(LocalDensity.current) {
+                (topContentPadding + LocalFastScrollerTopInset.current).toPx()
+            }
             var thumbOffsetY by remember(thumbTopPadding) { mutableFloatStateOf(thumbTopPadding) }
 
             val dragInteractionSource = remember { MutableInteractionSource() }
@@ -303,7 +306,9 @@ fun VerticalGridFastScroller(
                 layoutInfo.visibleItemsInfo.size < layoutInfo.totalItemsCount
             }
             if (!showScroller) return@subcompose
-            val thumbTopPadding = with(LocalDensity.current) { topContentPadding.toPx() }
+            val thumbTopPadding = with(LocalDensity.current) {
+                (topContentPadding + LocalFastScrollerTopInset.current).toPx()
+            }
             var thumbOffsetY by remember(thumbTopPadding) { mutableFloatStateOf(thumbTopPadding) }
 
             val dragInteractionSource = remember { MutableInteractionSource() }
@@ -459,6 +464,9 @@ private class MutableData<T>(var value: T)
 object Scroller {
     const val STICKY_HEADER_KEY_PREFIX = "sticky:"
 }
+
+// Mango: extra space above the scroll thumb, for title bars that cut content with rounded corners
+val LocalFastScrollerTopInset = staticCompositionLocalOf { 0.dp }
 
 private val ThumbLength = 48.dp
 private val ThumbThickness = 12.dp

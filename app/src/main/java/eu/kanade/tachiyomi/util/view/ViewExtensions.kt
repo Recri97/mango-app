@@ -27,10 +27,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.LocalOldUi
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.tachiyomi.R
+import tachiyomi.presentation.core.components.LocalFastScrollerTopInset
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -54,6 +56,8 @@ inline fun ComponentActivity.setComposeContent(
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
                 LocalOldUi provides rememberUseOldUi(), // Mango
+                // Mango: the scroll thumb starts below the rounded corner of the old UI title bar
+                LocalFastScrollerTopInset provides if (rememberUseOldUi()) 16.dp else 0.dp,
             ) {
                 content()
             }
@@ -71,6 +75,8 @@ fun ComposeView.setComposeContent(
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
                 LocalOldUi provides rememberUseOldUi(), // Mango
+                // Mango: the scroll thumb starts below the rounded corner of the old UI title bar
+                LocalFastScrollerTopInset provides if (rememberUseOldUi()) 16.dp else 0.dp,
             ) {
                 content()
             }

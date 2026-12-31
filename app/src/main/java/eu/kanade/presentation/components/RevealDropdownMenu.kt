@@ -439,7 +439,7 @@ fun Modifier.topBarGradient(
     }
 
 // Mango -->
-// Same as DropSauce's cover grids: the corner of a cover, pulled in to where the outer covers start
+// The corner starts at the edge of the card lists (12dp), so no sliver of a card sticks out beside it
 private val ContentCorner = 16.dp
 private val ContentInset = 12.dp
 
@@ -454,14 +454,17 @@ private fun DrawScope.drawRoundedBar(color: Color, progress: Float) {
     val bottom = size.height
     val start = ContentInset.toPx()
     val end = size.width - start
+    // Both shapes also fill the margin outside the corner, so nothing pokes out at the screen edges
     val left = Path().apply {
-        moveTo(start, bottom)
+        moveTo(0f, bottom)
         lineTo(start + r, bottom)
         arcTo(Rect(start, bottom, start + 2 * r, bottom + 2 * r), 270f, -90f, false)
+        lineTo(0f, bottom + r)
         close()
     }
     val right = Path().apply {
-        moveTo(end, bottom)
+        moveTo(size.width, bottom)
+        lineTo(size.width, bottom + r)
         lineTo(end, bottom + r)
         arcTo(Rect(end - 2 * r, bottom, end, bottom + 2 * r), 0f, -90f, false)
         close()
