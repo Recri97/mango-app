@@ -174,7 +174,7 @@ class ReaderPreferences(
     val readWithLongTap: Preference<Boolean> = preferenceStore.getBoolean("reader_long_tap", true)
 
     // Mango: hold a speech bubble to zoom in on it
-    val speechBubbleZoom: Preference<Boolean> = preferenceStore.getBoolean("reader_speech_bubble_zoom", true)
+    val speechBubbleZoom: Preference<Boolean> = preferenceStore.getBoolean("reader_speech_bubble_zoom", false)
 
     // Mango: 0 = small, 1 = normal, 2 = large
     val speechBubbleSize: Preference<Int> = preferenceStore.getInt("reader_speech_bubble_size", 1)

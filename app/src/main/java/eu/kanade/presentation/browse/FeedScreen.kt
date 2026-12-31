@@ -2,6 +2,7 @@ package eu.kanade.presentation.browse
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import eu.kanade.presentation.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -28,6 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.browse.components.GlobalSearchCardRow
@@ -35,6 +37,8 @@ import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.SourceIcon
+import eu.kanade.presentation.components.AlertDialog
+import eu.kanade.presentation.components.LocalOldUi
 import eu.kanade.presentation.components.SourcesSearchBox
 import eu.kanade.presentation.components.roundedPageViewport
 import eu.kanade.tachiyomi.source.Source
@@ -68,6 +72,9 @@ data class FeedItemUI(
     val subtitle: String,
     val results: List<Manga>?,
 )
+
+// Mango: 8dp keeps the selection outline of the outermost cover whole
+private val FeedPageInset = 8.dp
 
 @Composable
 fun FeedScreen(
@@ -114,7 +121,11 @@ fun FeedScreen(
                     // Mango: rounded top that moves with the page during a tab swipe ("Use old UI")
                     modifier = Modifier
                         .fillMaxSize()
-                        .roundedPageViewport(contentPadding.calculateTopPadding()),
+                        .roundedPageViewport(
+                            top = contentPadding.calculateTopPadding(),
+                            inset = FeedPageInset,
+                            radius = 16.dp,
+                        ),
                 ) {
                     // KMK -->
                     val feeds = state.items.orEmpty()
@@ -175,15 +186,24 @@ fun FeedItem(
             GlobalSearchErrorResultItem(message = stringResource(MR.strings.no_results_found))
         }
         else -> {
-            GlobalSearchCardRow(
-                titles = item.results,
-                getManga = getMangaState,
-                onClick = onClickManga,
-                // KMK -->
-                onLongClick = onLongClickManga,
-                selection = selection,
-                // KMK <--
-            )
+            // Mango: covers scrolling sideways stop at the same margin as the rounded page corners
+            val oldUi = LocalOldUi.current
+            Box(
+                modifier = Modifier.drawWithContent {
+                    val inset = if (oldUi) FeedPageInset.toPx() else 0f
+                    clipRect(left = inset, right = size.width - inset) { this@drawWithContent.drawContent() }
+                },
+            ) {
+                GlobalSearchCardRow(
+                    titles = item.results,
+                    getManga = getMangaState,
+                    onClick = onClickManga,
+                    // KMK -->
+                    onLongClick = onLongClickManga,
+                    selection = selection,
+                    // KMK <--
+                )
+            }
         }
     }
 }
