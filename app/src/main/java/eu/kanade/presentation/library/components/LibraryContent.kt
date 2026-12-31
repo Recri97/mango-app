@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
+import eu.kanade.presentation.components.LocalOldUi
 import eu.kanade.presentation.components.TopBarsScrim
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.tachiyomi.ui.library.LibraryItem
@@ -65,6 +66,7 @@ fun LibraryContent(
     val toolbarHeight = contentPadding.calculateTopPadding()
     // Mango: 0 at the start position, 1 once the grid scrolled a little (drives the scrim tail)
     val scrollFade = remember { mutableFloatStateOf(0f) }
+    val oldUi = LocalOldUi.current // Mango
 
     Box(
         modifier = Modifier.padding(
@@ -143,8 +145,8 @@ fun LibraryContent(
             height = toolbarHeight + tabsHeight,
             modifier = Modifier.align(Alignment.TopCenter),
             solidHeight = toolbarHeight, // Mango: covers show faintly through the title bar (see topBarScrim)
-            tailProgress = { scrollFade.floatValue }, // Mango: no gradient over the first row before scrolling
-            solidInset = 0.dp, // Mango: the pages swipe sideways under the bar
+            // Mango: no gradient before scrolling. Old UI: flat bar, the pages round their own corners
+            tailProgress = { if (oldUi) 0f else scrollFade.floatValue },
         )
 
         if (showTabs) {

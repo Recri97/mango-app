@@ -109,6 +109,7 @@ fun TabbedScreen(
         // Mango: one scroll counter per tab, so the scrim tail only shows after scrolling
         val scrollFades = remember(tabs.size) { List(tabs.size) { ScrollFadeTracker() } }
         val fadeDistance = rememberScrollFadeDistance()
+        val oldUi = LocalOldUi.current // Mango
 
         Box(
             modifier = Modifier.padding(
@@ -137,13 +138,13 @@ fun TabbedScreen(
                 modifier = Modifier.align(Alignment.TopCenter),
                 solidHeight = toolbarHeight, // Mango
                 tailProgress = {
-                    if (tabs.getOrNull(state.currentPage)?.scrimTail == false) {
+                    // Old UI: flat bar, static corners would cut the pages while they swipe
+                    if (oldUi || tabs.getOrNull(state.currentPage)?.scrimTail == false) {
                         0f
                     } else {
                         scrollFades.getOrNull(state.currentPage)?.progress(fadeDistance) ?: 1f
                     }
                 }, // Mango
-                solidInset = 0.dp, // Mango: the pages swipe sideways under the bar
             )
 
             // Fixed width floating bar: the tabs share the full width equally

@@ -8,9 +8,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -64,20 +67,40 @@ fun Modifier.roundedCardViewport(state: LazyListState, top: Dp): Modifier {
         // Same outer radius and side margin as the cards
         val r = 24.dp.toPx() * progress
         if (r <= 0.5f) return@drawWithContent
-        val y = top.toPx()
-        val start = 12.dp.toPx()
-        val end = size.width - start
-        val corners = Path().apply {
-            moveTo(start, y)
-            lineTo(start + r, y)
-            arcTo(Rect(start, y, start + 2 * r, y + 2 * r), 270f, -90f, false)
-            close()
-            moveTo(end, y)
-            lineTo(end, y + r)
-            arcTo(Rect(end - 2 * r, y, end, y + 2 * r), 0f, -90f, false)
-            close()
+        drawPath(topCornerWedges(size.width, top.toPx(), 12.dp.toPx(), r), color)
+    }
+}
+
+/**
+ * Old UI only: for pages without a single list state (Library, Feed). Cuts the two top corners of a pager page
+ * [top] below its top edge, so the corners travel with the page during a swipe. Only the corners are cut: the
+ * side margins and the fast scroller stay untouched.
+ *
+ * @param inset distance of the corners from the page edges, the side margin of the content
+ */
+@Composable
+fun Modifier.roundedPageViewport(top: Dp, inset: Dp = 0.dp): Modifier {
+    if (!LocalOldUi.current) return this
+    return drawWithCache {
+        val corners = topCornerWedges(size.width, top.toPx(), inset.toPx(), 24.dp.toPx())
+        onDrawWithContent {
+            clipPath(corners, ClipOp.Difference) { this@onDrawWithContent.drawContent() }
         }
-        drawPath(corners, color)
+    }
+}
+
+/** The area outside two rounded top corners of radius [r], [inset] from the sides, starting at [y]. */
+private fun topCornerWedges(width: Float, y: Float, inset: Float, r: Float): Path {
+    val end = width - inset
+    return Path().apply {
+        moveTo(inset, y)
+        lineTo(inset + r, y)
+        arcTo(Rect(inset, y, inset + 2 * r, y + 2 * r), 270f, -90f, false)
+        close()
+        moveTo(end, y)
+        lineTo(end, y + r)
+        arcTo(Rect(end - 2 * r, y, end, y + 2 * r), 0f, -90f, false)
+        close()
     }
 }
 // Mango <--

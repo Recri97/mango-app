@@ -36,6 +36,7 @@ import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.SourceIcon
 import eu.kanade.presentation.components.SourcesSearchBox
+import eu.kanade.presentation.components.roundedPageViewport
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenState
@@ -110,7 +111,10 @@ fun FeedScreen(
             ) {
                 ScrollbarLazyColumn(
                     contentPadding = contentPadding + topSmallPaddingValues,
-                    modifier = Modifier.fillMaxSize(),
+                    // Mango: rounded top that moves with the page during a tab swipe ("Use old UI")
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .roundedPageViewport(contentPadding.calculateTopPadding()),
                 ) {
                     // KMK -->
                     val feeds = state.items.orEmpty()
