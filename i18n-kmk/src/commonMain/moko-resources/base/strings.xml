@@ -260,4 +260,11 @@
     <string name="pref_discord_show_discord_button">Show Discord Button</string>
     <string name="pref_discord_show_discord_button_summary">Displays a button to join the Discord server</string>
     <string name="pref_use_old_ui">Use old UI</string>
+    <!-- Mango: speech bubble zoom -->
+    <string name="pref_speech_bubble_zoom">Hold a speech bubble to zoom</string>
+    <string name="pref_speech_bubble_zoom_summary">Replaces long tap actions while the reader menu is hidden</string>
+    <string name="pref_speech_bubble_size">Speech bubble zoom size</string>
+    <string name="speech_bubble_size_small">Small</string>
+    <string name="speech_bubble_size_normal">Normal</string>
+    <string name="speech_bubble_size_large">Large</string>
 </resources>

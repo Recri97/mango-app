@@ -37,6 +37,7 @@ import com.github.chrisbanes.photoview.PhotoView
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.data.coil.cropBorders
 import eu.kanade.tachiyomi.data.coil.customDecoder
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.LandscapeZoomScaleType
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonSubsamplingImageView
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
@@ -317,6 +318,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
         }
     }
 
+    // Mango
+    private fun isBubbleZoomEnabled() = Injekt.get<ReaderPreferences>().speechBubbleZoom.get()
+
     private fun setNonAnimatedImage(
         data: Any,
         config: Config,
@@ -346,7 +350,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
             }
             is BufferedSource -> {
                 if (!isWebtoon || alwaysDecodeLongStripWithSSIV) {
-                    setHardwareConfig(ImageUtil.canUseHardwareBitmap(data))
+                    // Mango: speech bubble zoom reads the page pixels, which hardware bitmaps don't allow
+                    setHardwareConfig(!isBubbleZoomEnabled() && ImageUtil.canUseHardwareBitmap(data))
                     setImage(ImageSource.inputStream(data.inputStream()))
                     isVisible = true
                     return@apply
@@ -355,6 +360,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
                 ImageRequest.Builder(context)
                     .data(data)
                     .memoryCachePolicy(CachePolicy.DISABLED)
+                    // Mango: see above
+                    .allowHardware(!isBubbleZoomEnabled())
                     .diskCachePolicy(CachePolicy.DISABLED)
                     .target(
                         onSuccess = { result ->

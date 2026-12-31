@@ -543,6 +543,22 @@ object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.readWithLongTap,
                     title = stringResource(MR.strings.pref_read_with_long_tap),
                 ),
+                // Mango -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.speechBubbleZoom,
+                    title = stringResource(KMR.strings.pref_speech_bubble_zoom),
+                    subtitle = stringResource(KMR.strings.pref_speech_bubble_zoom_summary),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.speechBubbleSize,
+                    entries = persistentMapOf(
+                        0 to stringResource(KMR.strings.speech_bubble_size_small),
+                        1 to stringResource(KMR.strings.speech_bubble_size_normal),
+                        2 to stringResource(KMR.strings.speech_bubble_size_large),
+                    ),
+                    title = stringResource(KMR.strings.pref_speech_bubble_size),
+                ),
+                // Mango <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.folderPerManga,
                     title = stringResource(MR.strings.pref_create_folder_per_manga),

@@ -135,7 +135,10 @@ abstract class PagerViewer(
             }
         }
         pager.longTapListener = f@{
-            if (activity.viewModel.state.value.menuVisible || config.longTapEnabled) {
+            // Mango: holding zooms a speech bubble instead; page actions stay available with the menu open
+            if (activity.viewModel.state.value.menuVisible ||
+                (config.longTapEnabled && !activity.isBubbleZoomEnabled)
+            ) {
                 val item = adapter.joinedItems.getOrNull(pager.currentItem)
                 val firstPage = item?.first as? ReaderPage
                 val secondPage = item?.second as? ReaderPage

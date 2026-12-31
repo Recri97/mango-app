@@ -147,7 +147,10 @@ class WebtoonViewer(
             }
         }
         recycler.longTapListener = f@{ event ->
-            if (activity.viewModel.state.value.menuVisible || config.longTapEnabled) {
+            // Mango: holding zooms a speech bubble instead; page actions stay available with the menu open
+            if (activity.viewModel.state.value.menuVisible ||
+                (config.longTapEnabled && !activity.isBubbleZoomEnabled)
+            ) {
                 val child = recycler.findChildViewUnder(event.x, event.y)
                 if (child != null) {
                     val position = recycler.getChildAdapterPosition(child)

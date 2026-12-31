@@ -100,6 +100,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
+import eu.kanade.tachiyomi.ui.reader.viewer.bubble.BubbleHoldController
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.VerticalPagerViewer
@@ -200,6 +201,29 @@ class ReaderActivity : BaseActivity() {
 
     var isScrollingThroughPages = false
         private set
+
+    // Mango --> speech bubble zoom
+    private var pagePaint: Paint? = null
+
+    private val bubbleHold by lazy {
+        BubbleHoldController(
+            activity = this,
+            root = binding.readerContainer,
+            reader = binding.viewerContainer,
+            pagePaint = { pagePaint },
+            isAllowed = { isBubbleZoomEnabled && !viewModel.state.value.menuVisible },
+            size = { readerPreferences.speechBubbleSize.get() },
+        )
+    }
+
+    val isBubbleZoomEnabled: Boolean
+        get() = readerPreferences.speechBubbleZoom.get()
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (!::binding.isInitialized) return super.dispatchTouchEvent(ev)
+        return bubbleHold.dispatchTouchEvent(ev) { super.dispatchTouchEvent(it) }
+    }
+    // Mango <--
 
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
@@ -540,6 +564,9 @@ class ReaderActivity : BaseActivity() {
         // KMK <--
         updateDiscordRPC(exitingReader = true)
         // <-- AM (DISCORD)
+
+        // Mango: close the speech bubble close-up
+        if (::binding.isInitialized) bubbleHold.dismiss(animate = false)
 
         super.onPause()
     }
@@ -1549,6 +1576,7 @@ class ReaderActivity : BaseActivity() {
             } else {
                 null
             }
+            pagePaint = paint
             binding.viewerContainer.setLayerType(LAYER_TYPE_HARDWARE, paint)
         }
     }
