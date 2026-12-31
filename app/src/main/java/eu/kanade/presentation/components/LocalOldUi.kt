@@ -1,0 +1,12 @@
+package eu.kanade.presentation.components
+
+import androidx.compose.runtime.staticCompositionLocalOf
+
+// Mango -->
+/**
+ * "Use old UI" (Settings > Appearance). Off (default): the gradient title bars and floating chips of Mango.
+ * On: the solid title bars, tab rows and filter chips of Komikku.
+ * The manga details screen and the reader look the same either way.
+ */
+val LocalOldUi = staticCompositionLocalOf { false }
+// Mango <--

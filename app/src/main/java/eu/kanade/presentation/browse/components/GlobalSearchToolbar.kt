@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.FloatingTabBar
 import eu.kanade.presentation.components.FloatingTabItem
+import eu.kanade.presentation.components.LocalOldUi
 import eu.kanade.presentation.components.LocalToolbarGradient
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.rememberScrollFade
@@ -47,7 +48,13 @@ fun GlobalSearchToolbar(
 ) {
     // Mango --> one gradient over the search bar and the chips, the results scroll under it
     val tailProgress = rememberScrollFade(scrollBehavior)
-    Column(modifier = Modifier.topBarGradient(toolbarFadeColor(), tailProgress = tailProgress)) {
+    Column(
+        modifier = Modifier.topBarGradient(
+            toolbarFadeColor(),
+            tailProgress = tailProgress,
+            solid = LocalOldUi.current, // Mango
+        ),
+    ) {
         Box {
             CompositionLocalProvider(LocalToolbarGradient provides false) {
                 // Mango <--

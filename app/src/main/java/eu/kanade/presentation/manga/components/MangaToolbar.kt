@@ -43,7 +43,6 @@ import eu.kanade.presentation.components.SelectionTopBar
 import eu.kanade.presentation.components.floatingBorder
 import eu.kanade.presentation.components.toolbarButtonColor
 import eu.kanade.presentation.components.toolbarButtonContentColor
-import eu.kanade.presentation.components.toolbarFadeColor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -137,6 +136,7 @@ fun MangaToolbar(
             onSelectAll = onSelectAll,
             onInvertSelection = onInvertSelection,
             modifier = modifier,
+            gradient = true, // Mango: details keep their look
         )
         return
     }
@@ -210,7 +210,7 @@ fun MangaToolbar(
     }
     val isSearching = searchQuery != null
     BackHandler(enabled = isSearching) { onSearchQueryChange(null) }
-    val fadeColor = toolbarFadeColor()
+    val fadeColor = MaterialTheme.colorScheme.background // Mango: not tied to "Use old UI"
     // Mango: original title bar style
     val titleStyle = MaterialTheme.typography.titleLarge
     var downloadExpanded by remember { mutableStateOf(false) }

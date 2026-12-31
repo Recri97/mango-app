@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -39,6 +40,7 @@ import eu.kanade.domain.source.model.installedExtension
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.SourceIcon
 import eu.kanade.presentation.components.AnimatedFloatingSearchBox
+import eu.kanade.presentation.components.LocalOldUi
 import eu.kanade.presentation.components.SOURCE_SEARCH_BOX_HEIGHT
 import eu.kanade.presentation.components.rememberScrollFadeDistance
 import eu.kanade.presentation.util.animateItemFastScroll
@@ -204,11 +206,15 @@ private fun MigrateSourceList(
                 .onSizeChanged { headerHeightPx = it.height }
                 // Mango: soft page-coloured backdrop (only once scrolled) so the rows do not show through the text
                 .background(
-                    Brush.verticalGradient(
-                        0f to MaterialTheme.colorScheme.background.copy(alpha = 0.96f * tailProgress),
-                        0.8f to MaterialTheme.colorScheme.background.copy(alpha = 0.9f * tailProgress),
-                        1f to Color.Transparent,
-                    ),
+                    if (!LocalOldUi.current) {
+                        Brush.verticalGradient(
+                            0f to MaterialTheme.colorScheme.background.copy(alpha = 0.96f * tailProgress),
+                            0.8f to MaterialTheme.colorScheme.background.copy(alpha = 0.9f * tailProgress),
+                            1f to Color.Transparent,
+                        )
+                    } else {
+                        SolidColor(MaterialTheme.colorScheme.surface)
+                    },
                 )
                 .padding(start = MaterialTheme.padding.medium),
             verticalAlignment = Alignment.CenterVertically,

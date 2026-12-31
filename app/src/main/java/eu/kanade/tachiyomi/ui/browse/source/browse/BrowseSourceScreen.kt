@@ -42,6 +42,7 @@ import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.presentation.components.FloatingTabBar
 import eu.kanade.presentation.components.FloatingTabItem
+import eu.kanade.presentation.components.LocalOldUi
 import eu.kanade.presentation.components.LocalToolbarGradient
 import eu.kanade.presentation.components.rememberScrollFade
 import eu.kanade.presentation.components.toolbarFadeColor
@@ -205,7 +206,12 @@ data class BrowseSourceScreen(
                 val toolbarHeight = with(LocalDensity.current) { toolbarHeightPx.toDp() }
                 Column(
                     modifier = Modifier
-                        .topBarScrim(toolbarFadeColor(), solidHeight = toolbarHeight, tailProgress = tailProgress)
+                        .topBarScrim(
+                            toolbarFadeColor(),
+                            solidHeight = toolbarHeight,
+                            tailProgress = tailProgress,
+                            solid = LocalOldUi.current, // Mango
+                        )
                         .pointerInput(Unit) {},
                 ) {
                     Box(Modifier.onSizeChanged { toolbarHeightPx = it.height }) { // Mango

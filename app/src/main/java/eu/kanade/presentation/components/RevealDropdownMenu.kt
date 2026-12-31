@@ -418,11 +418,17 @@ fun Modifier.topBarGradient(
     alpha: () -> Float = { 1f },
     // Mango: 0..1, how visible the soft tail below the bar is (0 = nothing scrolled under the bar yet)
     tailProgress: () -> Float = { 1f },
+    // Mango: plain fill without fade (Komikku look, "Use old UI" off)
+    solid: Boolean = false,
 ): Modifier =
     drawBehind {
         val a = alpha()
         if (a <= 0.001f) return@drawBehind
         val c = color.copy(alpha = color.alpha * a)
+        if (solid) {
+            drawRect(c)
+            return@drawBehind
+        }
         // Mango: one smooth fade over the bar and the tail below it
         val total = size.height + StatusBarScrim.TAIL.toPx() * tailProgress().coerceIn(0f, 1f)
         drawRect(
@@ -560,12 +566,25 @@ fun SelectionTopBar(
     onSelectAll: () -> Unit,
     onInvertSelection: () -> Unit,
     modifier: Modifier = Modifier,
+    // Mango: the manga details screen keeps the gradient whatever "Use old UI" says
+    gradient: Boolean = !LocalOldUi.current,
 ) {
+    val barColor = if (gradient) {
+        MaterialTheme.colorScheme.background
+    } else {
+        MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
             // Mango: screens with their own scrim (Library) turn this gradient off, it dimmed the chips
-            .then(if (LocalToolbarGradient.current) Modifier.topBarGradient(toolbarFadeColor()) else Modifier)
+            .then(
+                if (LocalToolbarGradient.current) {
+                    Modifier.topBarGradient(barColor, solid = !gradient)
+                } else {
+                    Modifier
+                },
+            )
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -682,13 +701,14 @@ fun TopBarsScrim(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .topBarScrim(toolbarFadeColor(), solidHeight, tailProgress),
+            .topBarScrim(toolbarFadeColor(), solidHeight, tailProgress, solid = LocalOldUi.current),
     )
 }
 
 /** One place that decides the colour of every toolbar gradient, so they all follow the theme. */
 @Composable
-fun toolbarFadeColor(): Color = MaterialTheme.colorScheme.background
+fun toolbarFadeColor(): Color =
+    if (!LocalOldUi.current) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.surface
 
 /**
  * Lays its children out as DropSauce-style segmented buttons: every child gets its own rounded

@@ -260,6 +260,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                         uiPreferences.uiScale.set(if (it == 0) 0 else 80 + (it - 1) * 5)
                     },
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.useOldUi,
+                    title = stringResource(KMR.strings.pref_use_old_ui),
+                    subtitle = stringResource(KMR.strings.pref_use_old_ui_summary),
+                ),
                 // Mango <--
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language) +

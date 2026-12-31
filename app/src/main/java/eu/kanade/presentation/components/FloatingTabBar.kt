@@ -1,5 +1,14 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import tachiyomi.presentation.core.components.material.TabText
+import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.observePress
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -103,6 +112,12 @@ fun FloatingTabBar(
     // Mango: several chips can be selected at once (global search filters); selectedIndex is then ignored
     selectedIndices: Set<Int>? = null,
 ) {
+    // Mango -->
+    if (LocalOldUi.current) {
+        KomikkuTabBar(items, selectedIndex, onTabClick, modifier, fixedWidth, selectedIndices)
+        return
+    }
+    // Mango <--
     val colors = MaterialTheme.colorScheme
     val selectedColor = colors.primary
     val idleColor = colors.surfaceContainerHighest
@@ -290,6 +305,71 @@ fun FloatingTabBar(
         }
     }
 }
+
+// Mango -->
+/**
+ * The same bar with the look of Komikku ("Use old UI" off): a tab row for pages and categories, filter chips
+ * for the source and search filters (the ones with icons, or where several can be on).
+ */
+@Composable
+private fun KomikkuTabBar(
+    items: List<FloatingTabItem>,
+    selectedIndex: Int,
+    onTabClick: (Int) -> Unit,
+    modifier: Modifier,
+    fixedWidth: Boolean,
+    selectedIndices: Set<Int>?,
+) {
+    if (items.isEmpty()) return
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (selectedIndices != null || items.any { it.icon != null }) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = MaterialTheme.padding.small),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            ) {
+                items.forEachIndexed { index, item ->
+                    FilterChip(
+                        selected = selectedIndices?.contains(index) ?: (index == selectedIndex),
+                        onClick = { onTabClick(index) },
+                        leadingIcon = item.icon?.let { icon ->
+                            {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                )
+                            }
+                        },
+                        label = { Text(text = item.title) },
+                    )
+                }
+            }
+            HorizontalDivider()
+        } else {
+            val current = selectedIndex.coerceIn(0, items.lastIndex)
+            val tabs: @Composable () -> Unit = {
+                items.forEachIndexed { index, item ->
+                    Tab(
+                        selected = current == index,
+                        onClick = { onTabClick(index) },
+                        text = { TabText(text = item.title, badgeCount = item.badge) },
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            if (fixedWidth) {
+                PrimaryTabRow(selectedTabIndex = current) { tabs() }
+            } else {
+                PrimaryScrollableTabRow(selectedTabIndex = current, edgePadding = 0.dp, divider = {}) { tabs() }
+                HorizontalDivider()
+            }
+        }
+    }
+}
+// Mango <--
 
 /** Count on its own pill-shaped background (as in v1.15.9): inverted on the selected chip. */
 @Composable

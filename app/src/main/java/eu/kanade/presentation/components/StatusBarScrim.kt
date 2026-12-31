@@ -69,6 +69,8 @@ fun Modifier.topBarScrim(
     color: Color,
     solidHeight: Dp? = null,
     tailProgress: () -> Float = { 1f },
+    // Mango: plain fill (Komikku look); only used together with [solidHeight]
+    solid: Boolean = false,
 ): Modifier = if (solidHeight == null) {
     drawBehind {
         val total = size.height + StatusBarScrim.TAIL.toPx()
@@ -80,5 +82,5 @@ fun Modifier.topBarScrim(
 } else {
     // Mango: the same gradient as every other top bar (Settings): see topBarGradient. [solidHeight] only says that the
     // element has a toolbar and chips, the gradient runs over the whole height and then fades out in a short tail.
-    topBarGradient(color, tailProgress = tailProgress)
+    topBarGradient(color, tailProgress = tailProgress, solid = solid)
 }

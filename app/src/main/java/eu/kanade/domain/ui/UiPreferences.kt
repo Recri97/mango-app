@@ -87,6 +87,9 @@ class UiPreferences(
     /** The merged Recents tab in the nav; when hidden, Updates and History are listed under More. */
     val showNavRecents: Preference<Boolean> = preferenceStore.getBoolean("pref_show_recents_button", true)
 
+    /** Komikku title bars, tabs and chips instead of the Mango look. */
+    val useOldUi: Preference<Boolean> = preferenceStore.getBoolean("pref_use_old_ui", false)
+
     /** Which page the merged Recents tab shows: "updates", "history" or "added". */
     val recentsMode: Preference<String> = preferenceStore.getString("pref_recents_mode", "updates")
     // Mango <--

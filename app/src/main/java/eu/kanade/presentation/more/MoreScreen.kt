@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import eu.kanade.presentation.components.LocalOldUi
 import eu.kanade.presentation.components.toolbarFadeColor
 import eu.kanade.presentation.components.cardContainerColor
 import eu.kanade.presentation.components.topBarGradient
@@ -93,7 +94,15 @@ fun MoreScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
-                    .topBarGradient(toolbarFadeColor(), maxAlpha = 0.95f, extend = 28.dp, hold = true, steps = 16, smoother = true),
+                    .topBarGradient(
+                        toolbarFadeColor(),
+                        maxAlpha = 0.95f,
+                        extend = 28.dp,
+                        hold = true,
+                        steps = 16,
+                        smoother = true,
+                        solid = LocalOldUi.current, // Mango
+                    ),
             )
         },
         // KMK <--

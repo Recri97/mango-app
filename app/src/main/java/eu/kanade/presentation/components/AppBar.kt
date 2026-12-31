@@ -165,14 +165,19 @@ fun AppBar(
     // whether content went under the bar (default: taken from the scroll behavior)
     tailProgressOverride: (() -> Float)? = null,
 ) {
-    val fade = toolbarFadeColor()
+    val oldUi = LocalOldUi.current
+    val fade = if (oldUi && isActionMode) {
+        MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
+    } else {
+        toolbarFadeColor()
+    }
     // Transparent bar with a soft gradient behind it (unless a colour was asked for explicitly).
     val barColor = backgroundColor ?: Color.Transparent
     // Mango: the soft tail under the bar only shows once the content scrolled under it
     val tailProgress = tailProgressOverride ?: rememberScrollFade(scrollBehavior)
     Column(
         modifier = if (backgroundColor == null && LocalToolbarGradient.current) {
-            modifier.topBarGradient(fade, tailProgress = tailProgress)
+            modifier.topBarGradient(fade, tailProgress = tailProgress, solid = oldUi)
         } else {
             modifier
         },
