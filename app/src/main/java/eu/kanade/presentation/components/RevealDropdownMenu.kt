@@ -421,13 +421,15 @@ fun Modifier.topBarGradient(
     tailProgress: () -> Float = { 1f },
     // Mango: plain fill without fade ("Use old UI"), with rounded corners below it while scrolled
     solid: Boolean = false,
+    // Mango: distance of the rounded corners from the screen edges (only used with [solid])
+    solidInset: Dp = ContentInset,
 ): Modifier =
     drawBehind {
         val a = alpha()
         if (a <= 0.001f) return@drawBehind
         val c = color.copy(alpha = color.alpha * a)
         if (solid) {
-            drawRoundedBar(c, tailProgress().coerceIn(0f, 1f))
+            drawRoundedBar(c, tailProgress().coerceIn(0f, 1f), solidInset.toPx())
             return@drawBehind
         }
         // Mango: one smooth fade over the bar and the tail below it
@@ -447,12 +449,11 @@ private val ContentInset = 12.dp
  * A solid bar. While content is scrolled under it, two inverted corners below its ends cut that content with a
  * rounded top (DropSauce's RoundedTopShape), [progress] 0..1 growing them in.
  */
-private fun DrawScope.drawRoundedBar(color: Color, progress: Float) {
+private fun DrawScope.drawRoundedBar(color: Color, progress: Float, start: Float) {
     drawRect(color)
     val r = ContentCorner.toPx() * progress
     if (r <= 0.5f) return
     val bottom = size.height
-    val start = ContentInset.toPx()
     val end = size.width - start
     // Both shapes also fill the margin outside the corner, so nothing pokes out at the screen edges
     val left = Path().apply {
@@ -738,12 +739,20 @@ fun TopBarsScrim(
     solidHeight: Dp = height,
     // Mango: 0..1, how visible the soft tail below the bar is (0 = not scrolled yet)
     tailProgress: () -> Float = { 1f },
+    // Mango: old UI only, 0 for screens whose content swipes sideways under the bar (no static side strips)
+    solidInset: Dp = 12.dp,
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .topBarScrim(toolbarFadeColor(), solidHeight, tailProgress, solid = LocalOldUi.current),
+            .topBarScrim(
+                toolbarFadeColor(),
+                solidHeight,
+                tailProgress,
+                solid = LocalOldUi.current,
+                solidInset = solidInset,
+            ),
     )
 }
 

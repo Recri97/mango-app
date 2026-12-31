@@ -25,6 +25,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
 import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
@@ -142,6 +143,7 @@ fun TabbedScreen(
                         scrollFades.getOrNull(state.currentPage)?.progress(fadeDistance) ?: 1f
                     }
                 }, // Mango
+                solidInset = 0.dp, // Mango: the pages swipe sideways under the bar
             )
 
             // Fixed width floating bar: the tabs share the full width equally

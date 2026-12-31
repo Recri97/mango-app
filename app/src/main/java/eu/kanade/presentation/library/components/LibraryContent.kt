@@ -144,6 +144,7 @@ fun LibraryContent(
             modifier = Modifier.align(Alignment.TopCenter),
             solidHeight = toolbarHeight, // Mango: covers show faintly through the title bar (see topBarScrim)
             tailProgress = { scrollFade.floatValue }, // Mango: no gradient over the first row before scrolling
+            solidInset = 0.dp, // Mango: the pages swipe sideways under the bar
         )
 
         if (showTabs) {

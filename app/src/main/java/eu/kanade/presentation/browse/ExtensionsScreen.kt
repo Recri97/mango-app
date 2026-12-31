@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import eu.kanade.presentation.components.AlertDialog
 import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.presentation.core.components.MorphButton as Button
@@ -42,6 +43,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.browse.components.BaseBrowseItem
 import eu.kanade.presentation.browse.components.ExtensionIcon
 import eu.kanade.presentation.components.WarningBanner
+import eu.kanade.presentation.components.roundedCardViewport
 import eu.kanade.presentation.manga.components.DotSeparatorNoSpaceText
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
@@ -158,7 +160,13 @@ private fun ExtensionContent(
     val navigator = LocalNavigator.current
     // KMK <--
 
+    // Mango -->
+    val lazyListState = rememberLazyListState()
+    // Mango <--
     FastScrollLazyColumn(
+        state = lazyListState,
+        // Mango
+        modifier = Modifier.roundedCardViewport(lazyListState, contentPadding.calculateTopPadding()),
         contentPadding = contentPadding + topSmallPaddingValues,
     ) {
         if (!installGranted && state.installer?.requiresSystemPermission == true) {

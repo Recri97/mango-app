@@ -42,6 +42,7 @@ import eu.kanade.domain.source.model.installedExtension
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.components.AnimatedFloatingSearchBox
 import eu.kanade.presentation.components.SOURCE_SEARCH_BOX_HEIGHT
+import eu.kanade.presentation.components.roundedCardViewport
 import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreenModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreenModel.Listing
@@ -109,6 +110,8 @@ fun SourcesScreen(
 
             FastScrollLazyColumn(
                 state = lazyListState,
+                // Mango
+                modifier = Modifier.roundedCardViewport(lazyListState, contentPadding.calculateTopPadding()),
                 contentPadding = PaddingValues(
                     top = contentPadding.calculateTopPadding() + searchBoxHeight,
                     bottom = contentPadding.calculateBottomPadding(),

@@ -43,6 +43,7 @@ import eu.kanade.presentation.components.AnimatedFloatingSearchBox
 import eu.kanade.presentation.components.LocalOldUi
 import eu.kanade.presentation.components.SOURCE_SEARCH_BOX_HEIGHT
 import eu.kanade.presentation.components.rememberScrollFadeDistance
+import eu.kanade.presentation.components.roundedCardViewport
 import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.tachiyomi.ui.browse.migration.sources.MigrateSourceScreenModel
 import eu.kanade.tachiyomi.util.system.copyToClipboard
@@ -159,6 +160,8 @@ private fun MigrateSourceList(
 
             FastScrollLazyColumn(
                 state = lazyListState,
+                // Mango: rounded top below the sort row
+                modifier = Modifier.roundedCardViewport(lazyListState, toolbarTop + headerHeight),
                 contentPadding = PaddingValues(
                     top = toolbarTop + headerHeight + searchBoxHeight,
                     bottom = contentPadding.calculateBottomPadding(),

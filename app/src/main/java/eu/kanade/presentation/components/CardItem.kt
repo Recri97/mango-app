@@ -2,10 +2,16 @@ package eu.kanade.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Rounded grouped-card background for list rows (24dp outer, 4dp inner corners, as in ShotenSauce). */
@@ -35,3 +41,43 @@ fun cardItemModifier(
         )
         .background(color)
 }
+
+// Mango -->
+/**
+ * Old UI only: rounds the top of a card list while rows are scrolled under the bar above it. It is drawn by the
+ * list itself, so it moves with the page during a tab swipe.
+ *
+ * @param top where the visible part of the list starts (below the bar and any fixed header)
+ */
+@Composable
+fun Modifier.roundedCardViewport(state: LazyListState, top: Dp): Modifier {
+    if (!LocalOldUi.current) return this
+    val color = MaterialTheme.colorScheme.surface
+    val distance = rememberScrollFadeDistance()
+    return drawWithContent {
+        drawContent()
+        val progress = if (state.firstVisibleItemIndex > 0) {
+            1f
+        } else {
+            (state.firstVisibleItemScrollOffset / distance).coerceIn(0f, 1f)
+        }
+        // Same outer radius and side margin as the cards
+        val r = 24.dp.toPx() * progress
+        if (r <= 0.5f) return@drawWithContent
+        val y = top.toPx()
+        val start = 12.dp.toPx()
+        val end = size.width - start
+        val corners = Path().apply {
+            moveTo(start, y)
+            lineTo(start + r, y)
+            arcTo(Rect(start, y, start + 2 * r, y + 2 * r), 270f, -90f, false)
+            close()
+            moveTo(end, y)
+            lineTo(end, y + r)
+            arcTo(Rect(end - 2 * r, y, end, y + 2 * r), 0f, -90f, false)
+            close()
+        }
+        drawPath(corners, color)
+    }
+}
+// Mango <--
