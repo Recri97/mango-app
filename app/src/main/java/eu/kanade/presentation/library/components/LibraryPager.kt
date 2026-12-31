@@ -112,7 +112,8 @@ fun LibraryPager(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .roundedPageViewport(contentPadding.calculateTopPadding(), inset = 8.dp),
+                // 12dp is the edge of the covers and of the scroll thumb, so the corner never cuts into the thumb
+                .roundedPageViewport(contentPadding.calculateTopPadding(), inset = 12.dp, radius = 16.dp),
         ) {
             when (displayMode) {
                 LibraryDisplayMode.List -> {

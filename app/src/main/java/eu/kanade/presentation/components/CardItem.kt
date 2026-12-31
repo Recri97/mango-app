@@ -77,12 +77,13 @@ fun Modifier.roundedCardViewport(state: LazyListState, top: Dp): Modifier {
  * side margins and the fast scroller stay untouched.
  *
  * @param inset distance of the corners from the page edges, the side margin of the content
+ * @param radius corner radius
  */
 @Composable
-fun Modifier.roundedPageViewport(top: Dp, inset: Dp = 0.dp): Modifier {
+fun Modifier.roundedPageViewport(top: Dp, inset: Dp = 0.dp, radius: Dp = 24.dp): Modifier {
     if (!LocalOldUi.current) return this
     return drawWithCache {
-        val corners = topCornerWedges(size.width, top.toPx(), inset.toPx(), 24.dp.toPx())
+        val corners = topCornerWedges(size.width, top.toPx(), inset.toPx(), radius.toPx())
         onDrawWithContent {
             clipPath(corners, ClipOp.Difference) { this@onDrawWithContent.drawContent() }
         }
