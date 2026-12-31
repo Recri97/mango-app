@@ -103,6 +103,7 @@ import androidx.compose.ui.platform.LocalView
 import android.view.View
 import android.view.ViewGroup
 import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.drawscope.DrawScope
 
 private const val RevealMillis = 380
 private const val ExitMillis = 160
@@ -418,15 +419,16 @@ fun Modifier.topBarGradient(
     alpha: () -> Float = { 1f },
     // Mango: 0..1, how visible the soft tail below the bar is (0 = nothing scrolled under the bar yet)
     tailProgress: () -> Float = { 1f },
-    // Mango: plain fill without fade (Komikku look, "Use old UI" off)
-    solid: Boolean = false,
+    // Mango: not null = "Use old UI": plain fill without fade, turning into this colour with rounded
+    // bottom corners while content is scrolled under the bar
+    scrolledColor: Color? = null,
 ): Modifier =
     drawBehind {
         val a = alpha()
         if (a <= 0.001f) return@drawBehind
         val c = color.copy(alpha = color.alpha * a)
-        if (solid) {
-            drawRect(c)
+        if (scrolledColor != null) {
+            drawRoundedBar(c, scrolledColor, tailProgress().coerceIn(0f, 1f))
             return@drawBehind
         }
         // Mango: one smooth fade over the bar and the tail below it
@@ -436,6 +438,42 @@ fun Modifier.topBarGradient(
             size = androidx.compose.ui.geometry.Size(size.width, total),
         )
     }
+
+// Mango -->
+/** The colour of a scrolled title bar with "Use old UI" on, null with it off. */
+@Composable
+fun oldUiScrolledColor(): Color? =
+    if (LocalOldUi.current) MaterialTheme.colorScheme.surfaceContainer else null
+
+private val ScrolledCorner = 24.dp
+
+/**
+ * A solid bar that changes from [color] to [scrolledColor] by [progress]. Below its ends two inverted corners grow,
+ * so the content scrolling underneath looks like a sheet with rounded top corners.
+ */
+private fun DrawScope.drawRoundedBar(color: Color, scrolledColor: Color, progress: Float) {
+    val fill = lerp(color, scrolledColor, progress)
+    drawRect(fill)
+    val r = ScrolledCorner.toPx() * progress
+    if (r <= 0.5f) return
+    val bottom = size.height
+    val w = size.width
+    val left = Path().apply {
+        moveTo(0f, bottom)
+        lineTo(r, bottom)
+        arcTo(Rect(0f, bottom, 2 * r, bottom + 2 * r), 270f, -90f, false)
+        close()
+    }
+    val right = Path().apply {
+        moveTo(w, bottom)
+        lineTo(w, bottom + r)
+        arcTo(Rect(w - 2 * r, bottom, w, bottom + 2 * r), 0f, -90f, false)
+        close()
+    }
+    drawPath(left, fill)
+    drawPath(right, fill)
+}
+// Mango <--
 
 /** Soft bottom gradient (transparent at the top, solid at the very bottom). */
 fun Modifier.bottomBarGradient(color: Color, maxAlpha: Float = 0.8f): Modifier =
@@ -580,7 +618,12 @@ fun SelectionTopBar(
             // Mango: screens with their own scrim (Library) turn this gradient off, it dimmed the chips
             .then(
                 if (LocalToolbarGradient.current) {
-                    Modifier.topBarGradient(barColor, solid = !gradient)
+                    Modifier.topBarGradient(
+                        barColor,
+                        // The selection bar has no scroll state: it stays flat
+                        tailProgress = { if (gradient) 1f else 0f },
+                        scrolledColor = if (gradient) null else barColor,
+                    )
                 } else {
                     Modifier
                 },
@@ -701,7 +744,7 @@ fun TopBarsScrim(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .topBarScrim(toolbarFadeColor(), solidHeight, tailProgress, solid = LocalOldUi.current),
+            .topBarScrim(toolbarFadeColor(), solidHeight, tailProgress, scrolledColor = oldUiScrolledColor()),
     )
 }
 

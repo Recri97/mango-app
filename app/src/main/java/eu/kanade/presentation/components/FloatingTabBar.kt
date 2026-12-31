@@ -1,14 +1,9 @@
 package eu.kanade.presentation.components
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import tachiyomi.presentation.core.components.material.TabText
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.observePress
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -113,8 +108,9 @@ fun FloatingTabBar(
     selectedIndices: Set<Int>? = null,
 ) {
     // Mango -->
-    if (LocalOldUi.current) {
-        KomikkuTabBar(items, selectedIndex, onTabClick, modifier, fixedWidth, selectedIndices)
+    // Source and search filters (icons, or several on at once) stay chips in both looks
+    if (LocalOldUi.current && selectedIndices == null && items.none { it.icon != null }) {
+        KomikkuTabBar(items, selectedIndex, onTabClick, modifier, fixedWidth)
         return
     }
     // Mango <--
@@ -308,8 +304,8 @@ fun FloatingTabBar(
 
 // Mango -->
 /**
- * The same bar with the look of Komikku ("Use old UI" off): a tab row for pages and categories, filter chips
- * for the source and search filters (the ones with icons, or where several can be on).
+ * The same bar as the tab row of Komikku ("Use old UI" on), without a divider under it. The row is transparent
+ * so the colour of the title bar behind it shows.
  */
 @Composable
 private fun KomikkuTabBar(
@@ -318,54 +314,33 @@ private fun KomikkuTabBar(
     onTabClick: (Int) -> Unit,
     modifier: Modifier,
     fixedWidth: Boolean,
-    selectedIndices: Set<Int>?,
 ) {
     if (items.isEmpty()) return
-    Column(modifier = modifier.fillMaxWidth()) {
-        if (selectedIndices != null || items.any { it.icon != null }) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = MaterialTheme.padding.small),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                items.forEachIndexed { index, item ->
-                    FilterChip(
-                        selected = selectedIndices?.contains(index) ?: (index == selectedIndex),
-                        onClick = { onTabClick(index) },
-                        leadingIcon = item.icon?.let { icon ->
-                            {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                )
-                            }
-                        },
-                        label = { Text(text = item.title) },
-                    )
-                }
-            }
-            HorizontalDivider()
+    val current = selectedIndex.coerceIn(0, items.lastIndex)
+    val tabs: @Composable () -> Unit = {
+        items.forEachIndexed { index, item ->
+            Tab(
+                selected = current == index,
+                onClick = { onTabClick(index) },
+                text = { TabText(text = item.title, badgeCount = item.badge) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+    Box(modifier = modifier.fillMaxWidth()) {
+        if (fixedWidth) {
+            PrimaryTabRow(
+                selectedTabIndex = current,
+                containerColor = Color.Transparent,
+                divider = {},
+            ) { tabs() }
         } else {
-            val current = selectedIndex.coerceIn(0, items.lastIndex)
-            val tabs: @Composable () -> Unit = {
-                items.forEachIndexed { index, item ->
-                    Tab(
-                        selected = current == index,
-                        onClick = { onTabClick(index) },
-                        text = { TabText(text = item.title, badgeCount = item.badge) },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-            if (fixedWidth) {
-                PrimaryTabRow(selectedTabIndex = current) { tabs() }
-            } else {
-                PrimaryScrollableTabRow(selectedTabIndex = current, edgePadding = 0.dp, divider = {}) { tabs() }
-                HorizontalDivider()
-            }
+            PrimaryScrollableTabRow(
+                selectedTabIndex = current,
+                containerColor = Color.Transparent,
+                edgePadding = 0.dp,
+                divider = {},
+            ) { tabs() }
         }
     }
 }

@@ -42,7 +42,7 @@ import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.BulkSelectionToolbar
 import eu.kanade.presentation.components.FloatingTabBar
 import eu.kanade.presentation.components.FloatingTabItem
-import eu.kanade.presentation.components.LocalOldUi
+import eu.kanade.presentation.components.oldUiScrolledColor
 import eu.kanade.presentation.components.LocalToolbarGradient
 import eu.kanade.presentation.components.rememberScrollFade
 import eu.kanade.presentation.components.toolbarFadeColor
@@ -210,7 +210,7 @@ data class BrowseSourceScreen(
                             toolbarFadeColor(),
                             solidHeight = toolbarHeight,
                             tailProgress = tailProgress,
-                            solid = LocalOldUi.current, // Mango
+                            scrolledColor = oldUiScrolledColor(), // Mango
                         )
                         .pointerInput(Unit) {},
                 ) {

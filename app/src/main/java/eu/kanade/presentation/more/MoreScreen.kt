@@ -87,6 +87,8 @@ fun MoreScreen(
     val delegateSourcePreferences = remember { Injekt.get<DelegateSourcePreferences>() }
     // SY <--
 
+    val oldUi = LocalOldUi.current // Mango
+
     Scaffold(
         // KMK -->
         topBar = {
@@ -101,7 +103,9 @@ fun MoreScreen(
                         hold = true,
                         steps = 16,
                         smoother = true,
-                        solid = LocalOldUi.current, // Mango
+                        // Mango: flat with "Use old UI", there is no bar to round off
+                        tailProgress = { if (oldUi) 0f else 1f },
+                        scrolledColor = if (oldUi) toolbarFadeColor() else null,
                     ),
             )
         },

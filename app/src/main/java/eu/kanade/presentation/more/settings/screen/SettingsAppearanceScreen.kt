@@ -263,7 +263,6 @@ object SettingsAppearanceScreen : SearchableSettings {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.useOldUi,
                     title = stringResource(KMR.strings.pref_use_old_ui),
-                    subtitle = stringResource(KMR.strings.pref_use_old_ui_summary),
                 ),
                 // Mango <--
                 Preference.PreferenceItem.TextPreference(

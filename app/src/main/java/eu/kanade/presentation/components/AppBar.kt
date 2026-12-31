@@ -177,7 +177,11 @@ fun AppBar(
     val tailProgress = tailProgressOverride ?: rememberScrollFade(scrollBehavior)
     Column(
         modifier = if (backgroundColor == null && LocalToolbarGradient.current) {
-            modifier.topBarGradient(fade, tailProgress = tailProgress, solid = oldUi)
+            modifier.topBarGradient(
+                fade,
+                tailProgress = tailProgress,
+                scrolledColor = if (oldUi && isActionMode) fade else oldUiScrolledColor(),
+            )
         } else {
             modifier
         },
