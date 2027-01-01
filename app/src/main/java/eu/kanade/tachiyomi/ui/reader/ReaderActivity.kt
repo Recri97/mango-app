@@ -114,9 +114,7 @@ import eu.kanade.tachiyomi.util.view.setComposeContent
 import exh.source.isEhBasedSource
 import exh.util.defaultReaderType
 import exh.util.mangaType
-import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -696,8 +694,7 @@ class ReaderActivity : BaseActivity() {
         } else {
             cropBorderContinuousVertical
         }
-        val readerBottomButtons by readerPreferences.readerBottomButtons.changes().map { it.toImmutableSet() }
-            .collectAsState(persistentSetOf())
+        val readerDockControls by readerPreferences.readerDockControls.collectAsState()
         val dualPageSplitPaged by readerPreferences.dualPageSplitPaged.collectAsState()
 
         val forceHorizontalSeekbar by readerPreferences.forceHorizontalSeekbar.collectAsState()
@@ -772,7 +769,7 @@ class ReaderActivity : BaseActivity() {
             onClickBoostPageHelp = viewModel::openBoostPageHelp,
             currentPageText = state.currentPageText,
             navBarType = navBarType,
-            enabledButtons = readerBottomButtons,
+            dockControls = readerDockControls,
             currentReadingMode = ReadingMode.fromPreference(
                 viewModel.getMangaReadingMode(resolveDefault = true),
             ),

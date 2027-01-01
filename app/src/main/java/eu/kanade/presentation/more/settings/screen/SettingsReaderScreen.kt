@@ -5,8 +5,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.Preference
-import eu.kanade.tachiyomi.ui.reader.setting.ReaderBottomButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.Companion.zoomWideImagesAllowedList
@@ -630,6 +631,7 @@ object SettingsReaderScreen : SearchableSettings {
     @Composable
     private fun getForkSettingsGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
         val pageLayout by readerPreferences.pageLayout.collectAsState()
+        val navigator = LocalNavigator.currentOrThrow
         return Preference.PreferenceGroup(
             title = stringResource(SYMR.strings.pref_category_fork),
             preferenceItems = persistentListOf(
@@ -647,13 +649,11 @@ object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(SYMR.strings.auto_webtoon_mode),
                     subtitle = stringResource(SYMR.strings.auto_webtoon_mode_summary),
                 ),
-                Preference.PreferenceItem.MultiSelectListPreference(
-                    preference = readerPreferences.readerBottomButtons,
-                    entries = ReaderBottomButton.entries
-                        .associate { it.value to stringResource(it.stringRes) }
-                        .toImmutableMap(),
-                    title = stringResource(SYMR.strings.reader_bottom_buttons),
-                    subtitle = stringResource(SYMR.strings.reader_bottom_buttons_summary),
+                // Mango: DropSauce style dock settings
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.reader_dock),
+                    subtitle = stringResource(KMR.strings.reader_dock_summary),
+                    onClick = { navigator.push(ReaderDockScreen()) },
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.pageLayout,

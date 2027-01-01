@@ -267,4 +267,11 @@
     <string name="speech_bubble_size_small">Small</string>
     <string name="speech_bubble_size_normal">Normal</string>
     <string name="speech_bubble_size_large">Large</string>
+    <!-- Mango: reader dock -->
+    <string name="reader_dock">Reader dock</string>
+    <string name="reader_dock_summary">Choose the buttons and their order</string>
+    <string name="reader_dock_slider">Page slider</string>
+    <string name="reader_dock_customize">Customize</string>
+    <string name="reader_dock_reset_confirm">Restore the default buttons and order?</string>
+    <string name="reader_dock_crowded">With this many buttons the page slider gets short.</string>
 </resources>

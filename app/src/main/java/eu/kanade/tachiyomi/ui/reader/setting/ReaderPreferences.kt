@@ -248,6 +248,9 @@ class ReaderPreferences(
 
     val readerBottomButtons: Preference<Set<String>> = preferenceStore.getStringSet("reader_bottom_buttons", ReaderBottomButton.BUTTONS_DEFAULTS)
 
+    // Mango: order and visibility of the reader dock
+    val readerDockControls: Preference<String> = preferenceStore.getString("reader_dock_controls", ReaderDockControl.DEFAULT)
+
     val pageLayout: Preference<Int> = preferenceStore.getInt("page_layout", PagerConfig.PageLayout.AUTOMATIC)
 
     val invertDoublePages: Preference<Boolean> = preferenceStore.getBoolean("invert_double_pages", false)
