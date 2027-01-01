@@ -142,3 +142,7 @@ data object SettingsSearchRoute : NavKey
 data object WorkerInfoRoute : NavKey {
     const val TITLE = "Worker info"
 }
+
+// Mango:
+@Serializable
+data object ReaderDockRoute : NavKey

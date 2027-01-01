@@ -43,6 +43,7 @@ import eu.kanade.presentation.reader.components.ChapterNavigator
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import mango.reader.MangoReaderDock
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.presentation.core.components.material.padding
 
@@ -194,26 +195,20 @@ fun ReaderAppBars(
                             .windowInsetsPadding(navigatorInsets.only(WindowInsetsSides.Right)),
                     )
                 }
-                if (chapterNavigatorType.isHorizontal()) {
-                    ChapterNavigator(
-                        modifier = Modifier.windowInsetsPadding(navigatorInsets.only(WindowInsetsSides.Horizontal)),
-                        type = chapterNavigatorType,
-                        onNextChapter = onNextChapter,
-                        enabledNext = enabledNext,
-                        onPreviousChapter = onPreviousChapter,
-                        enabledPrevious = enabledPrevious,
-                        currentPage = currentPage,
-                        totalPages = totalPages,
-                        onPageIndexChange = onPageIndexChange,
-                        onPageIndexChangeFinished = onPageIndexChangeFinished,
-                    )
-                }
-                ReaderBottomBar(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(backgroundColor)
-                        .padding(horizontal = MaterialTheme.padding.small)
-                        .windowInsetsPadding(WindowInsets.navigationBars),
+                // Mango: the dock replaces Mihon's page navigator and bottom bar
+                MangoReaderDock(
+                    isRtl = chapterNavigatorType == ChapterNavigatorType.HORIZONTAL_RTL,
+                    currentPage = currentPage,
+                    totalPages = totalPages,
+                    onPageIndexChange = onPageIndexChange,
+                    onPageIndexChangeFinished = onPageIndexChangeFinished,
+                    enabledNext = enabledNext,
+                    onNextChapter = onNextChapter,
+                    enabledPrevious = enabledPrevious,
+                    onPreviousChapter = onPreviousChapter,
+                    onOpenInWebView = onOpenInWebView,
+                    onOpenInBrowser = onOpenInBrowser,
+                    onShare = onShare,
                     readingMode = readingMode,
                     onClickReadingMode = onClickReadingMode,
                     orientation = orientation,
@@ -221,6 +216,10 @@ fun ReaderAppBars(
                     cropEnabled = cropEnabled,
                     onClickCropBorder = onClickCropBorder,
                     onClickSettings = onClickSettings,
+                    modifier = Modifier
+                        .windowInsetsPadding(navigatorInsets.only(WindowInsetsSides.Horizontal))
+                        .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                        .padding(bottom = 18.dp),
                 )
             }
         }

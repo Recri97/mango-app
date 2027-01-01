@@ -1109,4 +1109,12 @@
     <string name="donationCampaign.paragraph3">Regardless, Mihon will continue to be maintained by me and the volunteers, and it will stay open source.</string>
     <string name="donationCampaign.contactPlatform">Discord</string>
     <string name="donationCampaign.dismiss">Dismiss</string>
+
+    <!-- Mango -->
+    <string name="reader_dock">Reader dock</string>
+    <string name="reader_dock_summary">Choose the buttons and their order</string>
+    <string name="reader_dock_slider">Page slider</string>
+    <string name="reader_dock_customize">Customize</string>
+    <string name="reader_dock_reset_confirm">Restore the default buttons and order?</string>
+    <string name="reader_dock_crowded">With this many buttons the page slider gets short.</string>
 </resources>

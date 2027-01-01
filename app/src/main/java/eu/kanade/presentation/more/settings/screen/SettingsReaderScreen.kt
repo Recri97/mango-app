@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
+import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.ReaderDockRoute
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -396,7 +398,7 @@ data object SettingsReaderScreen : SearchableSettings {
         val readWithVolumeKeysPref = readerPreferences.readWithVolumeKeys
         val readWithVolumeKeys by readWithVolumeKeysPref.collectAsState()
 
-        val verticalNavigator by readerPreferences.verticalNavigator.collectAsState()
+        val navigator = LocalNavigator.current // Mango:
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_reader_navigation),
@@ -411,23 +413,11 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_read_with_volume_keys_inverted),
                     visible = readWithVolumeKeys,
                 ),
-                Preference.PreferenceItem.MultiSelectListPreference(
-                    preference = readerPreferences.verticalNavigator,
-                    entries = ReadingMode.entries.filter { it != ReadingMode.DEFAULT }
-                        .associate { it to stringResource(it.stringRes) },
-                    title = stringResource(MR.strings.pref_vertical_navigator),
-                ),
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = readerPreferences.verticalNavigatorOnLeft,
-                    title = stringResource(MR.strings.pref_webtoon_vertical_navigator_on_left),
-                    visible = verticalNavigator.isNotEmpty(),
-                ),
-                Preference.PreferenceItem.SliderPreference(
-                    preference = readerPreferences.verticalNavigatorHeight,
-                    valueRange = 65..100,
-                    steps = 6,
-                    title = stringResource(MR.strings.pref_vertical_navigator_height),
-                    visible = verticalNavigator.isNotEmpty(),
+                // Mango: the reader dock replaces the vertical navigator options
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.reader_dock),
+                    subtitle = stringResource(MR.strings.reader_dock_summary),
+                    onClick = { navigator.push(ReaderDockRoute) },
                 ),
             ),
         )

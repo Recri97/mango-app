@@ -43,6 +43,7 @@ import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
+import mango.reader.ReaderDockScreen
 import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.feature.migration.list.MigrationListScreen
 import mihon.feature.support.SupportUsScreen
@@ -119,6 +120,10 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SourcePreferencesRoute> { route ->
         SourcePreferencesScreen(route.sourceId)
+    }
+
+    entry<ReaderDockRoute> {
+        ReaderDockScreen.Content() // Mango:
     }
 
     entry<CategoryRoute> {
