@@ -26,6 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
@@ -35,12 +38,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.RevealDropdownMenu
+import eu.kanade.presentation.components.StatusBarScrim
 import eu.kanade.presentation.components.ToolbarCircle
 import eu.kanade.presentation.components.ToolbarEndShape
 import eu.kanade.presentation.components.ToolbarIconButton
 import eu.kanade.presentation.components.ToolbarSegment
 import eu.kanade.presentation.components.ToolbarStartShape
-import eu.kanade.presentation.components.topBarScrim
+import kotlin.math.sqrt
 import mihon.icons.materialsymbols.MaterialSymbols
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
@@ -73,7 +77,7 @@ fun ReaderTopBar(
         modifier = modifier
             .fillMaxWidth()
             // DropSauce style fade in the theme's surface colour
-            .topBarScrim(MaterialTheme.colorScheme.surface)
+            .readerTopScrim(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -287,3 +291,27 @@ private fun HaloText(
         }
     }
 }
+
+/**
+ * Mango: the reader's own fade. It reaches as far as the other top bars (the bar plus the tail) but thins out over most
+ * of that height, so no edge shows on a bright page.
+ */
+private fun Modifier.readerTopScrim(color: Color): Modifier = drawBehind {
+    val total = size.height + StatusBarScrim.TAIL.toPx()
+    val stops = Array(ReaderScrimSteps + 1) { i ->
+        val y = i / ReaderScrimSteps.toFloat()
+        val t = ((y - ReaderScrimHold) / (1f - ReaderScrimHold)).coerceIn(0f, 1f)
+        // Slow at the start to stay dark behind the title, flat again at the end
+        val p = t * sqrt(t)
+        val alpha = ReaderScrimAlpha * (1f - p * p * (3f - 2f * p))
+        y to color.copy(alpha = alpha)
+    }
+    drawRect(
+        brush = Brush.verticalGradient(colorStops = stops, startY = 0f, endY = total),
+        size = Size(size.width, total),
+    )
+}
+
+private const val ReaderScrimSteps = 20
+private const val ReaderScrimHold = 0.3f
+private const val ReaderScrimAlpha = 0.92f

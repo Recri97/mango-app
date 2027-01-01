@@ -4,9 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -25,14 +23,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.reader.components.ChapterNavigator
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderDockControl
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
@@ -47,14 +43,6 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 private val readerBarsSlideAnimationSpec = tween<IntOffset>(200)
 private val readerBarsFadeAnimationSpec = tween<Float>(150)
-
-// SY -->
-enum class NavBarType {
-    VerticalRight,
-    VerticalLeft,
-    Bottom,
-}
-// SY <--
 
 @Composable
 fun ReaderAppBars(
@@ -99,7 +87,6 @@ fun ReaderAppBars(
     onClickRetryAllHelp: () -> Unit,
     onClickBoostPage: () -> Unit,
     onClickBoostPageHelp: () -> Unit,
-    navBarType: NavBarType,
     currentPageText: String,
     dockControls: String,
     currentReadingMode: ReadingMode,
@@ -158,80 +145,7 @@ fun ReaderAppBars(
             // SY <--
         }
 
-        // KMK -->
-        when (navBarType) {
-            NavBarType.VerticalLeft -> {
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = slideInHorizontally(
-                        initialOffsetX = { -it },
-                        animationSpec = readerBarsSlideAnimationSpec,
-                    ) +
-                        fadeIn(animationSpec = readerBarsFadeAnimationSpec),
-                    exit = slideOutHorizontally(
-                        targetOffsetX = { -it },
-                        animationSpec = readerBarsSlideAnimationSpec,
-                    ) +
-                        fadeOut(animationSpec = readerBarsFadeAnimationSpec),
-                    modifier = Modifier
-                        .weight(1f)
-                        .align(Alignment.Start),
-                ) {
-                    ChapterNavigator(
-                        isRtl = isRtl,
-                        onNextChapter = onNextChapter,
-                        enabledNext = enabledNext,
-                        onPreviousChapter = onPreviousChapter,
-                        enabledPrevious = enabledPrevious,
-                        currentPage = currentPage,
-                        totalPages = totalPages,
-                        onPageIndexChange = onPageIndexChange,
-                        // SY -->
-                        isVerticalSlider = true,
-                        currentPageText = currentPageText,
-                        // SY <--
-                        modifier = Modifier.windowInsetsPadding(navigatorInsets.only(WindowInsetsSides.Start)),
-                    )
-                }
-            }
-
-            NavBarType.VerticalRight -> {
-                AnimatedVisibility(
-                    visible = visible,
-                    enter = slideInHorizontally(
-                        initialOffsetX = { it },
-                        animationSpec = readerBarsSlideAnimationSpec,
-                    ) +
-                        fadeIn(animationSpec = readerBarsFadeAnimationSpec),
-                    exit = slideOutHorizontally(
-                        targetOffsetX = { it },
-                        animationSpec = readerBarsSlideAnimationSpec,
-                    ) +
-                        fadeOut(animationSpec = readerBarsFadeAnimationSpec),
-                    modifier = Modifier
-                        .weight(1f)
-                        .align(Alignment.End),
-                ) {
-                    ChapterNavigator(
-                        isRtl = isRtl,
-                        onNextChapter = onNextChapter,
-                        enabledNext = enabledNext,
-                        onPreviousChapter = onPreviousChapter,
-                        enabledPrevious = enabledPrevious,
-                        currentPage = currentPage,
-                        totalPages = totalPages,
-                        onPageIndexChange = onPageIndexChange,
-                        // SY -->
-                        isVerticalSlider = true,
-                        currentPageText = currentPageText,
-                        // SY <--
-                        modifier = Modifier.windowInsetsPadding(navigatorInsets.only(WindowInsetsSides.End)),
-                    )
-                }
-            }
-            // KMK <--
-            else -> Spacer(modifier = Modifier.weight(1f))
-        }
+        Spacer(modifier = Modifier.weight(1f))
 
         AnimatedVisibility(
             visible = visible,
@@ -244,8 +158,6 @@ fun ReaderAppBars(
             ReaderDock(
                 items = rememberDockItems(
                     dockControls = dockControls,
-                    // The vertical navigator already has the slider and the chapter buttons
-                    showNavigation = navBarType == NavBarType.Bottom,
                     isRtl = isRtl,
                     enabledNext = enabledNext,
                     enabledPrevious = enabledPrevious,
@@ -285,7 +197,6 @@ fun ReaderAppBars(
 @Composable
 private fun rememberDockItems(
     dockControls: String,
-    showNavigation: Boolean,
     isRtl: Boolean,
     enabledNext: Boolean,
     enabledPrevious: Boolean,
@@ -326,7 +237,7 @@ private fun rememberDockItems(
         val control = entry.control
         key(control) {
             when (control) {
-                ReaderDockControl.PreviousChapter -> if (showNavigation) {
+                ReaderDockControl.PreviousChapter ->
                     add(
                         control = control,
                         icon = rememberVectorPainter(MaterialSymbols.Rounded.SkipPrevious),
@@ -336,13 +247,11 @@ private fun rememberDockItems(
                         enabled = if (isRtl) enabledNext else enabledPrevious,
                         onClick = if (isRtl) onNextChapter else onPreviousChapter,
                     )
-                }
 
-                ReaderDockControl.Slider -> if (showNavigation) {
+                ReaderDockControl.Slider ->
                     items += ReaderDockItem(control.value, titles.getValue(control), icon = null)
-                }
 
-                ReaderDockControl.NextChapter -> if (showNavigation) {
+                ReaderDockControl.NextChapter ->
                     add(
                         control = control,
                         icon = rememberVectorPainter(MaterialSymbols.Rounded.SkipNext),
@@ -352,7 +261,6 @@ private fun rememberDockItems(
                         enabled = if (isRtl) enabledPrevious else enabledNext,
                         onClick = if (isRtl) onPreviousChapter else onNextChapter,
                     )
-                }
 
                 ReaderDockControl.Chapters ->
                     add(control, rememberDockPainter(control), onClick = onClickChapterList)

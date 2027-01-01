@@ -2,6 +2,7 @@ package eu.kanade.presentation.reader.appbars
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
@@ -23,6 +24,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
@@ -39,6 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -52,9 +56,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.floatingBorder
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.material.Slider
-import kotlin.math.roundToInt
 
 // Mango: reader dock in the style of DropSauce
 
@@ -215,12 +220,12 @@ private fun DockSlider(
             Slider(
                 value = currentPage,
                 valueRange = 1..totalPages,
-                // Dots for every page only while there is room for them
-                steps = if (totalPages <= 30) totalPages - 2 else 0,
+                steps = 0, // the dots are drawn by the track below
                 onValueChange = {
                     if (it != currentPage) onPageIndexChange(it - 1)
                 },
                 interactionSource = interactionSource,
+                track = { DottedTrack(it, currentPage, totalPages) },
             )
         }
         if (isDragged || isPressed) {
@@ -243,6 +248,42 @@ private fun DockSlider(
                     .background(MaterialTheme.colorScheme.inverseSurface, CircleShape)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
             )
+        }
+    }
+}
+
+/** The Material track with DropSauce's dots: one for every page, or as many as fit. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DottedTrack(
+    sliderState: SliderState,
+    currentPage: Int,
+    totalPages: Int,
+) {
+    val activeColor = MaterialTheme.colorScheme.onPrimary
+    val inactiveColor = MaterialTheme.colorScheme.onSecondaryContainer
+    Box {
+        SliderDefaults.Track(sliderState = sliderState, drawStopIndicator = null)
+        Canvas(Modifier.matchParentSize()) {
+            val inset = 6.dp.toPx()
+            val length = size.width - 2 * inset
+            if (length <= 0f) return@Canvas
+            val count = minOf(totalPages, (length / 8.dp.toPx()).toInt() + 1)
+            if (count < 2) return@Canvas
+            val fraction = (currentPage - 1).toFloat() / (totalPages - 1)
+            val thumbX = size.width * fraction
+            repeat(count) { i ->
+                val dotFraction = i.toFloat() / (count - 1)
+                val x = inset + length * dotFraction
+                // Keep the gap around the thumb empty
+                if (abs(x - thumbX) > 9.dp.toPx()) {
+                    drawCircle(
+                        color = if (dotFraction <= fraction) activeColor else inactiveColor,
+                        radius = 2.dp.toPx(),
+                        center = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - x else x, center.y),
+                    )
+                }
+            }
         }
     }
 }
