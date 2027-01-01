@@ -12,7 +12,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -56,13 +55,17 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.floatingBorder
-import eu.kanade.tachiyomi.ui.reader.setting.ReaderDockControl
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.material.Slider
 
 // Mango: reader dock in the style of DropSauce
+
+private val IconSize = 24.dp
+
+/** Room kept for the page slider and its padding. */
+private val SliderSpace = 104.dp
 
 /** One entry of the dock. An item without an [icon] is the place of the page slider. */
 data class ReaderDockItem(
@@ -95,17 +98,17 @@ fun ReaderDock(
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            // Same sizes as DropSauce: 48dp slots, 400dp of controls at least when there is room
-            val hasPrevious = items.any { it.key == ReaderDockControl.PreviousChapter.value }
-            val previousGap: Dp = if (hasPrevious) 8.dp else 0.dp
-            val desired = maxOf(400.dp, 48.dp * buttonCount + previousGap + if (hasSlider) 112.dp else 0.dp)
+            // 48dp slots at most, 400dp of controls at least when there is room
+            val desired = maxOf(400.dp, 48.dp * buttonCount + if (hasSlider) SliderSpace else 0.dp)
             val width = minOf(maxWidth, desired + 32.dp)
-            val content = width - 32.dp - previousGap
+            val content = width - 32.dp
             val slot: Dp = if (hasSlider) {
-                ((content - 88.dp) / buttonCount.coerceAtLeast(1)).coerceIn(24.dp, 48.dp)
+                ((content - SliderSpace) / buttonCount.coerceAtLeast(1)).coerceIn(24.dp, 48.dp)
             } else {
                 content / buttonCount.coerceAtLeast(1)
             }
+            // Leaves the slider as far from its neighbouring icons as the icons are from each other
+            val sliderPadding = ((slot - IconSize) / 2).coerceAtLeast(0.dp)
             Row(
                 modifier = Modifier
                     .width(width)
@@ -128,13 +131,10 @@ fun ReaderDock(
                                 onPageIndexChange = onPageIndexChange,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(horizontal = 22.dp),
+                                    .padding(horizontal = sliderPadding),
                             )
                         } else {
                             DockButton(item, item.icon, Modifier.width(slot))
-                        }
-                        if (item.key == ReaderDockControl.PreviousChapter.value) {
-                            Spacer(Modifier.width(previousGap))
                         }
                     }
                 }
@@ -191,7 +191,7 @@ private fun DockButton(
             Icon(
                 painter = icon,
                 contentDescription = item.label,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(IconSize),
                 tint = if (item.enabled) colors.primary else colors.onSurface.copy(alpha = 0.38f),
             )
         }
