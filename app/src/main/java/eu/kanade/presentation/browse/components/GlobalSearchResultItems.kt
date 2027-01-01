@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import mihon.icons.materialsymbols.MaterialSymbols
-import tachiyomi.presentation.core.screens.WigglyProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,7 +83,7 @@ fun GlobalSearchLoadingResultItem() {
             .fillMaxWidth()
             .padding(vertical = MaterialTheme.padding.medium),
     ) {
-        WigglyProgressIndicator(
+        CircularProgressIndicator(
             modifier = Modifier
                 .size(40.dp)
                 .align(Alignment.Center),

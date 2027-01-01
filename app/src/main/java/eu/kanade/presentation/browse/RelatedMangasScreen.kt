@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import mihon.icons.materialsymbols.MaterialSymbols
-import tachiyomi.presentation.core.screens.WigglyProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -179,7 +179,7 @@ fun RelatedMangasLoadingItem() {
             .padding(MaterialTheme.padding.medium),
         horizontalArrangement = Arrangement.Center,
     ) {
-        WigglyProgressIndicator(
+        CircularProgressIndicator(
             modifier = Modifier
                 .size(28.dp),
             strokeWidth = 3.dp,

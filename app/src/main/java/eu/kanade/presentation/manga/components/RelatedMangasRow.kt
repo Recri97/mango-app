@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import tachiyomi.presentation.core.screens.WigglyProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -127,7 +127,7 @@ fun RelatedMangaLoadingItem() {
             .aspectRatio(MangaCover.Book.ratio)
             .padding(vertical = MaterialTheme.padding.medium),
     ) {
-        WigglyProgressIndicator(
+        CircularProgressIndicator(
             modifier = Modifier
                 .size(28.dp)
                 .align(Alignment.Center),
