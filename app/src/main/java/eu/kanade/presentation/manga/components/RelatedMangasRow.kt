@@ -24,6 +24,11 @@ import eu.kanade.tachiyomi.ui.manga.RelatedManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.presentation.core.components.material.padding
+import androidx.compose.runtime.remember
+import eu.kanade.domain.ui.UiPreferences
+import tachiyomi.presentation.core.util.collectAsState
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 @Composable
 fun RelatedMangasRow(
@@ -61,6 +66,20 @@ fun RelatedMangaCardRow(
 ) {
     val mangas = relatedMangas.filterIsInstance<RelatedManga.Success>().map { it.mangaList }.flatten()
     val loading = relatedMangas.filterIsInstance<RelatedManga.Loading>().firstOrNull()
+
+    // Mango --> carousel once all titles are loaded; the plain row while loading, for very few titles and
+    // for panorama covers, which have their own widths
+    val panorama = remember { Injekt.get<UiPreferences>() }.usePanoramaCoverFlow.collectAsState().value
+    if (loading == null && mangas.size >= 4 && !panorama) {
+        RelatedMangasCarousel(
+            mangas = mangas,
+            getManga = getManga,
+            onMangaClick = onMangaClick,
+            onMangaLongClick = onMangaLongClick,
+        )
+        return
+    }
+    // Mango <--
 
     LazyRow(
         contentPadding = PaddingValues(MaterialTheme.padding.small),
