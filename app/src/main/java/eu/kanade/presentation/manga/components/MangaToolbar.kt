@@ -32,8 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -41,6 +39,7 @@ import androidx.compose.ui.semantics.Role
 import eu.kanade.presentation.components.RevealDropdownMenu
 import eu.kanade.presentation.components.SelectionTopBar
 import eu.kanade.presentation.components.floatingBorder
+import eu.kanade.presentation.components.softTopScrim
 import eu.kanade.presentation.components.toolbarButtonColor
 import eu.kanade.presentation.components.toolbarButtonContentColor
 import androidx.activity.compose.BackHandler
@@ -137,6 +136,7 @@ fun MangaToolbar(
             onInvertSelection = onInvertSelection,
             modifier = modifier,
             gradient = true, // Mango: details keep their look
+            soft = true,
         )
         return
     }
@@ -218,19 +218,8 @@ fun MangaToolbar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Mango: same gradient as the Settings top bar (strong over the status bar + toolbar, then a short tail),
-            // shown once the page is scrolled.
-            .drawBehind {
-                val alpha = backgroundAlphaProvider()
-                if (alpha <= 0.001f) return@drawBehind
-                val c = fadeColor.copy(alpha = fadeColor.alpha * alpha)
-                val scrim = eu.kanade.presentation.components.StatusBarScrim
-                val total = size.height + scrim.TAIL.toPx()
-                drawRect(
-                    brush = scrim.brush(c, size.height, total, scrim.FADE_INSIDE.toPx()),
-                    size = Size(size.width, total),
-                )
-            }
+            // Mango: same soft fade as the reader, shown once the page is scrolled
+            .softTopScrim(fadeColor, backgroundAlphaProvider)
             .statusBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

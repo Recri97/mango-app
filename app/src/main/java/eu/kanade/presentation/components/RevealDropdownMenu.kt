@@ -606,6 +606,8 @@ fun SelectionTopBar(
     modifier: Modifier = Modifier,
     // Mango: the manga details screen keeps the gradient whatever "Use old UI" says
     gradient: Boolean = !LocalOldUi.current,
+    // Mango: the details screen uses the softer fade of its own toolbar
+    soft: Boolean = false,
 ) {
     val barColor = if (gradient) {
         MaterialTheme.colorScheme.background
@@ -617,7 +619,9 @@ fun SelectionTopBar(
             .fillMaxWidth()
             // Mango: screens with their own scrim (Library) turn this gradient off, it dimmed the chips
             .then(
-                if (LocalToolbarGradient.current) {
+                if (soft) {
+                    Modifier.softTopScrim(barColor)
+                } else if (LocalToolbarGradient.current) {
                     Modifier.topBarGradient(
                         barColor,
                         // The selection bar has no scroll state: it stays flat

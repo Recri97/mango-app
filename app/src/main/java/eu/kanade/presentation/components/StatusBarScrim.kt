@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.sqrt
 
 /**
  * Port of DropSauce's StatusBarScrim: a plain colour fade that holds strong across the status bar
@@ -86,3 +87,28 @@ fun Modifier.topBarScrim(
     // element has a toolbar and chips, the gradient runs over the whole height and then fades out in a short tail.
     topBarGradient(color, tailProgress = tailProgress, solid = solid, solidInset = solidInset)
 }
+
+/**
+ * Mango: the soft fade of the reader and details title bars. It reaches as far as the other top bars (the bar plus the
+ * tail) but thins out over most of that height, so no edge shows on a bright page or cover.
+ */
+fun Modifier.softTopScrim(color: Color, alpha: () -> Float = { 1f }): Modifier = drawBehind {
+    val strength = alpha()
+    if (strength <= 0.001f) return@drawBehind
+    val total = size.height + StatusBarScrim.TAIL.toPx()
+    val stops = Array(SOFT_STEPS + 1) { i ->
+        val y = i / SOFT_STEPS.toFloat()
+        val t = ((y - SOFT_HOLD) / (1f - SOFT_HOLD)).coerceIn(0f, 1f)
+        // Slow at the start to stay dark behind the title, flat again at the end
+        val p = t * sqrt(t)
+        y to color.copy(alpha = color.alpha * strength * SOFT_TOP_ALPHA * (1f - p * p * (3f - 2f * p)))
+    }
+    drawRect(
+        brush = Brush.verticalGradient(colorStops = stops, startY = 0f, endY = total),
+        size = Size(size.width, total),
+    )
+}
+
+private const val SOFT_STEPS = 20
+private const val SOFT_HOLD = 0.3f
+private const val SOFT_TOP_ALPHA = 0.92f
