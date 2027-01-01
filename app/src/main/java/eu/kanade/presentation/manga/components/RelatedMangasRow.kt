@@ -82,11 +82,26 @@ fun RelatedMangaCardRow(
     // Mango <--
 
     LazyRow(
-        contentPadding = PaddingValues(MaterialTheme.padding.small),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+        // Mango: same edge distance and spacing as the carousel
+        contentPadding = if (panorama) {
+            PaddingValues(MaterialTheme.padding.small)
+        } else {
+            PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+        },
+        horizontalArrangement = Arrangement.spacedBy(if (panorama) MaterialTheme.padding.extraSmall else 8.dp),
     ) {
         items(mangas, key = { "related-row-${it.id}" }) {
             val manga by getManga(it)
+            // Mango -->
+            if (!panorama) {
+                RelatedMangaTile(
+                    manga = manga,
+                    onClick = { onMangaClick(manga) },
+                    onLongClick = { onMangaLongClick(manga) },
+                )
+                return@items
+            }
+            // Mango <--
             MangaItem(
                 title = manga.title,
                 cover = manga.asMangaCover(),
