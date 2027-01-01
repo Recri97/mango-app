@@ -35,7 +35,7 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.mihon"
+        applicationId = "app.mango.test" // Mango: installs next to the current app
 
         versionCode = 42
         versionName = "0.21.3"
