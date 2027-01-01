@@ -25,6 +25,7 @@ private const val UI_SCALE_AUTO_MIN = 0.8f
 /**
  * Applies the "Display size" preference by overriding the display density of this context:
  * 0 = automatic (by screen width), otherwise a percentage (80..130). 100 changes nothing.
+ * Automatic only shrinks the layout: text keeps its size.
  */
 fun Context.withUiScale(): Context {
     val percent = Injekt.get<UiPreferences>().uiScale.get()
@@ -42,6 +43,8 @@ fun Context.withUiScale(): Context {
 
     val override = Configuration(configuration)
     override.densityDpi = (configuration.densityDpi * scale).toInt()
+    // sp follows density, so cancel the shrink for text
+    if (percent <= 0) override.fontScale = configuration.fontScale / scale
     override.screenWidthDp = (configuration.screenWidthDp / scale).toInt()
     override.screenHeightDp = (configuration.screenHeightDp / scale).toInt()
     override.smallestScreenWidthDp = (configuration.smallestScreenWidthDp / scale).toInt()
