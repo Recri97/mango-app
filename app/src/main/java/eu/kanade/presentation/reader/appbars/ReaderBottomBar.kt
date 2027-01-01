@@ -12,12 +12,12 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.floatingBorder
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderDockControl
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -94,21 +95,26 @@ fun ReaderDock(
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            val available = maxWidth.coerceIn(0.dp, 560.dp) - 16.dp
+            // Same sizes as DropSauce: 48dp slots, 400dp of controls at least when there is room
+            val hasPrevious = items.any { it.key == ReaderDockControl.PreviousChapter.value }
+            val previousGap: Dp = if (hasPrevious) 8.dp else 0.dp
+            val desired = maxOf(400.dp, 48.dp * buttonCount + previousGap + if (hasSlider) 112.dp else 0.dp)
+            val width = minOf(maxWidth, desired + 32.dp)
+            val content = width - 32.dp - previousGap
             val slot: Dp = if (hasSlider) {
-                ((available - 96.dp) / buttonCount.coerceAtLeast(1)).coerceIn(28.dp, 48.dp)
+                ((content - 88.dp) / buttonCount.coerceAtLeast(1)).coerceIn(24.dp, 48.dp)
             } else {
-                (available / buttonCount.coerceAtLeast(1)).coerceIn(28.dp, 48.dp)
+                content / buttonCount.coerceAtLeast(1)
             }
             Row(
                 modifier = Modifier
-                    .then(if (hasSlider) Modifier.widthIn(max = 560.dp).fillMaxWidth() else Modifier)
-                    .height(56.dp) // same height as the floating nav bar
+                    .width(width)
+                    .height(80.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainer, shape)
                     .floatingBorder(shape)
                     // Taps between the buttons stay off the page behind
                     .pointerInput(Unit) {}
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items.forEach { item ->
@@ -122,10 +128,13 @@ fun ReaderDock(
                                 onPageIndexChange = onPageIndexChange,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(horizontal = 4.dp),
+                                    .padding(horizontal = 22.dp),
                             )
                         } else {
                             DockButton(item, item.icon, Modifier.width(slot))
+                        }
+                        if (item.key == ReaderDockControl.PreviousChapter.value) {
+                            Spacer(Modifier.width(previousGap))
                         }
                     }
                 }
