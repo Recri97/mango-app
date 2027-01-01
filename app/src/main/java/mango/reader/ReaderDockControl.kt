@@ -8,6 +8,7 @@ enum class ReaderDockControl(val value: String, val titleRes: StringResource) {
     PreviousChapter("prev", MR.strings.action_previous_chapter),
     Slider("slider", MR.strings.reader_dock_slider),
     NextChapter("next", MR.strings.action_next_chapter),
+    Chapters("vc", MR.strings.chapters),
     WebView("wb", MR.strings.action_open_in_web_view),
     Browser("br", MR.strings.action_open_in_browser),
     Share("sh", MR.strings.action_share),
@@ -22,7 +23,7 @@ enum class ReaderDockControl(val value: String, val titleRes: StringResource) {
     data class Entry(val control: ReaderDockControl, val enabled: Boolean)
 
     companion object {
-        const val DEFAULT = "prev,slider,next,st"
+        const val DEFAULT = "prev,slider,next,vc,st"
 
         /** Every control in the user's order. A leading "-" marks a control that is switched off. */
         fun parse(value: String): List<Entry> {

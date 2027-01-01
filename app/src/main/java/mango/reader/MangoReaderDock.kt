@@ -15,6 +15,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Crop
 import mihon.icons.materialsymbols.rounded.DragHandle
 import mihon.icons.materialsymbols.rounded.Explore
+import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Share
@@ -45,6 +46,7 @@ fun MangoReaderDock(
     cropEnabled: Boolean,
     onClickCropBorder: () -> Unit,
     onClickSettings: () -> Unit,
+    onClickChapterList: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -79,6 +81,7 @@ fun MangoReaderDock(
                     enabled = if (isRtl) enabledPrevious else enabledNext,
                     onClick = if (isRtl) onPreviousChapter else onNextChapter,
                 )
+                ReaderDockControl.Chapters -> item(onClick = onClickChapterList)
                 ReaderDockControl.WebView -> onOpenInWebView?.let { item(onClick = it) }
                 ReaderDockControl.Browser -> onOpenInBrowser?.let { item(onClick = it) }
                 ReaderDockControl.Share -> onShare?.let { item(onClick = it) }
@@ -114,6 +117,7 @@ val ReaderDockControl.icon: ImageVector
         ReaderDockControl.PreviousChapter -> MaterialSymbols.Rounded.SkipPrevious
         ReaderDockControl.Slider -> MaterialSymbols.Rounded.DragHandle
         ReaderDockControl.NextChapter -> MaterialSymbols.Rounded.SkipNext
+        ReaderDockControl.Chapters -> MaterialSymbols.Rounded.FormatListNumbered
         ReaderDockControl.WebView -> MaterialSymbols.Rounded.Public
         ReaderDockControl.Browser -> MaterialSymbols.Rounded.Explore
         ReaderDockControl.Share -> MaterialSymbols.Rounded.Share

@@ -124,6 +124,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import mango.reader.ChapterListDialog
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
 import tachiyomi.core.common.Constants
@@ -335,6 +336,18 @@ class ReaderActivity : BaseActivity() {
                         onShowMenus = { setMenuVisibility(true) },
                         onHideMenus = { setMenuVisibility(false) },
                         viewModel = settingsViewModel,
+                    )
+                }
+                // Mango:
+                is ReaderViewModel.Dialog.MangoChapterList -> {
+                    ChapterListDialog(
+                        chapters = viewModel.getMangoChapters(),
+                        currentChapter = state.currentChapter,
+                        onDismissRequest = onDismissRequest,
+                        onClickChapter = { chapter ->
+                            onDismissRequest()
+                            if (chapter != state.currentChapter) loadMangoChapter(chapter)
+                        },
                     )
                 }
                 is ReaderViewModel.Dialog.ReadingModeSelect -> {
@@ -749,6 +762,7 @@ class ReaderActivity : BaseActivity() {
                 menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
             },
             onClickSettings = viewModel::openSettingsDialog,
+            onClickChapterList = viewModel::openMangoChapterList, // Mango:
         )
     }
 
@@ -895,6 +909,16 @@ class ReaderActivity : BaseActivity() {
         lifecycleScope.launch {
             viewModel.loadPreviousChapter()
             moveToPageIndex(0)
+        }
+    }
+
+    // Mango:
+    private fun loadMangoChapter(chapter: ReaderChapter) {
+        lifecycleScope.launch {
+            if (viewModel.loadMangoChapter(chapter)) {
+                // Where the chapter was left off
+                moveToPageIndex(chapter.requestedPage)
+            }
         }
     }
 

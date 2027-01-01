@@ -19,7 +19,8 @@ Commit dasar Mihon: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 
 - `app/build.gradle.kts` : applicationId `app.mango.test`, nama aplikasi `MangoTest`
 - `ReaderAppBars.kt` : `MangoReaderDock` menggantikan slider halaman dan toolbar bawah
-- `ReaderActivity.kt` : seekbar vertikal dimatikan
+- `ReaderActivity.kt` : seekbar vertikal dimatikan, dialog daftar chapter
+- `ReaderViewModel.kt` : buka daftar chapter dan pindah chapter
 - `ReaderPreferences.kt` : pilihan tombol dock (`mango_reader_dock`)
 - `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt` : opsi seekbar vertikal diganti menu Reader dock
 - `AppRoutes.kt`, `AppNavGraph.kt` : halaman Reader dock
@@ -29,7 +30,7 @@ Commit dasar Mihon: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 
 - `.github/workflows/build-apk.yml`
 - `app/src/release/res/` : nama dan ikon aplikasi
-- `app/src/main/java/mango/reader/` : reader dock
+- `app/src/main/java/mango/reader/` : reader dock, daftar chapter
 
 ## Belum dipindah
 

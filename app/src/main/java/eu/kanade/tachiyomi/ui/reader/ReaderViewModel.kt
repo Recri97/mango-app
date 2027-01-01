@@ -771,6 +771,19 @@ class ReaderViewModel(
         loadAdjacent(prevChapter)
     }
 
+    // Mango: chapter list of the reader dock, in reading order
+    fun getMangoChapters(): List<ReaderChapter> = if (::chapterList.isInitialized) chapterList else emptyList()
+
+    // Mango: true once the picked chapter is the active one
+    suspend fun loadMangoChapter(chapter: ReaderChapter): Boolean {
+        loadAdjacent(chapter)
+        return getCurrentChapter() == chapter
+    }
+
+    fun openMangoChapterList() {
+        mutableState.update { it.copy(dialog = Dialog.MangoChapterList) }
+    }
+
     /**
      * Returns the currently active chapter.
      */
@@ -1111,6 +1124,7 @@ class ReaderViewModel(
 
     sealed interface Dialog {
         data object Settings : Dialog
+        data object MangoChapterList : Dialog // Mango:
         data object ReadingModeSelect : Dialog
         data object OrientationModeSelect : Dialog
         data class PageActions(val page: ReaderPage) : Dialog
