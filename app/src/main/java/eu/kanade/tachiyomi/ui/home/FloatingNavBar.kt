@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -15,16 +14,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -55,11 +55,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.pillShadow
 import kotlin.math.abs
@@ -82,20 +78,6 @@ private val SmoothFadeInEasing = CubicBezierEasing(0.12f, 0f, 0.2f, 1f)
 private val SmoothFadeOutEasing = CubicBezierEasing(0.28f, 0f, 0.6f, 1f)
 
 private val BarShape = RoundedCornerShape(50)
-
-// Mango: same sizes as Neiro's floating bar.
-private val BarHeight = 64.dp
-private val PillInset = 8.dp
-private val BarMargin = 16.dp
-private val BarMaxWidth = 480.dp
-private val IconSize = 24.dp
-private val LabelGap = 8.dp
-
-/** Space at both sides of the selected tab's icon and label, pill inset included. */
-private val SelectedSides = 48.dp
-
-/** The narrowest an unselected tab may get before the selected one drops its label. */
-private val MinTabWidth = 36.dp
 
 // Tap flight of the pill, same timing as DropSauce's floating bar.
 private val SmoothLiquidEasing = CubicBezierEasing(0.32f, 0f, 0.14f, 1f)
@@ -125,6 +107,7 @@ fun FloatingNavBar(
     val barColor = colors.surfaceContainer
 
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
+    val navScroll = rememberScrollState()
     val selectedIndex = entries.indexOfFirst { it.selected }
     val target = if (selectedIndex >= 0) bounds[selectedIndex] else null
 
@@ -159,18 +142,26 @@ fun FloatingNavBar(
         labelOwner = selectedIndex
     }
 
+    // Keep the selected tab in view when the bar is scrollable
+    val selectedBounds = if (selectedIndex >= 0) bounds[selectedIndex] else null
+    LaunchedEffect(selectedIndex, selectedBounds?.left) {
+        val r = selectedBounds ?: return@LaunchedEffect
+        if (navScroll.maxValue > 0) {
+            navScroll.animateScrollTo((r.left - 24f).roundToInt().coerceIn(0, navScroll.maxValue))
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             // Mango: no gradient behind the bar any more (the bar has its own shadow)
             .navigationBarsPadding()
-            .padding(start = BarMargin, end = BarMargin, top = 32.dp, bottom = BarMargin),
+            .padding(start = 12.dp, end = 12.dp, top = 32.dp, bottom = 8.dp), // Mango: same height as the floating action toolbar
         contentAlignment = Alignment.Center,
     ) {
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
-                .widthIn(max = BarMaxWidth)
-                .fillMaxWidth()
+                .wrapContentWidth()
                 // Swallow touches exactly on the bar, so the list behind it cannot be tapped by mistake.
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
@@ -187,24 +178,13 @@ fun FloatingNavBar(
                     .pillShadow(BarShape)
                     .background(color = barColor, shape = BarShape),
             )
-            val room = maxWidth
-            val tabCount = entries.size.coerceAtLeast(1)
-            val share = room / tabCount
-            val measurer = rememberTextMeasurer()
-            val density = LocalDensity.current
-            val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium)
-            val labelWidth = entries.getOrNull(labelOwner)?.title?.let {
-                with(density) { measurer.measure(it, labelStyle, maxLines = 1).size.width.toDp() }
-            }
-            // As in Neiro: the selected tab takes what its label needs, the others split the rest.
-            val wanted = labelWidth?.let { IconSize + SelectedSides + LabelGap + it + 1.dp }
-            val named = showLabels && tabCount > 1 && wanted != null && room - wanted >= MinTabWidth * (tabCount - 1)
-            val selectedWidth = if (named) maxOf(wanted!!, share) else share
-            val otherWidth = if (named) (room - selectedWidth) / (tabCount - 1) else share
-
             Row(
                 modifier = Modifier
-                    .height(BarHeight)
+                    // At large display sizes the tabs no longer fit: the bar scrolls sideways
+                    .horizontalScroll(navScroll)
+                    // Mango: Neiro sized bar (64dp) and pill (48dp)
+                    .heightIn(min = 64.dp)
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
                     .drawBehind {
                         val count = entries.size
                         if (count == 0 || bounds.isEmpty()) return@drawBehind
@@ -220,27 +200,20 @@ fun FloatingNavBar(
                         val width = r0.width + (r1.width - r0.width) * eased
                         val top = r0.top + (r1.top - r0.top) * eased
                         val height = r0.height + (r1.height - r0.height) * eased
-                        val inset = PillInset.toPx()
-                        val pillHeight = height - inset * 2
                         drawRoundRect(
                             color = pillColor,
-                            topLeft = Offset(centerX - width / 2f + inset, top + inset),
-                            size = Size(width - inset * 2, pillHeight),
-                            cornerRadius = CornerRadius(pillHeight / 2f, pillHeight / 2f),
+                            topLeft = Offset(centerX - width / 2f, top),
+                            size = Size(width, height),
+                            cornerRadius = CornerRadius(height / 2f, height / 2f),
                         )
                     },
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 entries.forEachIndexed { index, entry ->
-                    val tabWidth by animateDpAsState(
-                        targetValue = if (index == labelOwner) selectedWidth else otherWidth,
-                        animationSpec = tween(durationMillis = LabelDuration, easing = LabelMorphEasing),
-                        label = "navItemWidth",
-                    )
                     FloatingNavItem(
                         entry = entry,
-                        showLabel = named && index == labelOwner,
-                        width = tabWidth,
+                        showLabel = showLabels && index == labelOwner,
                         modifier = Modifier.onGloballyPositioned {
                             val position = it.positionInParent()
                             val rect = Rect(
@@ -262,7 +235,6 @@ fun FloatingNavBar(
 private fun FloatingNavItem(
     entry: FloatingNavEntry,
     showLabel: Boolean,
-    width: Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -275,8 +247,7 @@ private fun FloatingNavItem(
 
     Box(
         modifier = modifier
-            .width(width)
-            .height(BarHeight)
+            .height(48.dp)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -290,6 +261,7 @@ private fun FloatingNavItem(
         contentAlignment = Alignment.Center,
     ) {
         Row(
+            modifier = Modifier.padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -300,7 +272,7 @@ private fun FloatingNavItem(
                     painter = entry.icon,
                     contentDescription = null,
                     tint = contentColor,
-                    modifier = Modifier.size(IconSize),
+                    modifier = Modifier.size(24.dp),
                 )
             }
             AnimatedVisibility(
@@ -318,10 +290,10 @@ private fun FloatingNavItem(
                     text = entry.title,
                     color = contentColor,
                     style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
-                    modifier = Modifier.padding(start = LabelGap),
+                    modifier = Modifier.padding(start = 8.dp), // Mango: wider gap between icon and label
                 )
             }
         }
