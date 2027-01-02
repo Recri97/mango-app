@@ -31,6 +31,7 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `MainActivity.kt`: navigation bar scrim removed
 - `MangaBottomActionMenu.kt`: selection actions in a floating pill
 - `ReaderActivity.kt`: no scrim behind the navigation bar
+- `MangaScreen.kt`: filter and scroll to top buttons above the read button
 - `presentation-core/.../material/Scaffold.kt`: room for the floating navigation bar
 - `ColorFilterPage.kt`: blue light filter settings, off together with the custom color filter
 - `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt`: vertical seekbar options replaced by the Reader dock menu
@@ -42,11 +43,12 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `.github/workflows/build-apk.yml`
 - `app/src/release/res/`: app name and icon
 - `app/src/main/java/mango/reader/`: reader dock, chapter list, blue light settings
+- `app/src/main/java/mango/manga/`: details buttons
 - `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar
 
 ## Not ported yet
 
 - [ ] Look: morph buttons, icons, "Use old UI" option
-- [ ] Details: scroll up and filter buttons, chapter search
+- [ ] Details: chapter search
 - [ ] Merged Recents (newly added, updates, history)
 - [ ] Komikku features (feed, suggestions, merge): later, if needed
