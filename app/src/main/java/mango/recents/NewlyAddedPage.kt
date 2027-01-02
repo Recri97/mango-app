@@ -1,5 +1,12 @@
 package mango.recents
 
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.platform.LocalLocale
+import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.util.rememberIs24HourSystem
+import eu.kanade.tachiyomi.util.lang.toTimestampString
+import mango.look.RowCoverShape
+import tachiyomi.presentation.core.util.collectAsState
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -223,17 +230,25 @@ private fun NewlyAddedItem(
     onClickDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val locale = LocalLocale.current
+    val is24HourSystem = rememberIs24HourSystem()
+    val timeFormat by remember { context.appGraph.uiPreferences.timeFormat }.collectAsState()
+    val timeFormatter = remember(timeFormat, locale, is24HourSystem) {
+        UiPreferences.timeFormat(timeFormat, locale.platformLocale, is24HourSystem)
+    }
     Row(
         modifier = modifier
             .selectedBackground(selected)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .height(96.dp)
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+            .height(84.dp) // Same height as a History row
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MangaCover.Book(
             modifier = Modifier.fillMaxHeight(),
             data = remember(manga) { manga.asMangaCover() },
+            shape = RowCoverShape,
         )
         Column(
             modifier = Modifier
@@ -247,8 +262,20 @@ private fun NewlyAddedItem(
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium,
             )
+            manga.favoriteAt?.let { addedAt ->
+                Text(
+                    text = addedAt.toTimestampString(timeFormatter),
+                    modifier = Modifier.padding(top = 4.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
-        IconButton(onClick = onClickDelete) {
+        IconButton(
+            onClick = onClickDelete,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, // Same circle as History
+            ),
+        ) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.Delete,
                 contentDescription = stringResource(MR.strings.action_remove),

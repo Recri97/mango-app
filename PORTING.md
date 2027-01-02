@@ -47,16 +47,19 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `TabbedScreen.kt`, `LibraryContent.kt`, `LibraryPager.kt`: classic rounded corners drawn per page, so they move with the swipe
 - `LogoHeader.kt`: no divider (More and About)
 - `VerticalFastScroller.kt`, `ViewExtensions.kt`: fast scroll thumb starts below the classic corners
+- `CommonMangaItem.kt`, `MangaInfoHeader.kt`: 14dp rounded covers, grid title weight as on `main`
+- `HistoryItem.kt`, `ListGroupHeader.kt`: Recents rows as on `main` (84dp, 12dp cover, small subtitle, round buttons, accent date)
+- `UpdatesScreen.kt`, `UpdatesUiItem.kt`, `UpdatesViewModel.kt`: updates grouped per manga (open / close), manga count per day
 - `i18n/.../base/strings.xml`: dock, blue light and classic UI strings at the bottom of the file
 
 ## Mango files
 
 - `.github/workflows/build-apk.yml`
 - `app/src/release/res/`: app name and icon
-- `app/src/main/java/mango/recents/`: merged Recents, newly added page
+- `app/src/main/java/mango/recents/`: merged Recents, newly added page, updates grouping
 - `app/src/main/java/mango/reader/`: reader dock, chapter list, blue light settings
 - `app/src/main/java/mango/manga/`: details buttons, chapter search
-- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar, classic UI, press morph buttons, menu icons
+- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar, classic UI, press morph buttons, menu icons, cover shapes
 
 ## Not ported yet
 

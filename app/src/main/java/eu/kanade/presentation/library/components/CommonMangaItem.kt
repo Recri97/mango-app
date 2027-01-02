@@ -1,5 +1,9 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.text.font.FontWeight
+import mango.look.GridCoverCornerRadius
+import mango.look.GridCoverShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -92,6 +96,7 @@ fun MangaCompactGridItem(
                         .fillMaxWidth()
                         .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                     data = coverData,
+                    shape = GridCoverShape, // Mango:
                 )
             },
             badgesStart = coverBadgeStart,
@@ -127,7 +132,7 @@ private fun BoxScope.CoverTextOverlay(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+            .clip(RoundedCornerShape(bottomStart = GridCoverCornerRadius, bottomEnd = GridCoverCornerRadius)) // Mango:
             .background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
@@ -149,6 +154,7 @@ private fun BoxScope.CoverTextOverlay(
             title = title,
             style = MaterialTheme.typography.titleSmall.copy(
                 color = Color.White,
+                fontWeight = FontWeight.SemiBold, // Mango:
                 shadow = Shadow(
                     color = Color.Black,
                     blurRadius = 4f,
@@ -199,6 +205,7 @@ fun MangaComfortableGridItem(
                             .fillMaxWidth()
                             .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                         data = coverData,
+                        shape = GridCoverShape, // Mango:
                     )
                 },
                 badgesStart = coverBadgeStart,
@@ -217,9 +224,9 @@ fun MangaComfortableGridItem(
                 },
             )
             GridItemTitle(
-                modifier = Modifier.padding(4.dp),
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp), // Mango:
                 title = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium), // Mango:
                 minLines = 2,
                 maxLines = titleMaxLines,
             )
@@ -298,7 +305,7 @@ private fun GridItemSelectable(
 ) {
     Box(
         modifier = modifier
-            .clip(MaterialTheme.shapes.small)
+            .clip(GridCoverShape) // Mango:
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -323,7 +330,10 @@ private fun GridItemSelectable(
 private fun Modifier.selectedOutline(
     isSelected: Boolean,
     color: Color,
-) = drawBehind { if (isSelected) drawRect(color = color) }
+) = drawBehind {
+    // Mango: rounded like the cover
+    if (isSelected) drawRoundRect(color = color, cornerRadius = CornerRadius(GridCoverCornerRadius.toPx()))
+}
 
 /**
  * Layout of list item.

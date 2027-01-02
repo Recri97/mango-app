@@ -1,5 +1,7 @@
 package eu.kanade.presentation.history.components
 
+import androidx.compose.material3.IconButtonDefaults
+import mango.look.RowCoverShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +35,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-private val HistoryItemHeight = 96.dp
+private val HistoryItemHeight = 84.dp // Mango: cover height = a two-line title block
 
 @Composable
 fun HistoryItem(
@@ -49,12 +51,13 @@ fun HistoryItem(
         modifier = modifier
             .clickable(onClick = onClickResume)
             .height(HistoryItemHeight)
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+            .padding(horizontal = 20.dp, vertical = 12.dp), // Mango:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MangaCover.Book(
             modifier = Modifier.fillMaxHeight(),
             data = history.coverData,
+            shape = RowCoverShape, // Mango:
             onClick = onClickCover,
         )
         Column(
@@ -85,12 +88,17 @@ fun HistoryItem(
                     readAt
                 },
                 modifier = Modifier.padding(top = 4.dp),
-                style = textStyle,
+                style = MaterialTheme.typography.bodySmall, // Mango:
             )
         }
 
         if (!history.coverData.isMangaFavorite) {
-            IconButton(onClick = onClickFavorite) {
+            IconButton(
+                onClick = onClickFavorite,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, // Mango: tonal circle
+                ),
+            ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Favorite,
                     contentDescription = stringResource(MR.strings.add_to_library),
@@ -99,7 +107,12 @@ fun HistoryItem(
             }
         }
 
-        IconButton(onClick = onClickDelete) {
+        IconButton(
+            onClick = onClickDelete,
+            colors = IconButtonDefaults.iconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, // Mango: tonal circle
+            ),
+        ) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.Delete,
                 contentDescription = stringResource(MR.strings.action_delete),

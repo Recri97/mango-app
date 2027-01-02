@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import mango.look.GridCoverShape
 import mango.look.mangoMenuIcon
 import mihon.icons.materialsymbols.rounded.ContentCopy
 import mihon.icons.materialsymbols.rounded.Search
@@ -369,6 +370,7 @@ private fun MangaAndSourceTitlesLarge(
                 .crossfade(true)
                 .build(),
             contentDescription = stringResource(MR.strings.manga_cover),
+            shape = GridCoverShape, // Mango:
             onClick = onCoverClick,
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -412,6 +414,7 @@ private fun MangaAndSourceTitlesSmall(
                 .crossfade(true)
                 .build(),
             contentDescription = stringResource(MR.strings.manga_cover),
+            shape = GridCoverShape, // Mango:
             onClick = onCoverClick,
         )
         Column(

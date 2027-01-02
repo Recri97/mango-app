@@ -20,7 +20,7 @@ fun ListGroupHeader(
                 horizontal = MaterialTheme.padding.medium,
                 vertical = MaterialTheme.padding.small,
             ),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.primary, // Mango: accent date headers
         fontWeight = FontWeight.SemiBold,
         style = MaterialTheme.typography.bodyMedium,
     )

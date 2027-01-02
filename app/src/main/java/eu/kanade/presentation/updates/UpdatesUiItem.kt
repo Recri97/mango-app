@@ -1,11 +1,21 @@
 package eu.kanade.presentation.updates
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import mango.look.RowCoverShape
+import mango.recents.groupKey
+import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
+import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
@@ -78,14 +88,20 @@ internal fun UpdatesLastUpdatedHeader(
 
 internal fun LazyListScope.updatesUiItems(
     uiModels: List<UpdatesUiModel>,
+    expandedGroups: Set<String>, // Mango:
+    onToggleGroup: (String) -> Unit, // Mango:
     selectionMode: Boolean,
     onUpdateSelected: (UpdatesItem, Boolean, Boolean) -> Unit,
     onClickCover: (UpdatesItem) -> Unit,
     onClickUpdate: (UpdatesItem) -> Unit,
     onDownloadChapter: (List<UpdatesItem>, ChapterDownloadAction) -> Unit,
 ) {
+    // Mango: closed groups only show their first chapter
+    val visibleModels = uiModels.filter {
+        it !is UpdatesUiModel.Item || it.isLeader || it.item.update.groupKey in expandedGroups
+    }
     itemsIndexed(
-        items = uiModels,
+        items = visibleModels,
         contentType = { _, it ->
             when (it) {
                 is UpdatesUiModel.Header -> "header"
@@ -101,19 +117,47 @@ internal fun LazyListScope.updatesUiItems(
     ) { index, item ->
         when (item) {
             is UpdatesUiModel.Header -> {
-                ListGroupHeader(
-                    modifier = Modifier.animateItem(),
-                    text = relativeDateText(item.date),
-                )
+                // Mango: date with the number of manga
+                Row(
+                    modifier = Modifier.animateItem().fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ListGroupHeader(text = relativeDateText(item.date))
+                    Badge(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ) {
+                        Text("${item.mangaCount}")
+                    }
+                }
             }
             is UpdatesUiModel.Item -> {
                 val updatesItem = item.item
+                val key = updatesItem.update.groupKey
+                val expanded = key in expandedGroups
+                val next = visibleModels.getOrNull(index + 1)
+                // Mango: a long press on a closed group selects all of its chapters
+                val selectionTargets = {
+                    if (item.isLeader && !expanded) {
+                        uiModels.filterIsInstance<UpdatesUiModel.Item>()
+                            .map { it.item }
+                            .filter { it.update.groupKey == key }
+                    } else {
+                        listOf(updatesItem)
+                    }
+                }
                 UpdatesUiItem(
-                    // Mango: one card per day
+                    // Mango: one card per day, an opened group stays in one piece
                     modifier = Modifier.animateItem().mangoCard(
-                        first = uiModels.getOrNull(index - 1) !is UpdatesUiModel.Item,
-                        last = uiModels.getOrNull(index + 1) !is UpdatesUiModel.Item,
+                        first = visibleModels.getOrNull(index - 1) !is UpdatesUiModel.Item,
+                        last = next !is UpdatesUiModel.Item,
+                        joinedTop = !item.isLeader,
+                        joinedBottom = next is UpdatesUiModel.Item && !next.isLeader,
                     ),
+                    isLeader = item.isLeader,
+                    isExpandable = item.isLeader && item.groupSize > 1,
+                    expanded = expanded,
+                    onToggleGroup = { onToggleGroup(key) },
                     update = updatesItem.update,
                     selected = updatesItem.selected,
                     readProgress = updatesItem.update.lastPageRead
@@ -125,11 +169,15 @@ internal fun LazyListScope.updatesUiItems(
                             )
                         },
                     onLongClick = {
-                        onUpdateSelected(updatesItem, !updatesItem.selected, true)
+                        val select = !updatesItem.selected
+                        selectionTargets().forEach { onUpdateSelected(it, select, true) }
                     },
                     onClick = {
                         when {
-                            selectionMode -> onUpdateSelected(updatesItem, !updatesItem.selected, false)
+                            selectionMode -> {
+                                val select = !updatesItem.selected
+                                selectionTargets().forEach { onUpdateSelected(it, select, false) }
+                            }
                             else -> onClickUpdate(updatesItem)
                         }
                     },
@@ -150,6 +198,11 @@ private fun UpdatesUiItem(
     update: UpdatesWithRelations,
     selected: Boolean,
     readProgress: String?,
+    // Mango:
+    isLeader: Boolean,
+    isExpandable: Boolean,
+    expanded: Boolean,
+    onToggleGroup: () -> Unit,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onClickCover: (() -> Unit)?,
@@ -172,30 +225,37 @@ private fun UpdatesUiItem(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 },
             )
-            .height(56.dp)
-            .padding(horizontal = MaterialTheme.padding.medium),
+            // Mango: extra room so the cover does not touch the rounded card corners
+            .padding(horizontal = 20.dp, vertical = if (isLeader) 12.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MangaCover.Square(
-            modifier = Modifier
-                .padding(vertical = 6.dp)
-                .fillMaxHeight(),
-            data = update.coverData,
-            onClick = onClickCover,
-        )
+        // Mango: portrait cover on the first row of a group only
+        if (isLeader) {
+            MangaCover.Book(
+                modifier = Modifier.width(UpdateCoverWidth),
+                data = update.coverData,
+                shape = RowCoverShape,
+                onClick = onClickCover,
+            )
+        } else {
+            Spacer(modifier = Modifier.width(UpdateCoverWidth))
+        }
 
         Column(
             modifier = Modifier
                 .padding(horizontal = MaterialTheme.padding.medium)
                 .weight(1f),
         ) {
-            Text(
-                text = update.mangaTitle,
-                maxLines = 1,
-                style = MaterialTheme.typography.bodyMedium,
-                color = LocalContentColor.current.copy(alpha = textAlpha),
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (isLeader) { // Mango:
+                Text(
+                    text = update.mangaTitle,
+                    maxLines = 2,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = LocalContentColor.current.copy(alpha = textAlpha),
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 var textHeight by remember { mutableIntStateOf(0) }
@@ -241,12 +301,32 @@ private fun UpdatesUiItem(
             }
         }
 
+        // Mango: open / close the other chapters of this manga
+        if (isExpandable) {
+            IconButton(onClick = onToggleGroup) {
+                Icon(
+                    imageVector = if (expanded) {
+                        MaterialSymbols.Rounded.KeyboardArrowUp
+                    } else {
+                        MaterialSymbols.Rounded.KeyboardArrowDown
+                    },
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+
         ChapterDownloadIndicator(
             enabled = onDownloadChapter != null,
-            modifier = Modifier.padding(start = 4.dp),
+            modifier = Modifier
+                .padding(start = 4.dp)
+                .clip(CircleShape) // Mango: tonal circle
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             downloadStateProvider = downloadStateProvider,
             downloadProgressProvider = downloadProgressProvider,
             onClick = { onDownloadChapter?.invoke(it) },
         )
     }
 }
+
+private val UpdateCoverWidth = 40.dp // Mango: 60dp high, a two-line title block

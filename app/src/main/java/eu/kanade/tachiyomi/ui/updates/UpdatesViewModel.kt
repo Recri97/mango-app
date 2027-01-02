@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.updates
 
+import mango.recents.groupKey
+import mango.recents.groupedByDayAndManga
 import android.content.Context
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Immutable
@@ -199,7 +201,7 @@ class UpdatesViewModel(
         State(
             isLoading = items == null,
             hasActiveFilters = hasActiveFilters,
-            items = items.orEmpty().map { item ->
+            items = items.orEmpty().groupedByDayAndManga().map { item -> // Mango:
                 val downloadState = downloads[item.update.chapterId]
                 item.copy(
                     selected = item.update.chapterId in selectedIds,
@@ -506,13 +508,25 @@ class UpdatesViewModel(
         val selectionMode = selected.isNotEmpty()
 
         fun getUiModel(): List<UpdatesUiModel> {
+            // Mango: manga count per day, and which rows start or can open a group
+            val groupSizes = items.groupingBy { it.update.groupKey }.eachCount()
+            val mangaCounts = items.distinctBy { it.update.groupKey }
+                .groupingBy { it.update.dateFetch.toLocalDate() }
+                .eachCount()
             return items
-                .map { UpdatesUiModel.Item(it) }
+                .mapIndexed { index, item ->
+                    val key = item.update.groupKey
+                    UpdatesUiModel.Item(
+                        item = item,
+                        isLeader = items.getOrNull(index - 1)?.update?.groupKey != key,
+                        groupSize = groupSizes.getValue(key),
+                    )
+                }
                 .insertSeparators { before, after ->
                     val beforeDate = before?.item?.update?.dateFetch?.toLocalDate()
                     val afterDate = after?.item?.update?.dateFetch?.toLocalDate()
                     when {
-                        beforeDate != afterDate && afterDate != null -> UpdatesUiModel.Header(afterDate)
+                        beforeDate != afterDate && afterDate != null -> UpdatesUiModel.Header(afterDate, mangaCounts.getValue(afterDate)) // Mango:
                         // Return null to avoid adding a separator between two items.
                         else -> null
                     }

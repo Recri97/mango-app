@@ -1,5 +1,6 @@
 package eu.kanade.presentation.updates
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import mango.recents.RecentsTopBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -70,6 +71,8 @@ fun UpdateScreen(
     }
 
     val scope = rememberCoroutineScope()
+    // Mango: opened manga groups
+    var expandedGroups by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -143,6 +146,11 @@ fun UpdateScreen(
 
                             updatesUiItems(
                                 uiModels = state.getUiModel(),
+                                expandedGroups = expandedGroups.toSet(), // Mango:
+                                onToggleGroup = { key -> // Mango:
+                                    expandedGroups =
+                                        if (key in expandedGroups) expandedGroups - key else expandedGroups + key
+                                },
                                 selectionMode = state.selectionMode,
                                 onUpdateSelected = onUpdateSelected,
                                 onClickCover = onClickCover,
@@ -254,6 +262,7 @@ private fun UpdatesBottomBar(
 }
 
 sealed interface UpdatesUiModel {
-    data class Header(val date: LocalDate) : UpdatesUiModel
-    data class Item(val item: UpdatesItem) : UpdatesUiModel
+    // Mango: manga count, and grouping of the chapters of one manga
+    data class Header(val date: LocalDate, val mangaCount: Int) : UpdatesUiModel
+    data class Item(val item: UpdatesItem, val isLeader: Boolean, val groupSize: Int) : UpdatesUiModel
 }
