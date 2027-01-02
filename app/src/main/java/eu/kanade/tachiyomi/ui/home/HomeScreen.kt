@@ -1,10 +1,19 @@
 package eu.kanade.tachiyomi.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -16,11 +25,16 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +60,9 @@ import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.Serializable
+import mango.look.FloatingNavBar
+import mango.look.FloatingNavEntry
+import mango.look.LocalFloatingNavInset
 import mihon.app.di.appGraph
 import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.LocalNavigator
@@ -140,10 +157,17 @@ fun HomeScreen() {
     val navigator = LocalNavigator.current
     val resultEventBus = LocalResultEventBus.current
     val tabletUi = isTabletUi()
+    // Mango: phones get the floating navigation bar drawn over the content instead of Mihon's bar
     val navigationSuiteType = if (tabletUi) {
         NavigationSuiteType.NavigationRail
     } else {
-        NavigationSuiteType.NavigationBar
+        NavigationSuiteType.None
+    }
+    var floatingNavVisible by rememberSaveable { mutableStateOf(true) }
+    val floatingNavInset = if (!tabletUi && floatingNavVisible) {
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + FloatingNavHeight
+    } else {
+        0.dp
     }
     val navigationSuiteState = rememberNavigationSuiteScaffoldState()
     LaunchedEffect(navigationSuiteState, tabletUi) {
@@ -151,6 +175,7 @@ fun HomeScreen() {
     }
 
     ResultEffect<ShowBottomNavEvent> {
+        floatingNavVisible = it.visible // Mango:
         if (tabletUi || it.visible) {
             navigationSuiteState.show()
         } else {
@@ -158,6 +183,8 @@ fun HomeScreen() {
         }
     }
 
+    // Mango: holds the floating navigation bar over the tabs
+    Box {
     NavigationSuiteScaffold(
         navigationSuiteType = navigationSuiteType,
         state = navigationSuiteState,
@@ -171,6 +198,7 @@ fun HomeScreen() {
         },
     ) {
         val tabStateHolder = rememberSaveableStateHolder()
+        CompositionLocalProvider(LocalFloatingNavInset provides floatingNavInset) {
         NavigatorDisplay(
             navigator = tabNavigator,
             entryDecorators = listOf(
@@ -206,6 +234,20 @@ fun HomeScreen() {
                 }
             },
         )
+        }
+    }
+
+        // Mango:
+        if (!tabletUi) {
+            AnimatedVisibility(
+                visible = floatingNavVisible,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                MangoNavBar(tabNavigator)
+            }
+        }
     }
 
     ResultEffect<TabEvent> {
@@ -231,6 +273,30 @@ fun HomeScreen() {
             navigator.push(DownloadQueueRoute)
         }
     }
+}
+
+// Mango: Mihon's tabs in the floating navigation bar
+@Composable
+private fun MangoNavBar(tabNavigator: Navigator) {
+    val resultEventBus = LocalResultEventBus.current
+    val entries = TABS.map { tab ->
+        val selected = tabNavigator.current == tab
+        val options = tab.options(selected)
+        FloatingNavEntry(
+            title = options.title,
+            icon = options.icon,
+            badge = tabBadge(tab),
+            selected = selected,
+            onClick = {
+                if (!selected) {
+                    tabNavigator.replaceAll(tab)
+                } else {
+                    resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
+                }
+            },
+        )
+    }
+    FloatingNavBar(entries = entries)
 }
 
 @Composable
@@ -336,6 +402,9 @@ sealed interface TabEvent {
 
 @Suppress("ConstPropertyName")
 private const val TabFadeDuration = 200
+
+// Mango: the floating bar and the space below it, without the system navigation bar
+private val FloatingNavHeight = 80.dp
 
 data class ShowBottomNavEvent(val visible: Boolean)
 

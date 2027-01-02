@@ -22,6 +22,9 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `ReaderActivity.kt`: vertical seekbar turned off, chapter list dialog, blue light filter on the pages
 - `ReaderViewModel.kt`: opening the chapter list and switching chapters
 - `ReaderPreferences.kt`: dock buttons (`mango_reader_dock`), blue light filter
+- `HomeScreen.kt`: floating navigation bar instead of the bottom bar on phones
+- `AppBar.kt`: gradient title bar
+- `presentation-core/.../material/Scaffold.kt`: room for the floating navigation bar
 - `ColorFilterPage.kt`: blue light filter settings, off together with the custom color filter
 - `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt`: vertical seekbar options replaced by the Reader dock menu
 - `AppRoutes.kt`, `AppNavGraph.kt`: Reader dock screen
@@ -32,10 +35,11 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `.github/workflows/build-apk.yml`
 - `app/src/release/res/`: app name and icon
 - `app/src/main/java/mango/reader/`: reader dock, chapter list, blue light settings
+- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, floating navigation bar
 
 ## Not ported yet
 
-- [ ] Look: gradient title bar, floating nav, morph buttons, icons
+- [ ] Look: morph buttons, icons, "Use old UI" option
 - [ ] Details: scroll up and filter buttons, chapter search
 - [ ] Merged Recents (newly added, updates, history)
 - [ ] Komikku features (feed, suggestions, merge): later, if needed
