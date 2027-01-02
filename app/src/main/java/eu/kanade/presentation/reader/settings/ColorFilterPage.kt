@@ -12,6 +12,7 @@ import androidx.core.graphics.green
 import androidx.core.graphics.red
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.Companion.ColorFilterMode
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
+import mango.reader.BlueLightSettings
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.CheckboxItem
@@ -47,9 +48,17 @@ internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {
     }
 
     val colorFilter by viewModel.preferences.colorFilter.collectAsState()
+    // Mango:
+    BlueLightSettings(viewModel.preferences)
+
     CheckboxItem(
         label = stringResource(MR.strings.pref_custom_color_filter),
-        pref = viewModel.preferences.colorFilter,
+        checked = colorFilter,
+        onClick = {
+            // Mango: not together with the blue light filter
+            if (!colorFilter) viewModel.preferences.mangoBlueLight.set(false)
+            viewModel.preferences.colorFilter.set(!colorFilter)
+        },
     )
     if (colorFilter) {
         val colorFilterValue by viewModel.preferences.colorFilterValue.collectAsState()

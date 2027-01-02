@@ -42,6 +42,11 @@ class ReaderPreferences(
 
     val showPageNumber: Preference<Boolean> = preferenceStore.getBoolean("pref_show_page_number_key", true)
 
+    // Mango: blue light filter, same keys as Mango on Komikku so a restored backup keeps it
+    val mangoBlueLight: Preference<Boolean> = preferenceStore.getBoolean("pref_blue_light_filter", false)
+
+    val mangoBlueLightStrength: Preference<Int> = preferenceStore.getInt("pref_blue_light_filter_strength", 100)
+
     // Mango: buttons of the reader dock and their order
     val mangoDockControls: Preference<String> = preferenceStore.getString(
         "mango_reader_dock",

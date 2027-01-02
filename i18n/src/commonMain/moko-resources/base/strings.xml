@@ -1111,6 +1111,8 @@
     <string name="donationCampaign.dismiss">Dismiss</string>
 
     <!-- Mango -->
+    <string name="pref_blue_light_filter">Blue light filter</string>
+    <string name="pref_blue_light_filter_intensity">Blue light filter intensity (%)</string>
     <string name="reader_dock">Reader dock</string>
     <string name="reader_dock_summary">Choose the buttons and their order</string>
     <string name="reader_dock_slider">Page slider</string>

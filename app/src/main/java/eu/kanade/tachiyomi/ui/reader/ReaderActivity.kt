@@ -209,6 +209,9 @@ class ReaderActivity : BaseActivity() {
 
         super.onCreate(savedInstanceState)
 
+        // Mango: a restored backup could have both filters on; the blue light filter wins
+        if (readerPreferences.mangoBlueLight.get()) readerPreferences.colorFilter.set(false)
+
         setComposeContent {
             val state by viewModel.state.collectAsState()
             val general by settingsViewModel.general.collectAsState()
@@ -530,8 +533,12 @@ class ReaderActivity : BaseActivity() {
             !general.drawUnderCutout -> WindowInsets.displayCutout
             else -> WindowInsets(0)
         }
-        val colorFilter = remember(general.grayscale, general.invertedColors) {
-            viewerColorFilter(general.grayscale, general.invertedColors)
+        // Mango: 0 = off, otherwise the strength of the blue light filter in percent
+        val blueLightEnabled by readerPreferences.mangoBlueLight.collectAsState()
+        val blueLightStrength by readerPreferences.mangoBlueLightStrength.collectAsState()
+        val blueLight = if (blueLightEnabled) blueLightStrength.coerceIn(0, 100) else 0
+        val colorFilter = remember(general.grayscale, general.invertedColors, blueLight) {
+            viewerColorFilter(general.grayscale, general.invertedColors, blueLight)
         }
 
         // Each viewer filters its page images alone: transition, loading and error pages keep their colours.
@@ -1053,9 +1060,21 @@ class ReaderActivity : BaseActivity() {
     }
 }
 
-private fun viewerColorFilter(grayscale: Boolean, invertedColors: Boolean): ColorFilter? {
-    if (!grayscale && !invertedColors) return null
+private fun viewerColorFilter(grayscale: Boolean, invertedColors: Boolean, blueLight: Int): ColorFilter? {
+    if (!grayscale && !invertedColors && blueLight == 0) return null
     val matrix = ColorMatrix()
+    // Mango: multiplied first so it is applied last. At 100 percent the pages are multiplied by RGB(255, 223, 152)
+    if (blueLight > 0) {
+        val strength = blueLight / 100f
+        matrix *= ColorMatrix(
+            floatArrayOf(
+                1f, 0f, 0f, 0f, 0f,
+                0f, 1f - strength * (255 - 223) / 255f, 0f, 0f, 0f,
+                0f, 0f, 1f - strength * (255 - 152) / 255f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f,
+            ),
+        )
+    }
     if (invertedColors) {
         matrix *= ColorMatrix(
             floatArrayOf(
