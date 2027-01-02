@@ -48,6 +48,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.sample
+import mango.look.LocalScrollThumbInset
 import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -168,6 +169,7 @@ private fun FastScrollerThumb(
     val dragInteractionSource = remember { MutableInteractionSource() }
     val isThumbDragged by dragInteractionSource.collectIsDraggedAsState()
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    val topInset = LocalScrollThumbInset.current // Mango:
     val scrolled = remember {
         MutableSharedFlow<Unit>(
             extraBufferCapacity = 1,
@@ -210,7 +212,7 @@ private fun FastScrollerThumb(
                     // Read scroll state while placing so scrolling doesn't recompose
                     val visible = position.update(
                         contentHeight = constraints.maxHeight,
-                        topPadding = topContentPadding.toPx(),
+                        topPadding = (topContentPadding + topInset).toPx(), // Mango:
                         bottomPadding = bottomContentPadding.toPx(),
                         thumbHeight = ThumbLength.toPx(),
                         isThumbDragged = isThumbDragged,

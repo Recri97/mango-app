@@ -3,8 +3,11 @@
 package eu.kanade.tachiyomi.util.view
 
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
 import mango.look.LocalClassicDesign
+import mango.look.LocalScrollThumbInset
 import tachiyomi.presentation.core.util.collectAsState
 import android.content.Context
 import android.content.res.Resources
@@ -42,6 +45,11 @@ fun rememberClassicDesign(uiPreferences: UiPreferences): Boolean {
     return classic
 }
 
+// Mango: as high as the corners of the classic design
+@Composable
+fun scrollThumbInset(uiPreferences: UiPreferences): Dp =
+    if (rememberClassicDesign(uiPreferences)) 16.dp else 0.dp
+
 inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,
     crossinline content: @Composable () -> Unit,
@@ -54,6 +62,7 @@ inline fun ComponentActivity.setComposeContent(
                 LocalMetroViewModelFactory provides appGraph.viewModelFactory,
                 LocalUriHandler provides remember { ToastingUriHandler(this) },
                 LocalClassicDesign provides rememberClassicDesign(appGraph.uiPreferences), // Mango:
+                LocalScrollThumbInset provides scrollThumbInset(appGraph.uiPreferences), // Mango:
             ) {
                 content()
             }
@@ -72,6 +81,7 @@ fun ComposeView.setComposeContent(
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
                 LocalUriHandler provides remember { ToastingUriHandler(context) },
                 LocalClassicDesign provides rememberClassicDesign(context.appGraph.uiPreferences), // Mango:
+                LocalScrollThumbInset provides scrollThumbInset(context.appGraph.uiPreferences), // Mango:
             ) {
                 content()
             }

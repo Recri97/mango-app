@@ -45,6 +45,8 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `AppRoutes.kt`, `AppNavGraph.kt`: Reader dock screen
 - `HistoryScreen.kt`, `UpdatesUiItem.kt`, `SourcesScreen.kt`, `ExtensionsScreen.kt`, `MigrateSourceScreen.kt`, `SourcesFilterScreen.kt`, `ExtensionFilterScreen.kt`, `ExtensionDetailsScreen.kt`, `MoreScreen.kt` (dividers removed), `AboutScreen.kt`, `SettingsMainScreen.kt`, `PreferenceScreen.kt`, `MangaScreen.kt`: card background behind list rows (`mangoCard`)
 - `TabbedScreen.kt`, `LibraryContent.kt`, `LibraryPager.kt`: classic rounded corners drawn per page, so they move with the swipe
+- `LogoHeader.kt`: no divider (More and About)
+- `VerticalFastScroller.kt`, `ViewExtensions.kt`: fast scroll thumb starts below the classic corners
 - `i18n/.../base/strings.xml`: dock, blue light and classic UI strings at the bottom of the file
 
 ## Mango files
