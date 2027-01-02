@@ -2,7 +2,7 @@ package mihon.feature.migration.list.components
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import mango.look.MorphTextButton as TextButton // Mango:
 import androidx.compose.runtime.Composable
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource

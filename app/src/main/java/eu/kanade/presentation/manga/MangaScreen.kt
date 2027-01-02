@@ -1,5 +1,7 @@
 package eu.kanade.presentation.manga
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import mango.look.rememberPressMorphShape
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
@@ -370,7 +372,11 @@ private fun MangaScreenSmallImpl(
                     onClickFilter = onFilterClicked,
                 )
                 val isFABVisible = state.hasUnreadChapters && !isAnySelected
+                // Mango: the shape morphs while pressed
+                val fabSource = remember { MutableInteractionSource() }
                 SmallExtendedFloatingActionButton(
+                    interactionSource = fabSource,
+                    shape = rememberPressMorphShape(fabSource, restCorner = 16.dp),
                     text = {
                         Text(
                             text = stringResource(
@@ -632,7 +638,11 @@ fun MangaScreenLargeImpl(
                     onClickFilter = onFilterButtonClicked,
                 )
                 val isFABVisible = state.hasUnreadChapters && !isAnySelected
+                // Mango: the shape morphs while pressed
+                val fabSource = remember { MutableInteractionSource() }
                 SmallExtendedFloatingActionButton(
+                    interactionSource = fabSource,
+                    shape = rememberPressMorphShape(fabSource, restCorner = 16.dp),
                     text = {
                         Text(
                             text = stringResource(

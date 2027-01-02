@@ -36,6 +36,7 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `ReaderSettingsDialog.kt`, `ReaderActivity.kt`: reader bars hidden while the settings or reading mode sheet is open
 - `UiPreferences.kt`, `ViewExtensions.kt`, `SettingsAppearanceScreen.kt`: "Classic Redesign UI" option
 - `MangaToolbar.kt`, `MangaScreen.kt`, `ChapterHeader.kt`: chapter search in the title bar, filter icon in the chapter header
+- Files with Material buttons (`import mango.look.Morph... as ...`), `presentation-core/.../material/Button.kt`, read button in `MangaScreen.kt`: press morph
 - `ColorFilterPage.kt`: blue light filter settings, off together with the custom color filter
 - `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt`: vertical seekbar options replaced by the Reader dock menu
 - `AppRoutes.kt`, `AppNavGraph.kt`: Reader dock screen
@@ -47,11 +48,11 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `app/src/release/res/`: app name and icon
 - `app/src/main/java/mango/reader/`: reader dock, chapter list, blue light settings
 - `app/src/main/java/mango/manga/`: details buttons, chapter search
-- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar, classic UI
+- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar, classic UI, press morph buttons
 
 ## Not ported yet
 
-- [ ] Look: morph buttons, icons
+- [ ] Look: icons
 - [ ] Classic Redesign UI: rounded corners under the flat title bar
 - [ ] Merged Recents (newly added, updates, history)
 - [ ] Komikku features (feed, suggestions, merge): later, if needed
