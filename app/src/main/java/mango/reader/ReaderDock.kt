@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,6 +61,11 @@ import tachiyomi.presentation.core.components.material.Slider
 
 // Mango: reader dock in the style of DropSauce
 
+private val IconSize = 24.dp
+
+/** Room kept for the page slider and its padding. */
+private val SliderSpace = 104.dp
+
 /** One entry of the dock. An item without an [icon] is the place of the page slider. */
 data class ReaderDockItem(
     val key: String,
@@ -94,20 +98,25 @@ fun ReaderDock(
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            val available = maxWidth.coerceIn(0.dp, 560.dp) - 8.dp
+            // 48dp slots at most, 400dp of controls at least when there is room
+            val desired = maxOf(400.dp, 48.dp * buttonCount + if (hasSlider) SliderSpace else 0.dp)
+            val width = minOf(maxWidth, desired + 32.dp)
+            val content = width - 32.dp
             val slot: Dp = if (hasSlider) {
-                ((available - 96.dp) / buttonCount.coerceAtLeast(1)).coerceIn(28.dp, 48.dp)
+                ((content - SliderSpace) / buttonCount.coerceAtLeast(1)).coerceIn(24.dp, 48.dp)
             } else {
-                (available / buttonCount.coerceAtLeast(1)).coerceIn(28.dp, 48.dp)
+                content / buttonCount.coerceAtLeast(1)
             }
+            // Leaves the slider as far from its neighbouring icons as the icons are from each other
+            val sliderPadding = ((slot - IconSize) / 2).coerceAtLeast(0.dp)
             Row(
                 modifier = Modifier
-                    .then(if (hasSlider) Modifier.widthIn(max = 560.dp).fillMaxWidth() else Modifier)
-                    .height(44.dp) // same height as the floating nav bar and the title bar buttons
+                    .width(width)
+                    .height(80.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainer, shape)
                     // Taps between the buttons stay off the page behind
                     .pointerInput(Unit) {}
-                    .padding(horizontal = 4.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 items.forEach { item ->
@@ -122,7 +131,7 @@ fun ReaderDock(
                                 onPageIndexChangeFinished = onPageIndexChangeFinished,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(horizontal = 4.dp),
+                                    .padding(horizontal = sliderPadding),
                             )
                         } else {
                             DockButton(item, item.icon, Modifier.width(slot))
@@ -148,7 +157,7 @@ private fun DockButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     // The press highlight squares off while held
     val corner by animateDpAsState(
-        targetValue = if (isPressed) 8.dp else 18.dp,
+        targetValue = if (isPressed) 8.dp else 20.dp,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 800f),
         label = "dockButtonCorner",
     )
@@ -162,7 +171,7 @@ private fun DockButton(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .height(48.dp)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -175,14 +184,14 @@ private fun DockButton(
         ) {
             Box(
                 Modifier
-                    .size(36.dp)
+                    .size(40.dp)
                     .clip(RoundedCornerShape(corner.coerceAtLeast(0.dp)))
                     .indication(interactionSource, ripple()),
             )
             Icon(
                 imageVector = icon,
                 contentDescription = item.label,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(IconSize),
                 tint = if (item.enabled) colors.primary else colors.onSurface.copy(alpha = 0.38f),
             )
         }

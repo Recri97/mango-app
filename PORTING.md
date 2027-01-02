@@ -1,41 +1,41 @@
-# Mango di atas Mihon
+# Mango on top of Mihon
 
-Branch `mihon-base` = Mihon asli + perubahan Mango. Branch `main` (berbasis Komikku) tidak disentuh.
+Branch `mihon-base` = upstream Mihon + Mango changes. Branch `main` (Komikku based) is not touched.
 
-Commit dasar Mihon: 465689475788040c22005ea8711081c732849526 (v0.21.3)
+Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 
-## Aturan
+## Rules
 
-- Kode Mango ditaruh di folder `mango/` (`app/src/main/java/mango/`). File Mihon hanya diberi kait pendek.
-- File Mihon tidak dihapus. Cukup berhenti dipanggil.
-- Setiap perubahan pada file Mihon diberi komentar `// Mango:` dan dicatat di bawah.
+- Mango code lives in `mango/` (`app/src/main/java/mango/`). Mihon files only get short hooks.
+- Mihon files are not deleted. Just stop calling them.
+- Every change to a Mihon file is marked with a `// Mango:` comment and listed below.
 
-## Update Mihon
+## Updating Mihon
 
     git fetch https://github.com/mihonapp/mihon main
     git merge FETCH_HEAD
 
-## File Mihon yang diubah
+## Changed Mihon files
 
-- `app/build.gradle.kts` : applicationId `app.mango.test`, nama aplikasi `MangoTest`
-- `ReaderAppBars.kt` : `MangoReaderDock` menggantikan slider halaman dan toolbar bawah
-- `ReaderActivity.kt` : seekbar vertikal dimatikan, dialog daftar chapter
-- `ReaderViewModel.kt` : buka daftar chapter dan pindah chapter
-- `ReaderPreferences.kt` : pilihan tombol dock (`mango_reader_dock`)
-- `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt` : opsi seekbar vertikal diganti menu Reader dock
-- `AppRoutes.kt`, `AppNavGraph.kt` : halaman Reader dock
-- `i18n/.../base/strings.xml` : teks dock di bagian bawah file
+- `app/build.gradle.kts`: applicationId `app.mango.test`, app name `MangoTest`
+- `ReaderAppBars.kt`: `MangoReaderDock` replaces the page slider and the bottom toolbar
+- `ReaderActivity.kt`: vertical seekbar turned off, chapter list dialog
+- `ReaderViewModel.kt`: opening the chapter list and switching chapters
+- `ReaderPreferences.kt`: dock buttons (`mango_reader_dock`)
+- `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt`: vertical seekbar options replaced by the Reader dock menu
+- `AppRoutes.kt`, `AppNavGraph.kt`: Reader dock screen
+- `i18n/.../base/strings.xml`: dock strings at the bottom of the file
 
-## File milik Mango
+## Mango files
 
 - `.github/workflows/build-apk.yml`
-- `app/src/release/res/` : nama dan ikon aplikasi
-- `app/src/main/java/mango/reader/` : reader dock, daftar chapter
+- `app/src/release/res/`: app name and icon
+- `app/src/main/java/mango/reader/`: reader dock, chapter list
 
-## Belum dipindah
+## Not ported yet
 
-- [ ] Tampilan: title bar gradient, floating nav, tombol morph, ikon
-- [ ] Reader: filter blue light
-- [ ] Detail: tombol scroll up dan filter, cari chapter
-- [ ] Recents gabungan (newly added, updates, history)
-- [ ] Fitur Komikku (feed, suggestion, merge): kapan-kapan kalau perlu
+- [ ] Look: gradient title bar, floating nav, morph buttons, icons
+- [ ] Reader: blue light filter
+- [ ] Details: scroll up and filter buttons, chapter search
+- [ ] Merged Recents (newly added, updates, history)
+- [ ] Komikku features (feed, suggestions, merge): later, if needed

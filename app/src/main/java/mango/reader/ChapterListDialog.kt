@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -34,7 +35,8 @@ fun ChapterListDialog(
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(vertical = 8.dp),
+            modifier = Modifier.heightIn(min = 200.dp, max = 500.dp), // a half sheet, not full screen
+            contentPadding = PaddingValues(vertical = 16.dp),
         ) {
             items(chapters, key = { it.chapter.id }) { item ->
                 val chapter = item.chapter
