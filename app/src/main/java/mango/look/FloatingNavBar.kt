@@ -307,7 +307,7 @@ private fun FloatingNavItem(
 }
 
 /** A wide, soft shadow under the bar. */
-private fun Modifier.softShadow(shape: Shape): Modifier = drawWithCache {
+internal fun Modifier.softShadow(shape: Shape): Modifier = drawWithCache {
     // Paint and path are built once per size, not on every frame of the pill animation
     val paint = android.graphics.Paint().apply {
         isAntiAlias = true

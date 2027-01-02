@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader
 
+import androidx.activity.SystemBarStyle
+import android.content.res.Configuration
 import android.app.assist.AssistContent
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -201,7 +203,17 @@ class ReaderActivity : BaseActivity() {
             overridePendingTransition(R.anim.shared_axis_x_push_enter, R.anim.shared_axis_x_push_exit)
         }
 
-        enableEdgeToEdge()
+        // Mango: transparent navigation bar without a scrim. The automatic style turns the contrast scrim back on.
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val transparent = android.graphics.Color.TRANSPARENT
+        enableEdgeToEdge(
+            navigationBarStyle = if (night) {
+                SystemBarStyle.dark(transparent)
+            } else {
+                SystemBarStyle.light(transparent, transparent)
+            },
+        )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }

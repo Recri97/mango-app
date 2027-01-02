@@ -1,5 +1,9 @@
 package eu.kanade.presentation.manga.components
 
+import mango.look.FloatingToolbarPill
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -13,19 +17,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -78,17 +74,37 @@ fun MangaBottomActionMenu(
     onDownloadClicked: (() -> Unit)? = null,
     onDeleteClicked: (() -> Unit)? = null,
 ) {
+    // Mango: the callbacks turn null as soon as the selection is cleared, keep them until the pill is gone
+    val current = listOf(
+        onBookmarkClicked,
+        onRemoveBookmarkClicked,
+        onMarkAsReadClicked,
+        onMarkAsUnreadClicked,
+        onMarkPreviousAsReadClicked,
+        onDownloadClicked,
+        onDeleteClicked,
+    )
+    val held = remember { arrayOf(current) }
+    if (visible) held[0] = current
+    val shown = if (visible) current else held[0]
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(expandFrom = Alignment.Bottom),
-        exit = shrinkVertically(shrinkTowards = Alignment.Bottom),
+        enter = slideInVertically(animationSpec = tween(300)) { it } +
+            expandVertically(animationSpec = tween(300), expandFrom = Alignment.Bottom, clip = false) +
+            fadeIn(animationSpec = tween(300)),
+        exit = slideOutVertically(animationSpec = tween(300)) { it } +
+            shrinkVertically(animationSpec = tween(300), shrinkTowards = Alignment.Bottom, clip = false) +
+            fadeOut(animationSpec = tween(300)),
     ) {
+        val onBookmarkClicked = shown[0]
+        val onRemoveBookmarkClicked = shown[1]
+        val onMarkAsReadClicked = shown[2]
+        val onMarkAsUnreadClicked = shown[3]
+        val onMarkPreviousAsReadClicked = shown[4]
+        val onDownloadClicked = shown[5]
+        val onDeleteClicked = shown[6]
         val scope = rememberCoroutineScope()
-        Surface(
-            modifier = modifier,
-            shape = MaterialTheme.shapes.large.copy(bottomEnd = ZeroCornerSize, bottomStart = ZeroCornerSize),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
+        FloatingToolbarPill(modifier = modifier) { // Mango:
             val haptic = LocalHapticFeedback.current
             val confirm = remember { mutableStateListOf(false, false, false, false, false, false, false) }
             var resetJob by remember { mutableStateOf<Job?>(null) }
@@ -103,12 +119,8 @@ fun MangaBottomActionMenu(
             }
             Row(
                 modifier = Modifier
-                    .padding(
-                        WindowInsets.navigationBars
-                            .only(WindowInsetsSides.Bottom)
-                            .asPaddingValues(),
-                    )
-                    .padding(horizontal = 8.dp, vertical = 12.dp),
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 if (onBookmarkClicked != null) {
                     Button(
@@ -241,15 +253,15 @@ fun LibraryBottomActionMenu(
 ) {
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(animationSpec = tween(delayMillis = 300)),
-        exit = shrinkVertically(animationSpec = tween()),
+        enter = slideInVertically(animationSpec = tween(delayMillis = 300)) { it } +
+            expandVertically(animationSpec = tween(delayMillis = 300), clip = false) +
+            fadeIn(animationSpec = tween(delayMillis = 300)),
+        exit = slideOutVertically(animationSpec = tween(300)) { it } +
+            shrinkVertically(animationSpec = tween(300), clip = false) +
+            fadeOut(animationSpec = tween(300)),
     ) {
         val scope = rememberCoroutineScope()
-        Surface(
-            modifier = modifier,
-            shape = MaterialTheme.shapes.large.copy(bottomEnd = ZeroCornerSize, bottomStart = ZeroCornerSize),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
+        FloatingToolbarPill(modifier = modifier) { // Mango:
             val haptic = LocalHapticFeedback.current
             val confirm = remember { mutableStateListOf(false, false, false, false, false, false) }
             var resetJob by remember { mutableStateOf<Job?>(null) }
@@ -265,11 +277,8 @@ fun LibraryBottomActionMenu(
             val itemOverflow = onDownloadClicked != null
             Row(
                 modifier = Modifier
-                    .windowInsetsPadding(
-                        WindowInsets.navigationBars
-                            .only(WindowInsetsSides.Bottom),
-                    )
-                    .padding(horizontal = 8.dp, vertical = 12.dp),
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Button(
                     title = stringResource(MR.strings.action_move_category),

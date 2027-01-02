@@ -4,7 +4,6 @@ import mango.look.mangoSoftTopScrim
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
@@ -60,13 +58,9 @@ fun MangaToolbar(
                 AppBarTitle(title, modifier = Modifier.alpha(titleAlphaProvider()))
             }
         },
-        // Mango: soft gradient which appears once the page is scrolled
-        modifier = if (isActionMode) modifier else modifier.mangoSoftTopScrim(scrimColor, backgroundAlphaProvider),
-        backgroundColor = if (isActionMode) {
-            MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
-        } else {
-            Color.Transparent
-        },
+        // Mango: soft gradient which appears once the page is scrolled, and always during a selection
+        modifier = modifier.mangoSoftTopScrim(scrimColor) { if (isActionMode) 1f else backgroundAlphaProvider() },
+        backgroundColor = Color.Transparent,
         navigateUp = navigateUp,
         actions = {
             var downloadExpanded by remember { mutableStateOf(false) }

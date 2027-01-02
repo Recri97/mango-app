@@ -29,6 +29,8 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `ExtensionsScreen.kt`: pull refresh indicator below the chips
 - `MangaToolbar.kt`, `ReaderAppBars.kt`: soft gradient title bar
 - `MainActivity.kt`: navigation bar scrim removed
+- `MangaBottomActionMenu.kt`: selection actions in a floating pill
+- `ReaderActivity.kt`: no scrim behind the navigation bar
 - `presentation-core/.../material/Scaffold.kt`: room for the floating navigation bar
 - `ColorFilterPage.kt`: blue light filter settings, off together with the custom color filter
 - `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt`: vertical seekbar options replaced by the Reader dock menu
@@ -40,7 +42,7 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `.github/workflows/build-apk.yml`
 - `app/src/release/res/`: app name and icon
 - `app/src/main/java/mango/reader/`: reader dock, chapter list, blue light settings
-- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar
+- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar
 
 ## Not ported yet
 

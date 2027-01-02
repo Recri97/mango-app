@@ -27,7 +27,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTooltipState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -135,8 +134,8 @@ fun AppBar(
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    // Mango: gradient title bar, unless a screen asks for its own colour or a selection is active
-    val gradient = backgroundColor == null && !isActionMode
+    // Mango: gradient title bar, also during a selection, unless a screen asks for its own colour
+    val gradient = backgroundColor == null
     val ownGradient = gradient && LocalToolbarGradient.current
     Column(
         modifier = if (ownGradient) modifier.mangoTopBarGradient(scrollBehavior) else modifier,
@@ -167,9 +166,7 @@ fun AppBar(
                 )
             } else {
                 TopAppBarDefaults.topAppBarColors(
-                    containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                        elevation = if (isActionMode) 3.dp else 0.dp,
-                    ),
+                    containerColor = requireNotNull(backgroundColor),
                 )
             },
             scrollBehavior = scrollBehavior,
