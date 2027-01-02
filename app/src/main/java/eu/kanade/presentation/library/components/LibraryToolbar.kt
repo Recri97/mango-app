@@ -1,5 +1,8 @@
 package eu.kanade.presentation.library.components
 
+import mihon.icons.materialsymbols.rounded.Autorenew
+import mihon.icons.materialsymbols.rounded.Refresh
+import mihon.icons.materialsymbols.rounded.Sync
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.LocalContentColor
@@ -103,14 +106,17 @@ private fun LibraryRegularToolbar(
                         onClick = onClickFilter,
                     ),
                     AppBar.OverflowAction(
+                        icon = MaterialSymbols.Rounded.Refresh, // Mango:
                         title = stringResource(MR.strings.action_update_library),
                         onClick = onClickGlobalUpdate,
                     ),
                     AppBar.OverflowAction(
+                        icon = MaterialSymbols.Rounded.Sync, // Mango:
                         title = stringResource(MR.strings.action_update_category),
                         onClick = onClickRefresh,
                     ),
                     AppBar.OverflowAction(
+                        icon = MaterialSymbols.Rounded.Autorenew, // Mango:
                         title = stringResource(MR.strings.action_open_random_manga),
                         onClick = onClickOpenRandomManga,
                     ),

@@ -1,5 +1,8 @@
 package eu.kanade.presentation.track
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.rounded.ContentCopy
+import mihon.icons.materialsymbols.rounded.Explore
 import android.content.ClipData
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -377,6 +380,7 @@ private fun SearchResultItemDropDownMenu(
         onDismissRequest = onCollapseMenu,
     ) {
         DropdownMenuItem(
+            leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ContentCopy), // Mango:
             text = { Text(stringResource(MR.strings.action_copy_to_clipboard)) },
             onClick = {
                 onCopyName()
@@ -384,6 +388,7 @@ private fun SearchResultItemDropDownMenu(
             },
         )
         DropdownMenuItem(
+            leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Explore), // Mango:
             text = { Text(stringResource(MR.strings.action_open_in_browser)) },
             onClick = {
                 onOpenInBrowser()

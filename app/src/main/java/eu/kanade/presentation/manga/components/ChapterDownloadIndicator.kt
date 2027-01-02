@@ -1,5 +1,9 @@
 package eu.kanade.presentation.manga.components
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.rounded.Close
+import mihon.icons.materialsymbols.rounded.Delete
+import mihon.icons.materialsymbols.rounded.Download
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -165,6 +169,7 @@ private fun DownloadingIndicator(
         }
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Download), // Mango:
                 text = { Text(text = stringResource(MR.strings.action_start_downloading_now)) },
                 onClick = {
                     onClick(ChapterDownloadAction.START_NOW)
@@ -172,6 +177,7 @@ private fun DownloadingIndicator(
                 },
             )
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Close), // Mango:
                 text = { Text(text = stringResource(MR.strings.action_cancel)) },
                 onClick = {
                     onClick(ChapterDownloadAction.CANCEL)
@@ -214,6 +220,7 @@ private fun DownloadedIndicator(
         )
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Delete), // Mango:
                 text = { Text(text = stringResource(MR.strings.action_delete)) },
                 onClick = {
                     onClick(ChapterDownloadAction.DELETE)

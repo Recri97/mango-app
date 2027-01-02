@@ -1,5 +1,8 @@
 package eu.kanade.presentation.components
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Download
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,6 +65,7 @@ private fun DownloadDropdownMenuItems(
 
     options.forEach { (downloadAction, string) ->
         DropdownMenuItem(
+            leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Download), // Mango:
             text = { Text(text = string) },
             onClick = {
                 onDownloadClicked(downloadAction)

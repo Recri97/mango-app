@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.ui.browse.extension
 
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.FilterList
+import mihon.icons.materialsymbols.rounded.Storage
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,10 +51,12 @@ fun extensionsTab(
         searchEnabled = true,
         actions = listOf(
             AppBar.OverflowAction(
+                icon = MaterialSymbols.Rounded.FilterList, // Mango:
                 title = stringResource(MR.strings.action_filter),
                 onClick = { navigator.push(ExtensionFilterRoute) },
             ),
             AppBar.OverflowAction(
+                icon = MaterialSymbols.Rounded.Storage, // Mango:
                 title = stringResource(MR.strings.extensionStores),
                 onClick = { navigator.push(ExtensionStoresRoute) },
             ),

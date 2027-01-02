@@ -1,5 +1,8 @@
 package mihon.feature.migration.list
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.rounded.Search
+import mihon.icons.materialsymbols.rounded.SwapCalls
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -346,6 +349,7 @@ private fun MigrationListItemAction(
                     offset = DpOffset(8.dp, (-56).dp),
                 ) {
                     DropdownMenuItem(
+                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Search), // Mango:
                         text = { Text(stringResource(MR.strings.migrationListScreen_searchManuallyActionLabel)) },
                         onClick = {
                             closeMenu()
@@ -353,6 +357,7 @@ private fun MigrationListItemAction(
                         },
                     )
                     DropdownMenuItem(
+                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Close), // Mango:
                         text = { Text(stringResource(MR.strings.migrationListScreen_skipActionLabel)) },
                         onClick = {
                             closeMenu()
@@ -361,6 +366,7 @@ private fun MigrationListItemAction(
                     )
                     if (result is MigratingManga.SearchResult.Success) {
                         DropdownMenuItem(
+                            leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.SwapCalls), // Mango:
                             text = { Text(stringResource(MR.strings.migrationListScreen_migrateNowActionLabel)) },
                             onClick = {
                                 closeMenu()
@@ -368,6 +374,7 @@ private fun MigrationListItemAction(
                             },
                         )
                         DropdownMenuItem(
+                            leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ContentCopy), // Mango:
                             text = { Text(stringResource(MR.strings.migrationListScreen_copyNowActionLabel)) },
                             onClick = {
                                 closeMenu()

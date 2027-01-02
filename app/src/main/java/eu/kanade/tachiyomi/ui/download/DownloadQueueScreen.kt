@@ -1,5 +1,10 @@
 package eu.kanade.tachiyomi.ui.download
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.rounded.ArrowDownward
+import mihon.icons.materialsymbols.rounded.ArrowUpward
+import mihon.icons.materialsymbols.rounded.Close
+import mihon.icons.materialsymbols.rounded.Schedule
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -116,6 +121,7 @@ fun DownloadQueueScreen() {
                                 text = { Text(text = stringResource(MR.strings.action_order_by_upload_date)) },
                                 children = { closeMenu ->
                                     DropdownMenuItem(
+                                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Schedule), // Mango:
                                         text = { Text(text = stringResource(MR.strings.action_newest)) },
                                         onClick = {
                                             viewModel.reorderQueue(
@@ -126,6 +132,7 @@ fun DownloadQueueScreen() {
                                         },
                                     )
                                     DropdownMenuItem(
+                                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Schedule), // Mango:
                                         text = { Text(text = stringResource(MR.strings.action_oldest)) },
                                         onClick = {
                                             viewModel.reorderQueue(
@@ -141,6 +148,7 @@ fun DownloadQueueScreen() {
                                 text = { Text(text = stringResource(MR.strings.action_order_by_chapter_number)) },
                                 children = { closeMenu ->
                                     DropdownMenuItem(
+                                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ArrowUpward), // Mango:
                                         text = { Text(text = stringResource(MR.strings.action_asc)) },
                                         onClick = {
                                             viewModel.reorderQueue(
@@ -151,6 +159,7 @@ fun DownloadQueueScreen() {
                                         },
                                     )
                                     DropdownMenuItem(
+                                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ArrowDownward), // Mango:
                                         text = { Text(text = stringResource(MR.strings.action_desc)) },
                                         onClick = {
                                             viewModel.reorderQueue(
@@ -172,6 +181,7 @@ fun DownloadQueueScreen() {
                                     onClick = { sortExpanded = true },
                                 ),
                                 AppBar.OverflowAction(
+                                    icon = MaterialSymbols.Rounded.Close, // Mango:
                                     title = stringResource(MR.strings.action_cancel_all),
                                     onClick = { viewModel.clearQueue() },
                                 ),

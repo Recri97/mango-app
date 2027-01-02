@@ -1,5 +1,10 @@
 package eu.kanade.presentation.track
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.rounded.ContentCopy
+import mihon.icons.materialsymbols.rounded.Delete
+import mihon.icons.materialsymbols.rounded.Explore
+import mihon.icons.materialsymbols.rounded.Security
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -350,6 +355,7 @@ private fun TrackInfoItemMenu(
             onDismissRequest = { expanded = false },
         ) {
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Explore), // Mango:
                 text = { Text(stringResource(MR.strings.action_open_in_browser)) },
                 onClick = {
                     onOpenInBrowser()
@@ -357,6 +363,7 @@ private fun TrackInfoItemMenu(
                 },
             )
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ContentCopy), // Mango:
                 text = { Text(stringResource(MR.strings.action_copy_link)) },
                 onClick = {
                     onCopyLink()
@@ -365,6 +372,7 @@ private fun TrackInfoItemMenu(
             )
             if (onTogglePrivate != null) {
                 DropdownMenuItem(
+                    leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Security), // Mango:
                     text = {
                         Text(
                             stringResource(
@@ -383,6 +391,7 @@ private fun TrackInfoItemMenu(
                 )
             }
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Delete), // Mango:
                 text = { Text(stringResource(MR.strings.action_remove)) },
                 onClick = {
                     onRemoved()

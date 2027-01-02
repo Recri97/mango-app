@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import mango.look.mangoMenuIcon
 import mango.look.LocalToolbarGradient
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -265,6 +266,7 @@ fun AppBarActions(
                         showMenu = false
                     },
                     text = { Text(it.title, fontWeight = FontWeight.Normal) },
+                    leadingIcon = mangoMenuIcon(it.icon), // Mango:
                 )
             }
         }
@@ -459,5 +461,6 @@ sealed interface AppBar {
     data class OverflowAction(
         val title: String,
         val onClick: () -> Unit,
+        val icon: ImageVector? = null, // Mango: leading icon in the menu
     ) : AppBarAction
 }

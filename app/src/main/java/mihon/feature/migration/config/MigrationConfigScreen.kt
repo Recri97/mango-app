@@ -1,5 +1,7 @@
 package mihon.feature.migration.config
 
+import mihon.icons.materialsymbols.rounded.Check
+import mihon.icons.materialsymbols.rounded.Keep
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -130,12 +132,14 @@ fun MigrationConfigScreen(mangaIds: List<Long>) {
                                 onClick = { viewModel.toggleSelection(MigrationConfigViewModel.SelectionConfig.None) },
                             ),
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.Check, // Mango:
                                 title = stringResource(MR.strings.migrationConfigScreen_selectEnabledLabel),
                                 onClick = {
                                     viewModel.toggleSelection(MigrationConfigViewModel.SelectionConfig.Enabled)
                                 },
                             ),
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.Keep, // Mango:
                                 title = stringResource(MR.strings.migrationConfigScreen_selectPinnedLabel),
                                 onClick = {
                                     viewModel.toggleSelection(MigrationConfigViewModel.SelectionConfig.Pinned)

@@ -1,5 +1,9 @@
 package eu.kanade.presentation.download
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.rounded.ArrowDownward
+import mihon.icons.materialsymbols.rounded.ArrowUpward
+import mihon.icons.materialsymbols.rounded.Close
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.ScrollScope
@@ -407,6 +411,7 @@ private fun DownloadQueueItemMenu(
         DropdownMenu(expanded = expanded, onDismissRequest = closeMenu) {
             if (canMoveToTop) {
                 DropdownMenuItem(
+                    leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ArrowUpward), // Mango:
                     text = { Text(stringResource(MR.strings.action_move_to_top)) },
                     onClick = {
                         closeMenu()
@@ -415,6 +420,7 @@ private fun DownloadQueueItemMenu(
                 )
             }
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ArrowUpward), // Mango:
                 text = { Text(stringResource(MR.strings.action_move_to_top_all_for_series)) },
                 onClick = {
                     closeMenu()
@@ -423,6 +429,7 @@ private fun DownloadQueueItemMenu(
             )
             if (canMoveToBottom) {
                 DropdownMenuItem(
+                    leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ArrowDownward), // Mango:
                     text = { Text(stringResource(MR.strings.action_move_to_bottom)) },
                     onClick = {
                         closeMenu()
@@ -431,6 +438,7 @@ private fun DownloadQueueItemMenu(
                 )
             }
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ArrowDownward), // Mango:
                 text = { Text(stringResource(MR.strings.action_move_to_bottom_all_for_series)) },
                 onClick = {
                     closeMenu()
@@ -438,6 +446,7 @@ private fun DownloadQueueItemMenu(
                 },
             )
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Close), // Mango:
                 text = { Text(stringResource(MR.strings.action_cancel)) },
                 onClick = {
                     closeMenu()
@@ -445,6 +454,7 @@ private fun DownloadQueueItemMenu(
                 },
             )
             DropdownMenuItem(
+                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Close), // Mango:
                 text = { Text(stringResource(MR.strings.cancel_all_for_series)) },
                 onClick = {
                     closeMenu()

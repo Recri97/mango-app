@@ -1,5 +1,8 @@
 package eu.kanade.presentation.reader.appbars
 
+import mihon.icons.materialsymbols.rounded.Explore
+import mihon.icons.materialsymbols.rounded.Public
+import mihon.icons.materialsymbols.rounded.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -52,6 +55,7 @@ fun ReaderTopBar(
                     onOpenInWebView?.let {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.Public, // Mango:
                                 title = stringResource(MR.strings.action_open_in_web_view),
                                 onClick = it,
                             ),
@@ -60,6 +64,7 @@ fun ReaderTopBar(
                     onOpenInBrowser?.let {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.Explore, // Mango:
                                 title = stringResource(MR.strings.action_open_in_browser),
                                 onClick = it,
                             ),
@@ -68,6 +73,7 @@ fun ReaderTopBar(
                     onShare?.let {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.Share, // Mango:
                                 title = stringResource(MR.strings.action_share),
                                 onClick = it,
                             ),

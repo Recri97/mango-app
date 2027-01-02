@@ -1,5 +1,8 @@
 package eu.kanade.presentation.browse.components
 
+import mihon.icons.materialsymbols.automirroredrounded.Help
+import mihon.icons.materialsymbols.rounded.Public
+import mihon.icons.materialsymbols.rounded.Settings
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -71,6 +74,7 @@ fun BrowseSourceToolbar(
                     if (isLocalSource) {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.AutoMirroredRounded.Help, // Mango:
                                 title = stringResource(MR.strings.label_help),
                                 onClick = onHelpClick,
                             ),
@@ -78,6 +82,7 @@ fun BrowseSourceToolbar(
                     } else {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.Public, // Mango:
                                 title = stringResource(MR.strings.action_open_in_web_view),
                                 onClick = onWebViewClick,
                             ),
@@ -86,6 +91,7 @@ fun BrowseSourceToolbar(
                     if (isConfigurableSource) {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.Settings, // Mango:
                                 title = stringResource(MR.strings.action_settings),
                                 onClick = onSettingsClick,
                             ),

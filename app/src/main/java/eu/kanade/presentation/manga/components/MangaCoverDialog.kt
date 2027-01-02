@@ -1,5 +1,7 @@
 package eu.kanade.presentation.manga.components
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.rounded.Delete
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.background
@@ -148,6 +150,7 @@ fun MangaCoverDialog(
                                     offset = DpOffset(8.dp, 0.dp),
                                 ) {
                                     DropdownMenuItem(
+                                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Edit), // Mango:
                                         text = { Text(text = stringResource(MR.strings.action_edit)) },
                                         onClick = {
                                             onEditClick(EditCoverAction.EDIT)
@@ -155,6 +158,7 @@ fun MangaCoverDialog(
                                         },
                                     )
                                     DropdownMenuItem(
+                                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Delete), // Mango:
                                         text = { Text(text = stringResource(MR.strings.action_delete)) },
                                         onClick = {
                                             onEditClick(EditCoverAction.DELETE)

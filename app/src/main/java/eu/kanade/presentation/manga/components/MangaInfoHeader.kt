@@ -1,5 +1,8 @@
 package eu.kanade.presentation.manga.components
 
+import mango.look.mangoMenuIcon
+import mihon.icons.materialsymbols.rounded.ContentCopy
+import mihon.icons.materialsymbols.rounded.Search
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -289,6 +292,7 @@ fun ExpandableMangaDescription(
                     onDismissRequest = { showMenu = false },
                 ) {
                     DropdownMenuItem(
+                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Search), // Mango:
                         text = { Text(text = stringResource(MR.strings.action_search)) },
                         onClick = {
                             onTagSearch(tagSelected)
@@ -296,6 +300,7 @@ fun ExpandableMangaDescription(
                         },
                     )
                     DropdownMenuItem(
+                        leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.ContentCopy), // Mango:
                         text = { Text(text = stringResource(MR.strings.action_copy_to_clipboard)) },
                         onClick = {
                             onCopyTagToClipboard(tagSelected)

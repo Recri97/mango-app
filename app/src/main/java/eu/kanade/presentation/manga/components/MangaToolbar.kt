@@ -1,5 +1,10 @@
 package eu.kanade.presentation.manga.components
 
+import mihon.icons.materialsymbols.automirroredrounded.Label
+import mihon.icons.materialsymbols.rounded.EditNote
+import mihon.icons.materialsymbols.rounded.Refresh
+import mihon.icons.materialsymbols.rounded.Share
+import mihon.icons.materialsymbols.rounded.SwapCalls
 import androidx.compose.runtime.CompositionLocalProvider
 import eu.kanade.presentation.components.SearchToolbar
 import mango.look.LocalToolbarGradient
@@ -125,6 +130,7 @@ fun MangaToolbar(
                     )
                     add(
                         AppBar.OverflowAction(
+                            icon = MaterialSymbols.Rounded.Refresh, // Mango:
                             title = stringResource(MR.strings.action_webview_refresh),
                             onClick = onClickRefresh,
                         ),
@@ -132,6 +138,7 @@ fun MangaToolbar(
                     if (onClickEditCategory != null) {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.AutoMirroredRounded.Label, // Mango:
                                 title = stringResource(MR.strings.action_edit_categories),
                                 onClick = onClickEditCategory,
                             ),
@@ -140,6 +147,7 @@ fun MangaToolbar(
                     if (onClickMigrate != null) {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.SwapCalls, // Mango:
                                 title = stringResource(MR.strings.action_migrate),
                                 onClick = onClickMigrate,
                             ),
@@ -148,6 +156,7 @@ fun MangaToolbar(
                     if (onClickShare != null) {
                         add(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.Share, // Mango:
                                 title = stringResource(MR.strings.action_share),
                                 onClick = onClickShare,
                             ),
@@ -155,6 +164,7 @@ fun MangaToolbar(
                     }
                     add(
                         AppBar.OverflowAction(
+                            icon = MaterialSymbols.Rounded.EditNote, // Mango:
                             title = stringResource(MR.strings.action_notes),
                             onClick = onClickEditNotes,
                         ),

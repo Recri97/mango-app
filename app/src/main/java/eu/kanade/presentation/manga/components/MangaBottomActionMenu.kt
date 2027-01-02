@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import mango.look.mangoMenuIcon
 import mango.look.FloatingToolbarPill
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.animation.slideOutVertically
@@ -348,10 +349,12 @@ fun LibraryBottomActionMenu(
                             offset = BottomBarMenuDpOffset,
                         ) {
                             DropdownMenuItem(
+                                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.SwapCalls), // Mango:
                                 text = { Text(stringResource(MR.strings.migrate)) },
                                 onClick = onMigrateClicked,
                             )
                             DropdownMenuItem(
+                                leadingIcon = mangoMenuIcon(MaterialSymbols.Rounded.Delete), // Mango:
                                 text = { Text(stringResource(MR.strings.action_delete)) },
                                 onClick = onDeleteClicked,
                             )

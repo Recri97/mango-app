@@ -1,5 +1,8 @@
 package eu.kanade.presentation.browse
 
+import mihon.icons.materialsymbols.rounded.DeleteSweep
+import mihon.icons.materialsymbols.rounded.DoneAll
+import mihon.icons.materialsymbols.rounded.RemoveDone
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -89,14 +92,17 @@ fun ExtensionDetailsScreen(
                     AppBarActions(
                         actions = listOf(
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.DoneAll, // Mango:
                                 title = stringResource(MR.strings.action_enable_all),
                                 onClick = onClickEnableAll,
                             ),
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.RemoveDone, // Mango:
                                 title = stringResource(MR.strings.action_disable_all),
                                 onClick = onClickDisableAll,
                             ),
                             AppBar.OverflowAction(
+                                icon = MaterialSymbols.Rounded.DeleteSweep, // Mango:
                                 title = stringResource(MR.strings.pref_clear_cookies),
                                 onClick = onClickClearCookies,
                             ),
