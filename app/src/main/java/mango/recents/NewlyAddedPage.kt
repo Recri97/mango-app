@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +65,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.selectedBackground
 import tachiyomi.source.local.isLocal
+import mango.look.mangoCard
 
 /** The list of the last visit, shown at once while the database is read again. Lives as long as the app. */
 private var cachedLibrary: List<Manga>? = null
@@ -195,9 +196,10 @@ fun NewlyAddedPage() {
                 item(key = "header-$date") {
                     ListGroupHeader(text = relativeDateText(date))
                 }
-                items(entries, key = { it.id }) { manga ->
+                itemsIndexed(entries, key = { _, it -> it.id }) { index, manga ->
                     NewlyAddedItem(
                         manga = manga,
+                        modifier = Modifier.mangoCard(first = index == 0, last = index == entries.lastIndex),
                         selected = manga.id in selection,
                         onClick = { if (selecting) toggle(manga) else navigator.push(MangaRoute(manga.id)) },
                         onLongClick = {
@@ -219,9 +221,10 @@ private fun NewlyAddedItem(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onClickDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .selectedBackground(selected)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .height(96.dp)

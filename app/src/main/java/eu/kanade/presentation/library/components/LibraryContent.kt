@@ -87,6 +87,7 @@ fun LibraryContent(
         ) {
             LibraryPager(
                 state = pagerState,
+                scrollBehavior = scrollBehavior, // Mango:
                 contentPadding = PaddingValues(
                     top = topPadding,
                     bottom = contentPadding.calculateBottomPadding(),
@@ -117,7 +118,7 @@ fun LibraryContent(
                     pagerState.scrollToPage(categories.size - 1)
                 }
             }
-            Column(modifier = Modifier.mangoTopBarGradient(scrollBehavior)) {
+            Column(modifier = Modifier.mangoTopBarGradient(scrollBehavior, corners = false)) {
                 Spacer(Modifier.height(contentPadding.calculateTopPadding()))
                 LibraryTabs(
                     categories = categories,

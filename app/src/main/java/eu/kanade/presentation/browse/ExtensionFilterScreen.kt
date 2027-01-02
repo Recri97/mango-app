@@ -3,7 +3,7 @@ package eu.kanade.presentation.browse
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -15,6 +15,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import mango.look.mangoCard
 
 @Composable
 fun ExtensionFilterScreen(
@@ -56,9 +57,10 @@ private fun ExtensionFilterContent(
     LazyColumn(
         contentPadding = contentPadding,
     ) {
-        items(state.languages) { language ->
+        itemsIndexed(state.languages) { index, language ->
             SwitchPreferenceWidget(
-                modifier = Modifier.animateItem(),
+                // Mango:
+                modifier = Modifier.animateItem().mangoCard(first = index == 0, last = index == state.languages.lastIndex),
                 title = LocaleHelper.getSourceDisplayName(language, context),
                 checked = language in state.enabledLanguages,
                 onCheckedChanged = { onClickLang(language) },

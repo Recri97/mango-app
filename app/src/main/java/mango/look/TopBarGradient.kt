@@ -1,6 +1,7 @@
 package mango.look
 
 import kotlin.math.sqrt
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +14,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** False when a screen draws one gradient over its title bar and chips together. */
@@ -56,16 +59,19 @@ private const val HOLD_ALPHA = 0.88f
  * [scrollBehavior] there is no tail, so nothing dims tabs or chips right under the bar.
  */
 @Composable
-fun Modifier.mangoTopBarGradient(scrollBehavior: TopAppBarScrollBehavior?): Modifier {
+fun Modifier.mangoTopBarGradient(
+    scrollBehavior: TopAppBarScrollBehavior?,
+    // False above swipeable pages, which draw the classic corners themselves so that they move with the swipe
+    corners: Boolean = true,
+): Modifier {
     val color = MaterialTheme.colorScheme.background
     val classic = LocalClassicDesign.current
     val classicColor = MaterialTheme.colorScheme.surface
     return drawBehind {
-        val progress = scrollBehavior
-            ?.let { (-it.state.contentOffset / TailScroll.toPx()).coerceIn(0f, 1f) }
-            ?: 0f
+        val progress = scrollProgress(scrollBehavior)
         if (classic) {
-            drawClassicBar(classicColor, progress)
+            drawRect(classicColor)
+            if (corners) drawClassicCorners(classicColor, size.height, progress)
             return@drawBehind
         }
         val total = size.height + Tail.toPx() * progress
@@ -87,34 +93,48 @@ fun Modifier.mangoTopBarGradient(scrollBehavior: TopAppBarScrollBehavior?): Modi
     }
 }
 
-/** Corner radius and side inset of the rounded top which content gets below a classic bar. */
+/** 0..1: how far content went under the bar. */
+private fun Density.scrollProgress(scrollBehavior: TopAppBarScrollBehavior?): Float = scrollBehavior
+    ?.let { (-it.state.contentOffset / TailScroll.toPx()).coerceIn(0f, 1f) }
+    ?: 0f
+
+/**
+ * Classic design only: the rounded top of content scrolled under a flat bar, drawn by the content itself. Use it on a
+ * swipeable page, [top] being where the bar ends, or on an empty box right under the bar.
+ */
+@Composable
+fun Modifier.mangoClassicCorners(scrollBehavior: TopAppBarScrollBehavior?, top: Dp = 0.dp): Modifier {
+    if (!LocalClassicDesign.current) return this
+    val color = MaterialTheme.colorScheme.surface
+    return drawWithContent {
+        drawContent()
+        drawClassicCorners(color, top.toPx(), scrollProgress(scrollBehavior))
+    }
+}
+
+/** Corner radius and side inset, the inset being the side margin of the cards. */
 private val ClassicCorner = 16.dp
 private val ClassicInset = 12.dp
 
-/**
- * A flat bar. While content is scrolled under it, two inverted corners below its ends cut that content with a rounded
- * top; [progress] 0..1 grows them in.
- */
-private fun DrawScope.drawClassicBar(color: Color, progress: Float) {
-    drawRect(color)
+/** Two inverted corners starting at [y]; [progress] 0..1 grows them in. */
+private fun DrawScope.drawClassicCorners(color: Color, y: Float, progress: Float) {
     val radius = ClassicCorner.toPx() * progress
     if (radius <= 0.5f) return
     val inset = ClassicInset.toPx()
-    val bottom = size.height
     val end = size.width - inset
     // Both shapes also fill the margin outside the corner, so nothing pokes out at the screen edges
     val left = Path().apply {
-        moveTo(0f, bottom)
-        lineTo(inset + radius, bottom)
-        arcTo(Rect(inset, bottom, inset + 2 * radius, bottom + 2 * radius), 270f, -90f, false)
-        lineTo(0f, bottom + radius)
+        moveTo(0f, y)
+        lineTo(inset + radius, y)
+        arcTo(Rect(inset, y, inset + 2 * radius, y + 2 * radius), 270f, -90f, false)
+        lineTo(0f, y + radius)
         close()
     }
     val right = Path().apply {
-        moveTo(size.width, bottom)
-        lineTo(size.width, bottom + radius)
-        lineTo(end, bottom + radius)
-        arcTo(Rect(end - 2 * radius, bottom, end, bottom + 2 * radius), 0f, -90f, false)
+        moveTo(size.width, y)
+        lineTo(size.width, y + radius)
+        lineTo(end, y + radius)
+        arcTo(Rect(end - 2 * radius, y, end, y + 2 * radius), 0f, -90f, false)
         close()
     }
     drawPath(left, color)

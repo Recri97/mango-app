@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import mango.look.MorphButton as Button // Mango:
 import androidx.compose.material3.HorizontalDivider
@@ -27,6 +27,7 @@ import mango.look.MorphOutlinedButton as OutlinedButton // Mango:
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import mango.look.MorphTextButton as TextButton // Mango:
+import mango.look.mangoCard
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -176,12 +177,12 @@ private fun ExtensionDetails(
             )
         }
 
-        items(
+        itemsIndexed(
             items = sources,
-            key = { it.source.id },
-        ) { source ->
+            key = { _, it -> it.source.id },
+        ) { index, source ->
             SourceSwitchPreference(
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem().mangoCard(first = index == 0, last = index == sources.lastIndex), // Mango:
                 source = source,
                 onClickSourcePreferences = onClickSourcePreferences,
                 onClickSource = onClickSource,

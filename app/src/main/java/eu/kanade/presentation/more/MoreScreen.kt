@@ -1,8 +1,8 @@
 package eu.kanade.presentation.more
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
@@ -25,6 +25,7 @@ import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import mango.look.mangoCard
 
 @Composable
 fun MoreScreen(
@@ -52,6 +53,7 @@ fun MoreScreen(
             }
             item {
                 SwitchPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = true, last = false), // Mango:
                     title = stringResource(MR.strings.label_downloaded_only),
                     subtitle = stringResource(MR.strings.downloaded_only_summary),
                     icon = MaterialSymbols.Rounded.CloudOff,
@@ -61,6 +63,7 @@ fun MoreScreen(
             }
             item {
                 SwitchPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = true), // Mango:
                     title = stringResource(MR.strings.pref_incognito_mode),
                     subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
                     icon = MaterialSymbols.Rounded.Eyeglasses2,
@@ -69,11 +72,10 @@ fun MoreScreen(
                 )
             }
 
-            item { HorizontalDivider() }
-
             item {
                 val downloadQueueState = downloadQueueStateProvider()
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = true, last = false), // Mango:
                     title = stringResource(MR.strings.label_download_queue),
                     subtitle = when (downloadQueueState) {
                         DownloadQueueState.Stopped -> null
@@ -102,6 +104,7 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = false), // Mango:
                     title = stringResource(MR.strings.categories),
                     icon = MaterialSymbols.AutoMirroredRounded.Label,
                     onPreferenceClick = onClickCategories,
@@ -109,6 +112,7 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = false), // Mango:
                     title = stringResource(MR.strings.label_stats),
                     icon = MaterialSymbols.Rounded.QueryStats,
                     onPreferenceClick = onClickStats,
@@ -116,16 +120,16 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = true), // Mango:
                     title = stringResource(MR.strings.label_data_storage),
                     icon = MaterialSymbols.Rounded.Storage,
                     onPreferenceClick = onClickDataAndStorage,
                 )
             }
 
-            item { HorizontalDivider() }
-
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = true, last = false), // Mango:
                     title = stringResource(MR.strings.label_settings),
                     icon = MaterialSymbols.Rounded.Settings,
                     onPreferenceClick = onClickSettings,
@@ -133,6 +137,7 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = false), // Mango:
                     title = stringResource(MR.strings.label_support_us),
                     icon = MaterialSymbols.RoundedFilled.VolunteerActivism,
                     onPreferenceClick = onClickSupport,
@@ -140,6 +145,7 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = false), // Mango:
                     title = stringResource(MR.strings.pref_category_about),
                     icon = MaterialSymbols.Rounded.Info,
                     onPreferenceClick = onClickAbout,
@@ -147,6 +153,7 @@ fun MoreScreen(
             }
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = true), // Mango:
                     title = stringResource(MR.strings.label_help),
                     icon = MaterialSymbols.AutoMirroredRounded.Help,
                     onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },

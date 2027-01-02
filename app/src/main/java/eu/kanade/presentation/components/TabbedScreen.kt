@@ -1,9 +1,13 @@
 package eu.kanade.presentation.components
 
+import mango.look.mangoClassicCorners
 import mango.look.mangoTopBarGradient
 import mango.look.LocalToolbarGradient
 import mango.look.FloatingTabItem
 import mango.look.FloatingTabBar
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,13 +38,16 @@ fun TabbedScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val barScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState()) // Mango:
+
     Scaffold(
+        topBarScrollBehavior = barScrollBehavior,
         topBar = { scrollBehavior ->
             val tab = tabs[state.currentPage]
             val searchEnabled = tab.searchEnabled
 
             // Mango: title bar and chips share one gradient
-            Column(modifier = Modifier.mangoTopBarGradient(scrollBehavior)) {
+            Column(modifier = Modifier.mangoTopBarGradient(scrollBehavior, corners = false)) {
                 CompositionLocalProvider(LocalToolbarGradient provides false) {
                     SearchToolbar(
                         titleContent = { AppBarTitle(stringResource(titleRes)) },
@@ -68,7 +75,14 @@ fun TabbedScreen(
             state = state,
             verticalAlignment = Alignment.Top,
         ) { page ->
-            tabs[page].content(contentPadding, snackbarHostState)
+            // Mango: classic corners move with the page
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .mangoClassicCorners(barScrollBehavior, contentPadding.calculateTopPadding()),
+            ) {
+                tabs[page].content(contentPadding, snackbarHostState)
+            }
         }
     }
 }

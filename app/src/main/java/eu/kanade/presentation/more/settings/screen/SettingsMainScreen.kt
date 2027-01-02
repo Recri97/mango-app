@@ -49,6 +49,7 @@ import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import mango.look.mangoCard
 
 @Serializable
 data object SettingsMainScreen : NavKey {
@@ -129,6 +130,7 @@ data object SettingsMainScreen : NavKey {
                     ) { index, item ->
                         val selected = indexSelected == index
                         var modifier: Modifier = Modifier
+                        if (!twoPane) modifier = Modifier.mangoCard(index == 0, index == items.lastIndex) // Mango:
                         var contentColor = LocalContentColor.current
                         if (twoPane) {
                             modifier = Modifier

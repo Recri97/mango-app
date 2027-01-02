@@ -1,6 +1,8 @@
 package mango.recents
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -8,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import mango.look.LocalToolbarGradient
+import mango.look.mangoClassicCorners
 import mango.look.mangoTopBarGradient
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -35,10 +38,14 @@ fun RecentsTopBar(
         return
     }
     LaunchedEffect(selecting) { header.onSelecting(selecting) }
-    Column(modifier = header.modifier.mangoTopBarGradient(scrollBehavior)) {
-        CompositionLocalProvider(LocalToolbarGradient provides false) {
-            toolbar(stringResource(MR.strings.label_recents))
+    Column {
+        Column(modifier = header.modifier.mangoTopBarGradient(scrollBehavior, corners = false)) {
+            CompositionLocalProvider(LocalToolbarGradient provides false) {
+                toolbar(stringResource(MR.strings.label_recents))
+            }
+            header.chips()
         }
-        header.chips()
+        // Not held still like the bar, so the corners move with the page during a swipe
+        Spacer(Modifier.fillMaxWidth().mangoClassicCorners(scrollBehavior))
     }
 }

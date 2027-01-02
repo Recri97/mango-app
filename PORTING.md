@@ -43,6 +43,8 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `ColorFilterPage.kt`: blue light filter settings, off together with the custom color filter
 - `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt`: vertical seekbar options replaced by the Reader dock menu
 - `AppRoutes.kt`, `AppNavGraph.kt`: Reader dock screen
+- `HistoryScreen.kt`, `UpdatesUiItem.kt`, `SourcesScreen.kt`, `ExtensionsScreen.kt`, `MigrateSourceScreen.kt`, `SourcesFilterScreen.kt`, `ExtensionFilterScreen.kt`, `ExtensionDetailsScreen.kt`, `MoreScreen.kt` (dividers removed), `AboutScreen.kt`, `SettingsMainScreen.kt`, `PreferenceScreen.kt`, `MangaScreen.kt`: card background behind list rows (`mangoCard`)
+- `TabbedScreen.kt`, `LibraryContent.kt`, `LibraryPager.kt`: classic rounded corners drawn per page, so they move with the swipe
 - `i18n/.../base/strings.xml`: dock, blue light and classic UI strings at the bottom of the file
 
 ## Mango files
@@ -56,4 +58,5 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 
 ## Not ported yet
 
+- [ ] Card background in the download queue (old view list) and settings search results
 - [ ] Komikku features (feed, suggestions, merge): later, if needed

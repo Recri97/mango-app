@@ -62,6 +62,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import java.util.Locale
 import kotlin.time.Instant
+import mango.look.mangoCard
 
 @Composable
 fun AboutScreen() {
@@ -97,6 +98,7 @@ fun AboutScreen() {
 
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = true, last = false), // Mango:
                     title = stringResource(MR.strings.version),
                     // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
                     // Date/time prefs only change in Appearance, which recreates this screen on return.
@@ -113,6 +115,7 @@ fun AboutScreen() {
             if (updaterEnabled) {
                 item {
                     TextPreferenceWidget(
+                        modifier = Modifier.mangoCard(first = false, last = false), // Mango:
                         title = stringResource(MR.strings.check_for_updates),
                         widget = {
                             AnimatedVisibility(visible = isCheckingUpdates) {
@@ -152,6 +155,7 @@ fun AboutScreen() {
             if (!BuildConfig.DEBUG) {
                 item {
                     TextPreferenceWidget(
+                        modifier = Modifier.mangoCard(first = false, last = false), // Mango:
                         title = stringResource(MR.strings.whats_new),
                         onPreferenceClick = { uriHandler.openUri(RELEASE_URL) },
                     )
@@ -160,6 +164,7 @@ fun AboutScreen() {
 
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = false), // Mango:
                     title = stringResource(MR.strings.licenses),
                     onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
                 )
@@ -167,6 +172,7 @@ fun AboutScreen() {
 
             item {
                 TextPreferenceWidget(
+                    modifier = Modifier.mangoCard(first = false, last = true), // Mango:
                     title = stringResource(MR.strings.privacy_policy),
                     onPreferenceClick = { uriHandler.openUri("https://mihon.app/privacy/") },
                 )

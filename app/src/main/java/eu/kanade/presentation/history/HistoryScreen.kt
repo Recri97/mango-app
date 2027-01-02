@@ -1,9 +1,10 @@
 package eu.kanade.presentation.history
 
+import mango.look.mangoCard
 import mango.recents.RecentsTopBar
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -122,16 +123,16 @@ private fun HistoryScreenContent(
     FastScrollLazyColumn(
         contentPadding = contentPadding,
     ) {
-        items(
+        itemsIndexed(
             items = history,
-            key = { it.key },
-            contentType = {
+            key = { _, it -> it.key },
+            contentType = { _, it ->
                 when (it) {
                     is HistoryUiModel.Header -> "header"
                     is HistoryUiModel.Item -> "item"
                 }
             },
-        ) { item ->
+        ) { index, item ->
             when (item) {
                 is HistoryUiModel.Header -> {
                     ListGroupHeader(
@@ -142,7 +143,11 @@ private fun HistoryScreenContent(
                 is HistoryUiModel.Item -> {
                     val value = item.item
                     HistoryItem(
-                        modifier = Modifier.animateItem(),
+                        // Mango: one card per day
+                        modifier = Modifier.animateItem().mangoCard(
+                            first = history.getOrNull(index - 1) !is HistoryUiModel.Item,
+                            last = history.getOrNull(index + 1) !is HistoryUiModel.Item,
+                        ),
                         history = value,
                         timeFormatter = timeFormatter,
                         onClickCover = { onClickCover(value) },

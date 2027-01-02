@@ -2,7 +2,7 @@ package eu.kanade.presentation.browse
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,6 +18,7 @@ import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import mango.look.mangoCard
 
 @Composable
 fun SourcesFilterScreen(
@@ -68,20 +69,21 @@ private fun SourcesFilterContent(
                 contentType = "source-filter-header",
             ) {
                 SourcesFilterHeader(
-                    modifier = Modifier.animateItem(),
+                    // Mango: a language and its sources are one card
+                    modifier = Modifier.animateItem().mangoCard(first = true, last = !enabled || sources.isEmpty()),
                     language = language,
                     enabled = enabled,
                     onClickItem = onClickLanguage,
                 )
             }
             if (enabled) {
-                items(
+                itemsIndexed(
                     items = sources,
-                    key = { "source-filter-${it.key()}" },
-                    contentType = { "source-filter-item" },
-                ) { source ->
+                    key = { _, it -> "source-filter-${it.key()}" },
+                    contentType = { _, _ -> "source-filter-item" },
+                ) { index, source ->
                     SourcesFilterItem(
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.animateItem().mangoCard(first = false, last = index == sources.lastIndex), // Mango:
                         source = source,
                         enabled = "${source.id}" !in state.disabledSources,
                         onClickItem = onClickSource,

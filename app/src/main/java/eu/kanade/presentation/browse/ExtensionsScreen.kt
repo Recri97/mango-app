@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import mango.look.MorphButton as Button // Mango:
@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import mango.look.MorphOutlinedButton as OutlinedButton // Mango:
 import androidx.compose.material3.Text
 import mango.look.MorphTextButton as TextButton // Mango:
+import mango.look.mangoCard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -210,13 +211,14 @@ private fun ExtensionContent(
                 }
             }
 
-            items(
+            itemsIndexed(
                 items = items,
-                contentType = { "item" },
-                key = { it.key },
-            ) { item ->
+                contentType = { _, _ -> "item" },
+                key = { _, it -> it.key },
+            ) { index, item ->
                 ExtensionItem(
-                    modifier = Modifier.animateItem(),
+                    // Mango: one card per group
+                    modifier = Modifier.animateItem().mangoCard(first = index == 0, last = index == items.lastIndex),
                     item = item,
                     onClickItem = {
                         when (it) {

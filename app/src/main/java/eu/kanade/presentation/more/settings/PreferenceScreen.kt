@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +17,7 @@ import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import kotlinx.coroutines.delay
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import kotlin.time.Duration.Companion.seconds
+import mango.look.mangoCard
 
 /**
  * Preference Screen composable which contains a list of [Preference] items
@@ -60,11 +62,15 @@ fun PreferenceScreen(
                             )
                         }
                     }
+                    // Mango: one card per group
+                    val shown = preference.preferenceItems.filter { it.visible }
                     items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
+                        MangoPreferenceCard(item, shown.firstOrNull(), shown.lastOrNull()) {
+                            PreferenceItem(
+                                item = item,
+                                highlightKey = highlightKey,
+                            )
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {
@@ -75,14 +81,36 @@ fun PreferenceScreen(
 
                 // Create Preference Item
                 is Preference.PreferenceItem<*, *> -> item {
-                    PreferenceItem(
+                    // Mango: neighbouring items outside of groups share a card
+                    val before = items.getOrNull(i - 1) as? Preference.PreferenceItem<*, *>
+                    val after = items.getOrNull(i + 1) as? Preference.PreferenceItem<*, *>
+                    MangoPreferenceCard(
                         item = preference,
-                        highlightKey = highlightKey,
-                    )
+                        first = preference.takeIf { before?.visible != true },
+                        last = preference.takeIf { after?.visible != true },
+                    ) {
+                        PreferenceItem(
+                            item = preference,
+                            highlightKey = highlightKey,
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+// Mango:
+@Composable
+private fun MangoPreferenceCard(
+    item: Preference.PreferenceItem<*, *>,
+    first: Preference.PreferenceItem<*, *>?,
+    last: Preference.PreferenceItem<*, *>?,
+    content: @Composable () -> Unit,
+) {
+    // Hidden items get no card, or they would leave a gap
+    val modifier = if (item.visible) Modifier.mangoCard(item === first, item === last) else Modifier
+    Box(modifier = modifier) { content() }
 }
 
 private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {
