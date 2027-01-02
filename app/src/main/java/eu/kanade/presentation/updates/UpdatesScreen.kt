@@ -1,5 +1,6 @@
 package eu.kanade.presentation.updates
 
+import mango.recents.RecentsTopBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,17 +73,21 @@ fun UpdateScreen(
 
     Scaffold(
         topBar = { scrollBehavior ->
-            UpdatesAppBar(
-                onCalendarClicked = { onCalendarClicked() },
-                onUpdateLibrary = { scope.launch { val _ = onUpdateLibrary() } },
-                onFilterClicked = { onFilterClicked() },
-                hasFilters = hasActiveFilters,
-                actionModeCounter = state.selected.size,
-                onSelectAll = { onSelectAll(true) },
-                onInvertSelection = { onInvertSelection() },
-                onCancelActionMode = { onSelectAll(false) },
-                scrollBehavior = scrollBehavior,
-            )
+            // Mango: shared title and chips when this is a Recents page
+            RecentsTopBar(scrollBehavior, selecting = state.selectionMode) { recentsTitle ->
+                UpdatesAppBar(
+                    title = recentsTitle, // Mango:
+                    onCalendarClicked = { onCalendarClicked() },
+                    onUpdateLibrary = { scope.launch { val _ = onUpdateLibrary() } },
+                    onFilterClicked = { onFilterClicked() },
+                    hasFilters = hasActiveFilters,
+                    actionModeCounter = state.selected.size,
+                    onSelectAll = { onSelectAll(true) },
+                    onInvertSelection = { onInvertSelection() },
+                    onCancelActionMode = { onSelectAll(false) },
+                    scrollBehavior = scrollBehavior,
+                )
+            }
         },
         bottomBar = {
             UpdatesBottomBar(
@@ -165,10 +170,11 @@ private fun UpdatesAppBar(
     onCancelActionMode: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
+    title: String? = null, // Mango:
 ) {
     AppBar(
         modifier = modifier,
-        title = stringResource(MR.strings.label_recent_updates),
+        title = title ?: stringResource(MR.strings.label_recent_updates),
         actions = {
             AppBarActions(
                 listOf(

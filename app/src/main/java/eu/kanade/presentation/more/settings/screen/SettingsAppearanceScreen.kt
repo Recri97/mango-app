@@ -112,6 +112,10 @@ data object SettingsAppearanceScreen : SearchableSettings {
             preferenceItems = listOf(
                 // Mango:
                 Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mangoMergeRecents,
+                    title = stringResource(MR.strings.pref_merge_recents),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.mangoClassicDesign,
                     title = stringResource(MR.strings.pref_classic_redesign_ui),
                     subtitle = stringResource(MR.strings.pref_classic_redesign_ui_summary),

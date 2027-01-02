@@ -1121,4 +1121,7 @@
     <string name="reader_dock_crowded">With this many buttons the page slider gets short.</string>
     <string name="pref_classic_redesign_ui">Classic Redesign UI</string>
     <string name="pref_classic_redesign_ui_summary">Flat title bars and plain tabs</string>
+    <string name="label_recents">Recents</string>
+    <string name="label_newly_added">Newly added</string>
+    <string name="pref_merge_recents">Merge Updates and History</string>
 </resources>

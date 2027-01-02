@@ -38,6 +38,8 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `MangaToolbar.kt`, `MangaScreen.kt`, `ChapterHeader.kt`: chapter search in the title bar, filter icon in the chapter header
 - Files with Material buttons (`import mango.look.Morph... as ...`), `presentation-core/.../material/Button.kt`, read button in `MangaScreen.kt`: press morph
 - `AppBar.kt` (`OverflowAction.icon`) and the files with dropdown menus: icons in menu rows
+- `HomeScreen.kt`: Recents tab; `HistoryScreen.kt`, `UpdatesScreen.kt`: shared title bar and chips on Recents pages
+- `AppGraph.kt`: `getLibraryManga`; `UiPreferences.kt`, `SettingsAppearanceScreen.kt`: "Merge Updates and History"
 - `ColorFilterPage.kt`: blue light filter settings, off together with the custom color filter
 - `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt`: vertical seekbar options replaced by the Reader dock menu
 - `AppRoutes.kt`, `AppNavGraph.kt`: Reader dock screen
@@ -47,6 +49,7 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 
 - `.github/workflows/build-apk.yml`
 - `app/src/release/res/`: app name and icon
+- `app/src/main/java/mango/recents/`: merged Recents, newly added page
 - `app/src/main/java/mango/reader/`: reader dock, chapter list, blue light settings
 - `app/src/main/java/mango/manga/`: details buttons, chapter search
 - `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar, classic UI, press morph buttons, menu icons
@@ -54,5 +57,5 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 ## Not ported yet
 
 - [ ] Classic Redesign UI: rounded corners under the flat title bar
-- [ ] Merged Recents (newly added, updates, history)
+- [ ] Newly added: selecting and removing entries
 - [ ] Komikku features (feed, suggestions, merge): later, if needed

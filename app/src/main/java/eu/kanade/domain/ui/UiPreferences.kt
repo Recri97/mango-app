@@ -30,6 +30,10 @@ class UiPreferences(
     // Mango:
     val mangoClassicDesign: Preference<Boolean> = preferenceStore.getBoolean("mango_classic_design", false)
 
+    // Mango: one Recents tab instead of Updates and History
+    val mangoMergeRecents: Preference<Boolean> = preferenceStore.getBoolean("mango_merge_recents", true)
+    val mangoRecentsPage: Preference<Int> = preferenceStore.getInt("mango_recents_page", 1)
+
     val themeMode: Preference<ThemeMode> = preferenceStore.getEnum("pref_theme_mode_key", ThemeMode.SYSTEM)
 
     val appTheme: Preference<AppTheme> = preferenceStore.getEnum(

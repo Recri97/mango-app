@@ -1,5 +1,10 @@
 package eu.kanade.tachiyomi.ui.home
 
+import eu.kanade.domain.ui.UiPreferences
+import mango.recents.RECENTS_HISTORY
+import mango.recents.RECENTS_UPDATES
+import mango.recents.RecentsContent
+import tachiyomi.presentation.core.util.collectAsState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -124,6 +129,19 @@ sealed interface TopLevelRoute : NavKey {
         }
     }
 
+    // Mango: Newly added, Updates and History
+    @Serializable
+    data object Recents : TopLevelRoute {
+        @Composable
+        override fun options(isSelected: Boolean): TabOptions {
+            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_history)
+            return TabOptions(
+                title = stringResource(MR.strings.label_recents),
+                icon = rememberAnimatedVectorPainter(image, isSelected),
+            )
+        }
+    }
+
     @Serializable
     data object Browse : TopLevelRoute {
         @Composable
@@ -194,7 +212,7 @@ fun HomeScreen() {
         ),
         navigationItemVerticalArrangement = Arrangement.Center,
         navigationItems = {
-            TABS.fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
+            mangoTabs().fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
         },
     ) {
         val tabStateHolder = rememberSaveableStateHolder()
@@ -225,6 +243,11 @@ fun HomeScreen() {
                     HistoryTab()
                 }
 
+                // Mango:
+                entry<TopLevelRoute.Recents> {
+                    RecentsContent()
+                }
+
                 entry<TopLevelRoute.Browse> {
                     BrowseTab()
                 }
@@ -250,14 +273,16 @@ fun HomeScreen() {
         }
     }
 
+    val context = LocalContext.current // Mango:
     ResultEffect<TabEvent> {
         val route = when (it) {
             is TabEvent.Library -> {
                 if (it.query != null) resultEventBus.sendResult(LibrarySearchEvent(it.query))
                 TopLevelRoute.Library
             }
-            TabEvent.Updates -> TopLevelRoute.Updates
-            TabEvent.History -> TopLevelRoute.History
+            // Mango:
+            TabEvent.Updates -> recentsRoute(context.appGraph.uiPreferences, RECENTS_UPDATES, TopLevelRoute.Updates)
+            TabEvent.History -> recentsRoute(context.appGraph.uiPreferences, RECENTS_HISTORY, TopLevelRoute.History)
             is TabEvent.Browse -> {
                 if (it.toExtensions) resultEventBus.sendResult(BrowseShowExtensionsEvent)
                 TopLevelRoute.Browse
@@ -279,7 +304,7 @@ fun HomeScreen() {
 @Composable
 private fun MangoNavBar(tabNavigator: Navigator) {
     val resultEventBus = LocalResultEventBus.current
-    val entries = TABS.map { tab ->
+    val entries = mangoTabs().map { tab ->
         val selected = tabNavigator.current == tab
         val options = tab.options(selected)
         FloatingNavEntry(
@@ -346,7 +371,7 @@ private fun tabBadge(tab: TopLevelRoute): (@Composable () -> Unit)? {
     val count by produceState(initialValue = 0, tab) {
         val graph = context.appGraph
         when (tab) {
-            is TopLevelRoute.Updates -> {
+            is TopLevelRoute.Updates, TopLevelRoute.Recents -> {
                 combine(
                     graph.libraryPreferences.newShowUpdatesCount.changes(),
                     graph.libraryPreferences.newUpdatesCount.changes(),
@@ -368,7 +393,7 @@ private fun tabBadge(tab: TopLevelRoute): (@Composable () -> Unit)? {
     return {
         Badge {
             val desc = when (tab) {
-                is TopLevelRoute.Updates -> pluralStringResource(
+                is TopLevelRoute.Updates, TopLevelRoute.Recents -> pluralStringResource(
                     MR.plurals.notification_chapters_generic,
                     count = count,
                     count,
@@ -425,3 +450,21 @@ private val TABS: List<TopLevelRoute> = listOf(
     TopLevelRoute.Browse,
     TopLevelRoute.More,
 )
+
+// Mango -->
+@Composable
+private fun mangoTabs(): List<TopLevelRoute> {
+    val context = LocalContext.current
+    val preference = remember { context.appGraph.uiPreferences.mangoMergeRecents }
+    val merged by preference.collectAsState()
+    if (!merged) return TABS
+    return listOf(TopLevelRoute.Library, TopLevelRoute.Recents, TopLevelRoute.Browse, TopLevelRoute.More)
+}
+
+/** The Recents tab on [page], or the separate tab while they are not merged. */
+private fun recentsRoute(preferences: UiPreferences, page: Int, separate: TopLevelRoute): TopLevelRoute {
+    if (!preferences.mangoMergeRecents.get()) return separate
+    preferences.mangoRecentsPage.set(page)
+    return TopLevelRoute.Recents
+}
+// Mango <--

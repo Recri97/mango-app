@@ -114,6 +114,7 @@ interface AppGraph : ViewModelGraph {
 
     val getFavorites: GetFavorites
     val getCategories: GetCategories
+    val getLibraryManga: tachiyomi.domain.manga.interactor.GetLibraryManga // Mango:
     val resetViewerFlags: ResetViewerFlags
     val resetCategoryFlags: ResetCategoryFlags
     val addTracks: AddTracks
