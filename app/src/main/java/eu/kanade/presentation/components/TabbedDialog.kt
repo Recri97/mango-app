@@ -58,6 +58,7 @@ fun TabbedDialog(
                     modifier = Modifier.weight(1f),
                     selectedTabIndex = pagerState.currentPage,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    divider = {}, // Mango:
                 ) {
                     tabTitles.fastForEachIndexed { index, tab ->
                         Tab(

@@ -1,5 +1,6 @@
 package eu.kanade.presentation.reader.appbars
 
+import mango.look.mangoSoftTopScrim
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -101,8 +102,9 @@ fun ReaderAppBars(
             exit = slideOutVertically(readerBarsSlideAnimationSpec) { -it } + fadeOut(readerBarsFadeAnimationSpec),
         ) {
             ReaderTopBar(
+                // Mango: soft gradient instead of a solid bar
                 modifier = Modifier
-                    .background(backgroundColor)
+                    .mangoSoftTopScrim(MaterialTheme.colorScheme.background)
                     .clickable(onClick = onClickTopAppBar),
                 mangaTitle = mangaTitle,
                 chapterTitle = chapterTitle,

@@ -1,21 +1,13 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
+import mango.look.mangoTopBarGradient
+import mango.look.LocalToolbarGradient
+import mango.look.FloatingTabItem
+import mango.look.FloatingTabBar
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -56,7 +48,6 @@ import tachiyomi.core.common.Constants
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.source.local.LocalSource
@@ -117,89 +108,71 @@ fun BrowseSourceScreen(
     }
 
     Scaffold(
-        topBar = {
+        topBar = { scrollBehavior ->
+            // Mango: one gradient over the title bar and the chips
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surface)
+                    .mangoTopBarGradient(scrollBehavior)
                     .pointerInput(Unit) {},
             ) {
-                BrowseSourceToolbar(
-                    searchQuery = state.toolbarQuery,
-                    onSearchQueryChange = viewModel::setToolbarQuery,
-                    source = source,
-                    displayMode = viewModel.displayMode,
-                    onDisplayModeChange = { viewModel.displayMode = it },
-                    navigateUp = navigateUp,
-                    onWebViewClick = onWebViewClick,
-                    onHelpClick = onHelpClick,
-                    onSettingsClick = { navigator.push(SourcePreferencesRoute(sourceId)) },
-                    onSearch = viewModel::search,
-                )
+                CompositionLocalProvider(LocalToolbarGradient provides false) {
+                    BrowseSourceToolbar(
+                        searchQuery = state.toolbarQuery,
+                        onSearchQueryChange = viewModel::setToolbarQuery,
+                        source = source,
+                        displayMode = viewModel.displayMode,
+                        onDisplayModeChange = { viewModel.displayMode = it },
+                        navigateUp = navigateUp,
+                        onWebViewClick = onWebViewClick,
+                        onHelpClick = onHelpClick,
+                        onSettingsClick = { navigator.push(SourcePreferencesRoute(sourceId)) },
+                        onSearch = viewModel::search,
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
 
-                Row(
-                    modifier = Modifier
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = MaterialTheme.padding.small),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                ) {
-                    FilterChip(
-                        selected = state.listing == Listing.Popular,
-                        onClick = {
+                val popular = stringResource(MR.strings.popular)
+                val latest = stringResource(MR.strings.latest)
+                val filter = stringResource(MR.strings.action_filter)
+                val chips = buildList<Pair<FloatingTabItem, () -> Unit>> {
+                    add(
+                        FloatingTabItem(
+                            popular,
+                            icon = MaterialSymbols.RoundedFilled.Favorite,
+                        ) to {
                             viewModel.resetFilters()
                             viewModel.setListing(Listing.Popular)
                         },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = MaterialSymbols.RoundedFilled.Favorite,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(FilterChipDefaults.IconSize),
-                            )
-                        },
-                        label = {
-                            Text(text = stringResource(MR.strings.popular))
-                        },
                     )
                     if (source.supportsLatest) {
-                        FilterChip(
-                            selected = state.listing == Listing.Latest,
-                            onClick = {
+                        add(
+                            FloatingTabItem(
+                                latest,
+                                icon = MaterialSymbols.Rounded.Verified,
+                            ) to {
                                 viewModel.resetFilters()
                                 viewModel.setListing(Listing.Latest)
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.Verified,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(FilterChipDefaults.IconSize),
-                                )
-                            },
-                            label = {
-                                Text(text = stringResource(MR.strings.latest))
                             },
                         )
                     }
                     if (state.filters.isNotEmpty()) {
-                        FilterChip(
-                            selected = state.listing is Listing.Search,
-                            onClick = viewModel::openFilterSheet,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.FilterList,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(FilterChipDefaults.IconSize),
-                                )
-                            },
-                            label = {
-                                Text(text = stringResource(MR.strings.action_filter))
-                            },
+                        add(
+                            FloatingTabItem(
+                                filter,
+                                icon = MaterialSymbols.Rounded.FilterList,
+                            ) to viewModel::openFilterSheet,
                         )
                     }
                 }
-
-                HorizontalDivider()
+                FloatingTabBar(
+                    items = chips.map { it.first },
+                    selectedIndex = when (state.listing) {
+                        Listing.Popular -> 0
+                        Listing.Latest -> 1
+                        is Listing.Search -> chips.lastIndex
+                    },
+                    onTabClick = { chips[it].second() },
+                )
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },

@@ -1,5 +1,11 @@
 package eu.kanade.tachiyomi.ui.library
 
+import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.material3.TopAppBarDefaults
+import mango.look.LocalToolbarGradient
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.padding
@@ -80,13 +86,21 @@ fun LibraryTab() {
         started
     }
 
+    val barScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState()) // Mango:
+
     Scaffold(
+        topBarScrollBehavior = barScrollBehavior,
         topBar = { scrollBehavior ->
             val title = state.getToolbarTitle(
                 defaultTitle = stringResource(MR.strings.label_library),
                 defaultCategoryTitle = stringResource(MR.strings.label_default),
                 page = state.coercedActiveCategoryIndex,
             )
+            // Mango: with chips the gradient is drawn by LibraryContent, over the bar and the chips
+            val categories = state.displayedCategories
+            val hasChips = (state.showCategoryTabs || !state.searchQuery.isNullOrEmpty()) &&
+                categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)
+            CompositionLocalProvider(LocalToolbarGradient provides !hasChips) {
             LibraryToolbar(
                 hasActiveFilters = state.hasActiveFilters,
                 selectedCount = state.selection.size,
@@ -112,8 +126,9 @@ fun LibraryTab() {
                 searchQuery = state.searchQuery,
                 onSearchQueryChange = viewModel::search,
                 // For scroll overlay when no tab
-                scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
+                scrollBehavior = scrollBehavior,
             )
+            }
         },
         bottomBar = {
             LibraryBottomActionMenu(
@@ -157,6 +172,7 @@ fun LibraryTab() {
                     searchQuery = state.searchQuery,
                     selection = state.selection,
                     contentPadding = contentPadding,
+                    scrollBehavior = barScrollBehavior,
                     currentPage = state.coercedActiveCategoryIndex,
                     hasActiveFilters = state.hasActiveFilters,
                     showPageTabs = state.showCategoryTabs || !state.searchQuery.isNullOrEmpty(),

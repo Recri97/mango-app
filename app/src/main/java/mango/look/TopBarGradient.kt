@@ -1,5 +1,8 @@
 package mango.look
 
+import kotlin.math.sqrt
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -8,6 +11,29 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
+
+/** False when a screen draws one gradient over its title bar and chips together. */
+val LocalToolbarGradient = compositionLocalOf { true }
+
+/** Soft fade of the reader and details title bars: dark behind the title, no visible edge at the bottom. */
+fun Modifier.mangoSoftTopScrim(color: Color, alpha: () -> Float = { 1f }): Modifier = drawBehind {
+    val strength = alpha()
+    if (strength <= 0.001f) return@drawBehind
+    val total = size.height + Tail.toPx()
+    val stops = Array(SOFT_STEPS + 1) { i ->
+        val y = i / SOFT_STEPS.toFloat()
+        val t = ((y - SOFT_HOLD) / (1f - SOFT_HOLD)).coerceIn(0f, 1f)
+        val p = t * sqrt(t)
+        y to color.copy(alpha = strength * TOP_ALPHA * (1f - p * p * (3f - 2f * p)))
+    }
+    drawRect(
+        brush = Brush.verticalGradient(colorStops = stops, startY = 0f, endY = total),
+        size = Size(size.width, total),
+    )
+}
+
+private const val SOFT_STEPS = 20
+private const val SOFT_HOLD = 0.3f
 
 /** How far the fade reaches below the bar once content scrolled under it. */
 private val Tail = 20.dp

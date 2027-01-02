@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import mango.look.LocalToolbarGradient
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
@@ -136,8 +137,9 @@ fun AppBar(
 ) {
     // Mango: gradient title bar, unless a screen asks for its own colour or a selection is active
     val gradient = backgroundColor == null && !isActionMode
+    val ownGradient = gradient && LocalToolbarGradient.current
     Column(
-        modifier = if (gradient) modifier.mangoTopBarGradient(scrollBehavior) else modifier,
+        modifier = if (ownGradient) modifier.mangoTopBarGradient(scrollBehavior) else modifier,
     ) {
         TopAppBar(
             navigationIcon = {

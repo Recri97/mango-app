@@ -1,5 +1,7 @@
 package eu.kanade.presentation.manga.components
 
+import mango.look.mangoSoftTopScrim
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
@@ -49,6 +51,7 @@ fun MangaToolbar(
     modifier: Modifier = Modifier,
 ) {
     val isActionMode = actionModeCounter > 0
+    val scrimColor = MaterialTheme.colorScheme.background // Mango:
     AppBar(
         titleContent = {
             if (isActionMode) {
@@ -57,10 +60,13 @@ fun MangaToolbar(
                 AppBarTitle(title, modifier = Modifier.alpha(titleAlphaProvider()))
             }
         },
-        modifier = modifier,
-        backgroundColor = MaterialTheme.colorScheme
-            .surfaceColorAtElevation(3.dp)
-            .copy(alpha = if (isActionMode) 1f else backgroundAlphaProvider()),
+        // Mango: soft gradient which appears once the page is scrolled
+        modifier = if (isActionMode) modifier else modifier.mangoSoftTopScrim(scrimColor, backgroundAlphaProvider),
+        backgroundColor = if (isActionMode) {
+            MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
+        } else {
+            Color.Transparent
+        },
         navigateUp = navigateUp,
         actions = {
             var downloadExpanded by remember { mutableStateOf(false) }

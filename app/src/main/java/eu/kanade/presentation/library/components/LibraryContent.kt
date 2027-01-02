@@ -1,5 +1,11 @@
 package eu.kanade.presentation.library.components
 
+import mango.look.mangoTopBarGradient
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -25,6 +31,8 @@ import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.presentation.core.components.material.PullRefresh
 import kotlin.time.Duration.Companion.seconds
 
+private val ChipRowHeight = 56.dp // Mango:
+
 @Composable
 fun LibraryContent(
     categories: List<Category>,
@@ -45,10 +53,10 @@ fun LibraryContent(
     getDisplayMode: (Int) -> PreferenceMutableState<LibraryDisplayMode>,
     getColumnsForOrientation: (Boolean) -> PreferenceMutableState<Int>,
     getItemsForCategory: (Category) -> List<LibraryItem>,
+    scrollBehavior: TopAppBarScrollBehavior? = null, // Mango:
 ) {
-    Column(
+    Box(
         modifier = Modifier.padding(
-            top = contentPadding.calculateTopPadding(),
             start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
             end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
         ),
@@ -58,27 +66,15 @@ fun LibraryContent(
         val scope = rememberCoroutineScope()
         var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
 
-        if (showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
-            LaunchedEffect(categories) {
-                if (categories.size <= pagerState.currentPage) {
-                    pagerState.scrollToPage(categories.size - 1)
-                }
-            }
-            LibraryTabs(
-                categories = categories,
-                pagerState = pagerState,
-                getItemCountForCategory = getItemCountForCategory,
-                onTabItemClick = {
-                    scope.launch {
-                        pagerState.animateScrollToPage(it)
-                    }
-                },
-            )
-        }
+        // Mango: chips lie over the list, which scrolls under them and the title bar
+        val showTabs = showPageTabs && categories.isNotEmpty() &&
+            (categories.size > 1 || !categories.first().isSystemCategory)
+        val topPadding = contentPadding.calculateTopPadding() + if (showTabs) ChipRowHeight else 0.dp
 
         PullRefresh(
             refreshing = isRefreshing,
             enabled = selection.isEmpty(),
+            indicatorPadding = PaddingValues(top = topPadding), // Mango:
             onRefresh = {
                 scope.launch {
                     if (!onRefresh()) return@launch
@@ -91,7 +87,10 @@ fun LibraryContent(
         ) {
             LibraryPager(
                 state = pagerState,
-                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                contentPadding = PaddingValues(
+                    top = topPadding,
+                    bottom = contentPadding.calculateBottomPadding(),
+                ),
                 hasActiveFilters = hasActiveFilters,
                 selection = selection,
                 searchQuery = searchQuery,
@@ -110,6 +109,27 @@ fun LibraryContent(
                 onLongClickManga = onToggleRangeSelection,
                 onClickContinueReading = onContinueReadingClicked,
             )
+        }
+
+        if (showTabs) {
+            LaunchedEffect(categories) {
+                if (categories.size <= pagerState.currentPage) {
+                    pagerState.scrollToPage(categories.size - 1)
+                }
+            }
+            Column(modifier = Modifier.mangoTopBarGradient(scrollBehavior)) {
+                Spacer(Modifier.height(contentPadding.calculateTopPadding()))
+                LibraryTabs(
+                    categories = categories,
+                    pagerState = pagerState,
+                    getItemCountForCategory = getItemCountForCategory,
+                    onTabItemClick = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(it)
+                        }
+                    },
+                )
+            }
         }
 
         LaunchedEffect(pagerState.currentPage) {
