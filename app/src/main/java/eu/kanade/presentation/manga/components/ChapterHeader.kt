@@ -1,5 +1,11 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.FilterList
+import tachiyomi.presentation.core.theme.active
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,8 +30,10 @@ fun ChapterHeader(
     missingChapterCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    filterActive: Boolean = false, // Mango:
 ) {
-    Column(
+    // Mango: filter icon at the end of the row
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(
@@ -33,19 +41,29 @@ fun ChapterHeader(
                 onClick = onClick,
             )
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = if (chapterCount == null) {
-                stringResource(MR.strings.chapters)
-            } else {
-                pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount)
-            },
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+        ) {
+            Text(
+                text = if (chapterCount == null) {
+                    stringResource(MR.strings.chapters)
+                } else {
+                    pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount)
+                },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
 
-        MissingChaptersWarning(missingChapterCount)
+            MissingChaptersWarning(missingChapterCount)
+        }
+        Icon(
+            imageVector = MaterialSymbols.Rounded.FilterList,
+            contentDescription = stringResource(MR.strings.action_filter),
+            tint = if (filterActive) MaterialTheme.colorScheme.active else MaterialTheme.colorScheme.onBackground,
+        )
     }
 }
 

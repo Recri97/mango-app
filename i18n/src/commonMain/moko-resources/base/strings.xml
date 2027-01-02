@@ -1119,4 +1119,6 @@
     <string name="reader_dock_customize">Customize</string>
     <string name="reader_dock_reset_confirm">Restore the default buttons and order?</string>
     <string name="reader_dock_crowded">With this many buttons the page slider gets short.</string>
+    <string name="pref_classic_redesign_ui">Classic Redesign UI</string>
+    <string name="pref_classic_redesign_ui_summary">Flat title bars and plain tabs</string>
 </resources>

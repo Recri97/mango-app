@@ -33,22 +33,25 @@ Mihon base commit: 465689475788040c22005ea8711081c732849526 (v0.21.3)
 - `ReaderActivity.kt`: no scrim behind the navigation bar
 - `MangaScreen.kt`: filter and scroll to top buttons above the read button
 - `presentation-core/.../material/Scaffold.kt`: room for the floating navigation bar
+- `ReaderSettingsDialog.kt`, `ReaderActivity.kt`: reader bars hidden while the settings or reading mode sheet is open
+- `UiPreferences.kt`, `ViewExtensions.kt`, `SettingsAppearanceScreen.kt`: "Classic Redesign UI" option
+- `MangaToolbar.kt`, `MangaScreen.kt`, `ChapterHeader.kt`: chapter search in the title bar, filter icon in the chapter header
 - `ColorFilterPage.kt`: blue light filter settings, off together with the custom color filter
 - `GeneralSettingsPage.kt`, `SettingsReaderScreen.kt`: vertical seekbar options replaced by the Reader dock menu
 - `AppRoutes.kt`, `AppNavGraph.kt`: Reader dock screen
-- `i18n/.../base/strings.xml`: dock and blue light strings at the bottom of the file
+- `i18n/.../base/strings.xml`: dock, blue light and classic UI strings at the bottom of the file
 
 ## Mango files
 
 - `.github/workflows/build-apk.yml`
 - `app/src/release/res/`: app name and icon
 - `app/src/main/java/mango/reader/`: reader dock, chapter list, blue light settings
-- `app/src/main/java/mango/manga/`: details buttons
-- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar
+- `app/src/main/java/mango/manga/`: details buttons, chapter search
+- `app/src/main/java/mango/look/`, `presentation-core/src/main/java/mango/look/`: title bar gradient, chips, floating navigation bar and toolbar, classic UI
 
 ## Not ported yet
 
-- [ ] Look: morph buttons, icons, "Use old UI" option
-- [ ] Details: chapter search
+- [ ] Look: morph buttons, icons
+- [ ] Classic Redesign UI: rounded corners under the flat title bar
 - [ ] Merged Recents (newly added, updates, history)
 - [ ] Komikku features (feed, suggestions, merge): later, if needed

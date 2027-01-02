@@ -50,7 +50,7 @@ fun ReaderSettingsDialog(
                     onHideMenus()
                 } else {
                     window?.setDimAmount(0.5f)
-                    onShowMenus()
+                    onHideMenus() // Mango: no title bar scrim behind the settings
                 }
             }
 

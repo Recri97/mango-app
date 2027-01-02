@@ -366,8 +366,13 @@ class ReaderActivity : BaseActivity() {
                     )
                 }
                 is ReaderViewModel.Dialog.ReadingModeSelect -> {
+                    // Mango: no title bar scrim behind the sheet
+                    LaunchedEffect(Unit) { viewModel.showMenus(false) }
                     ReadingModeSelectDialog(
-                        onDismissRequest = onDismissRequest,
+                        onDismissRequest = {
+                            onDismissRequest()
+                            viewModel.showMenus(true) // Mango:
+                        },
                         viewModel = settingsViewModel,
                         onChange = { stringRes ->
                             menuToggleToast?.cancel()

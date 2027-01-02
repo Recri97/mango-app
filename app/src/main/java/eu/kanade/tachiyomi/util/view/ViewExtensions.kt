@@ -2,6 +2,10 @@
 
 package eu.kanade.tachiyomi.util.view
 
+import androidx.compose.runtime.getValue
+import eu.kanade.domain.ui.UiPreferences
+import mango.look.LocalClassicDesign
+import tachiyomi.presentation.core.util.collectAsState
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Rect
@@ -30,6 +34,14 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import mihon.app.di.appGraph
 
+// Mango:
+@Composable
+fun rememberClassicDesign(uiPreferences: UiPreferences): Boolean {
+    val preference = remember(uiPreferences) { uiPreferences.mangoClassicDesign }
+    val classic by preference.collectAsState()
+    return classic
+}
+
 inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,
     crossinline content: @Composable () -> Unit,
@@ -41,6 +53,7 @@ inline fun ComponentActivity.setComposeContent(
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
                 LocalMetroViewModelFactory provides appGraph.viewModelFactory,
                 LocalUriHandler provides remember { ToastingUriHandler(this) },
+                LocalClassicDesign provides rememberClassicDesign(appGraph.uiPreferences), // Mango:
             ) {
                 content()
             }
@@ -58,6 +71,7 @@ fun ComposeView.setComposeContent(
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
                 LocalUriHandler provides remember { ToastingUriHandler(context) },
+                LocalClassicDesign provides rememberClassicDesign(context.appGraph.uiPreferences), // Mango:
             ) {
                 content()
             }

@@ -1,5 +1,9 @@
 package eu.kanade.presentation.manga
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import mango.manga.matchingSearch
 import mango.manga.DetailsButtons
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Arrangement
@@ -215,6 +219,9 @@ fun MangaScreen(
     }
 }
 
+// Mango: position of the chapter header in the phone layout
+private const val ChapterHeaderIndex = 3
+
 @Composable
 private fun MangaScreenSmallImpl(
     state: MangaViewModel.State.Success,
@@ -268,16 +275,37 @@ private fun MangaScreenSmallImpl(
     val chapterListState = rememberLazyListState()
     var mangoTopBarHeight by remember { mutableIntStateOf(0) } // Mango:
 
-    val (chapters, listItem, isAnySelected) = remember(state) {
+    // Mango: chapter search (null = closed), filters only what the list shows
+    var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    val (chapters, listItem, isAnySelected) = remember(state, searchQuery) {
+        val query = searchQuery
+        val shown = state.processedChapters.matchingSearch(query.orEmpty())
         Triple(
-            first = state.processedChapters,
-            second = state.chapterListItems,
+            first = shown,
+            second = if (query.isNullOrBlank()) state.chapterListItems else shown,
             third = state.isAnySelected,
         )
     }
+    // Mango: while searching, selecting must not reach the hidden chapters
+    val searching = !searchQuery.isNullOrBlank()
+    val selectAll: () -> Unit = {
+        if (searching) chapters.forEach { onChapterSelected(it, true, false) } else onAllChapterSelected(true)
+    }
+    val invertShown: () -> Unit = {
+        if (searching) chapters.forEach { onChapterSelected(it, !it.selected, false) } else onInvertSelection()
+    }
+    val selectChapter: (ChapterList.Item, Boolean, Boolean) -> Unit = { item, selected, fromLongPress ->
+        onChapterSelected(item, selected, fromLongPress && !searching)
+    }
 
+    BackHandler(enabled = searchQuery != null) { searchQuery = null } // Mango:
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
+    }
+
+    // Mango: bring the results up below the title bar
+    LaunchedEffect(searching) {
+        if (searching) chapterListState.animateScrollToItem(ChapterHeaderIndex, -mangoTopBarHeight)
     }
 
     Scaffold(
@@ -299,9 +327,9 @@ private fun MangaScreenSmallImpl(
             MangaToolbar(
                 modifier = Modifier.onSizeChanged { mangoTopBarHeight = it.height }, // Mango:
                 title = state.manga.title,
-                hasFilters = state.filterActive,
+                searchQuery = searchQuery, // Mango:
+                onSearchQueryChange = { searchQuery = it }, // Mango:
                 navigateUp = navigateUp,
-                onClickFilter = onFilterClicked,
                 onClickShare = onShareClicked,
                 onClickDownload = onDownloadActionClicked,
                 onClickEditCategory = onEditCategoryClicked,
@@ -310,8 +338,8 @@ private fun MangaScreenSmallImpl(
                 onClickEditNotes = onEditNotesClicked,
                 actionModeCounter = state.selectedChapters.size,
                 onCancelActionMode = { onAllChapterSelected(false) },
-                onSelectAll = { onAllChapterSelected(true) },
-                onInvertSelection = { onInvertSelection() },
+                onSelectAll = selectAll, // Mango:
+                onInvertSelection = invertShown, // Mango:
                 titleAlphaProvider = { titleAlpha },
                 backgroundAlphaProvider = { backgroundAlpha },
             )
@@ -441,6 +469,7 @@ private fun MangaScreenSmallImpl(
                             enabled = !isAnySelected,
                             chapterCount = chapters.size,
                             missingChapterCount = state.missingChapterCount,
+                            filterActive = state.filterActive, // Mango:
                             onClick = onFilterClicked,
                         )
                     }
@@ -454,7 +483,7 @@ private fun MangaScreenSmallImpl(
                         onChapterClicked = onChapterClicked,
                         onDownloadChapter = onDownloadChapter,
                         downloadProgressProvider = downloadProgressProvider,
-                        onChapterSelected = onChapterSelected,
+                        onChapterSelected = selectChapter, // Mango:
                         onChapterSwipe = onChapterSwipe,
                         thumbnailRatio = state.chapterThumbnailRatio,
                     )
@@ -517,12 +546,27 @@ fun MangaScreenLargeImpl(
     val layoutDirection = LocalLayoutDirection.current
     val density = LocalDensity.current
 
-    val (chapters, listItem, isAnySelected) = remember(state) {
+    // Mango: chapter search (null = closed), filters only what the list shows
+    var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    val (chapters, listItem, isAnySelected) = remember(state, searchQuery) {
+        val query = searchQuery
+        val shown = state.processedChapters.matchingSearch(query.orEmpty())
         Triple(
-            first = state.processedChapters,
-            second = state.chapterListItems,
+            first = shown,
+            second = if (query.isNullOrBlank()) state.chapterListItems else shown,
             third = state.isAnySelected,
         )
+    }
+    // Mango: while searching, selecting must not reach the hidden chapters
+    val searching = !searchQuery.isNullOrBlank()
+    val selectAll: () -> Unit = {
+        if (searching) chapters.forEach { onChapterSelected(it, true, false) } else onAllChapterSelected(true)
+    }
+    val invertShown: () -> Unit = {
+        if (searching) chapters.forEach { onChapterSelected(it, !it.selected, false) } else onInvertSelection()
+    }
+    val selectChapter: (ChapterList.Item, Boolean, Boolean) -> Unit = { item, selected, fromLongPress ->
+        onChapterSelected(item, selected, fromLongPress && !searching)
     }
 
     val insetPadding = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
@@ -530,6 +574,7 @@ fun MangaScreenLargeImpl(
 
     val chapterListState = rememberLazyListState()
 
+    BackHandler(enabled = searchQuery != null) { searchQuery = null } // Mango:
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
     }
@@ -539,9 +584,9 @@ fun MangaScreenLargeImpl(
             MangaToolbar(
                 modifier = Modifier.onSizeChanged { topBarHeight = it.height },
                 title = state.manga.title,
-                hasFilters = state.filterActive,
+                searchQuery = searchQuery, // Mango:
+                onSearchQueryChange = { searchQuery = it }, // Mango:
                 navigateUp = navigateUp,
-                onClickFilter = onFilterButtonClicked,
                 onClickShare = onShareClicked,
                 onClickDownload = onDownloadActionClicked,
                 onClickEditCategory = onEditCategoryClicked,
@@ -550,8 +595,8 @@ fun MangaScreenLargeImpl(
                 onClickEditNotes = onEditNotesClicked,
                 onCancelActionMode = { onAllChapterSelected(false) },
                 actionModeCounter = state.selectedChapters.size,
-                onSelectAll = { onAllChapterSelected(true) },
-                onInvertSelection = { onInvertSelection() },
+                onSelectAll = selectAll, // Mango:
+                onInvertSelection = invertShown, // Mango:
                 titleAlphaProvider = { 1f },
                 backgroundAlphaProvider = { 1f },
             )
@@ -681,6 +726,7 @@ fun MangaScreenLargeImpl(
                                     enabled = !isAnySelected,
                                     chapterCount = chapters.size,
                                     missingChapterCount = state.missingChapterCount,
+                                    filterActive = state.filterActive, // Mango:
                                     onClick = onFilterButtonClicked,
                                 )
                             }
@@ -694,7 +740,7 @@ fun MangaScreenLargeImpl(
                                 onChapterClicked = onChapterClicked,
                                 onDownloadChapter = onDownloadChapter,
                                 downloadProgressProvider = downloadProgressProvider,
-                                onChapterSelected = onChapterSelected,
+                                onChapterSelected = selectChapter, // Mango:
                                 onChapterSwipe = onChapterSwipe,
                                 thumbnailRatio = state.chapterThumbnailRatio,
                             )

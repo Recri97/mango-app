@@ -55,7 +55,13 @@ private const val HOLD_ALPHA = 0.88f
 @Composable
 fun Modifier.mangoTopBarGradient(scrollBehavior: TopAppBarScrollBehavior?): Modifier {
     val color = MaterialTheme.colorScheme.background
+    val classic = LocalClassicDesign.current
+    val classicColor = MaterialTheme.colorScheme.surface
     return drawBehind {
+        if (classic) {
+            drawRect(classicColor)
+            return@drawBehind
+        }
         val progress = scrollBehavior
             ?.let { (-it.state.contentOffset / TailScroll.toPx()).coerceIn(0f, 1f) }
             ?: 0f

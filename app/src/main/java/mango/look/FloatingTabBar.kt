@@ -1,5 +1,9 @@
 package mango.look
 
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import tachiyomi.presentation.core.components.material.TabText
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -107,6 +111,12 @@ fun FloatingTabBar(
     // Mango: several chips can be selected at once (global search filters); selectedIndex is then ignored
     selectedIndices: Set<Int>? = null,
 ) {
+    // Multi-select filters and icon chips stay chips in the classic design
+    if (LocalClassicDesign.current && selectedIndices == null && items.none { it.icon != null }) {
+        ClassicTabBar(items, selectedIndex, onTabClick, modifier, fixedWidth)
+        return
+    }
+
     val colors = MaterialTheme.colorScheme
     val selectedColor = colors.primary
     val idleColor = colors.surfaceContainerHighest
@@ -391,6 +401,50 @@ private fun Modifier.observePress(onPressChange: (Boolean) -> Unit): Modifier = 
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             onPressChange(event.changes.any { it.pressed })
+        }
+    }
+}
+
+/** Plain tab row of the classic design, as tall as the chip row so that the layouts around it do not move. */
+@Composable
+private fun ClassicTabBar(
+    items: List<FloatingTabItem>,
+    selectedIndex: Int,
+    onTabClick: (Int) -> Unit,
+    modifier: Modifier,
+    fixedWidth: Boolean,
+) {
+    if (items.isEmpty()) return
+    val current = selectedIndex.coerceIn(0, items.lastIndex)
+    val tabs: @Composable () -> Unit = {
+        items.forEachIndexed { index, item ->
+            Tab(
+                selected = current == index,
+                onClick = { onTabClick(index) },
+                text = { TabText(text = item.title, badgeCount = item.badge) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        if (fixedWidth) {
+            PrimaryTabRow(
+                selectedTabIndex = current,
+                containerColor = Color.Transparent,
+                divider = {},
+            ) { tabs() }
+        } else {
+            PrimaryScrollableTabRow(
+                selectedTabIndex = current,
+                containerColor = Color.Transparent,
+                edgePadding = 0.dp,
+                divider = {},
+            ) { tabs() }
         }
     }
 }

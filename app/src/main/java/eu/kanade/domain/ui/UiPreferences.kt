@@ -27,6 +27,9 @@ class UiPreferences(
     preferenceStore: PreferenceStore,
 ) {
 
+    // Mango:
+    val mangoClassicDesign: Preference<Boolean> = preferenceStore.getBoolean("mango_classic_design", false)
+
     val themeMode: Preference<ThemeMode> = preferenceStore.getEnum("pref_theme_mode_key", ThemeMode.SYSTEM)
 
     val appTheme: Preference<AppTheme> = preferenceStore.getEnum(

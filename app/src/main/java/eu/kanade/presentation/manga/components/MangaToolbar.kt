@@ -1,8 +1,11 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.runtime.CompositionLocalProvider
+import eu.kanade.presentation.components.SearchToolbar
+import mango.look.LocalToolbarGradient
+import mihon.icons.materialsymbols.rounded.Search
 import mango.look.mangoSoftTopScrim
 import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,19 +21,18 @@ import eu.kanade.presentation.components.DownloadDropdownMenu
 import eu.kanade.presentation.manga.DownloadAction
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Download
-import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.active
 
 @Composable
 fun MangaToolbar(
     title: String,
-    hasFilters: Boolean,
+    // Mango: chapter search instead of the filter button, null = closed
+    searchQuery: String?,
+    onSearchQueryChange: (String?) -> Unit,
     navigateUp: () -> Unit,
-    onClickFilter: () -> Unit,
     onClickShare: (() -> Unit)?,
     onClickDownload: ((DownloadAction) -> Unit)?,
     onClickEditCategory: (() -> Unit)?,
@@ -50,6 +52,18 @@ fun MangaToolbar(
 ) {
     val isActionMode = actionModeCounter > 0
     val scrimColor = MaterialTheme.colorScheme.background // Mango:
+    // Mango -->
+    if (searchQuery != null && !isActionMode) {
+        CompositionLocalProvider(LocalToolbarGradient provides false) {
+            SearchToolbar(
+                searchQuery = searchQuery,
+                onChangeSearchQuery = onSearchQueryChange,
+                modifier = modifier.mangoSoftTopScrim(scrimColor),
+            )
+        }
+        return
+    }
+    // Mango <--
     AppBar(
         titleContent = {
             if (isActionMode) {
@@ -73,7 +87,6 @@ fun MangaToolbar(
                 )
             }
 
-            val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current
             AppBarActions(
                 actions = buildList {
                     if (isActionMode) {
@@ -102,12 +115,12 @@ fun MangaToolbar(
                             ),
                         )
                     }
+                    // Mango: the filter button lives in the chapter header
                     add(
                         AppBar.Action(
-                            title = stringResource(MR.strings.action_filter),
-                            icon = MaterialSymbols.Rounded.FilterList,
-                            iconTint = filterTint,
-                            onClick = onClickFilter,
+                            title = stringResource(MR.strings.action_search),
+                            icon = MaterialSymbols.Rounded.Search,
+                            onClick = { onSearchQueryChange("") },
                         ),
                     )
                     add(
