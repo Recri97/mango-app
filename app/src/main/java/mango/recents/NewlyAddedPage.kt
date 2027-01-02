@@ -42,15 +42,20 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 
+/** The list of the last visit, shown at once while the database is read again. Lives as long as the app. */
+private var cachedLibrary: List<Manga>? = null
+
 /** First page of Recents: library entries, the most recently added first, one group per day. */
 @Composable
 fun NewlyAddedPage() {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
     var query by rememberSaveable { mutableStateOf<String?>(null) }
-    val library by produceState<List<Manga>?>(initialValue = null) {
+    val library by produceState(initialValue = cachedLibrary) {
         context.appGraph.getLibraryManga.subscribe().collect { entries ->
-            value = entries.map { it.manga }.distinctBy { it.id }.sortedByDescending { it.favoriteAt }
+            val sorted = entries.map { it.manga }.distinctBy { it.id }.sortedByDescending { it.favoriteAt }
+            cachedLibrary = sorted
+            value = sorted
             (context as? MainActivity)?.ready = true
         }
     }
